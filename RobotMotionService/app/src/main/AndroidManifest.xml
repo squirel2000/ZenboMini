@@ -1,0 +1,28 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+      android:versionName="2.0.0"
+      package="com.asus.robotmotionservicebeta">
+
+    <uses-sdk
+        android:minSdkVersion="23"
+        android:targetSdkVersion="23" />
+
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+        <service
+            android:name=".RobotMotionService"
+            android:enabled="true"
+            android:exported="true"
+            android:process="com.asus.robotmotionservice">
+            <intent-filter>
+                <action android:name="com.asus.robotmotionservicebeta.RobotMotionService"/>
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
