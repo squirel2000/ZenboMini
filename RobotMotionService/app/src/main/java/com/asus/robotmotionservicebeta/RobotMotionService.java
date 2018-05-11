@@ -59,6 +59,16 @@ public class RobotMotionService extends Service implements SensorEventListener {
         }
 
         @Override
+        public int ctrlNeckJoint(float yawAngle, float yawTime, float pitchAngle, float pitchTime) throws RemoteException {
+            return mMotionAPI.ctrlNeckJointBridge(yawAngle, yawTime, pitchAngle, pitchTime);
+        }
+
+        @Override
+        public int setBaseVel(float vx, float wz, float time, int avoidanceMode) throws RemoteException {
+            return mMotionAPI.setBaseVelBridge(vx, wz, time, avoidanceMode);
+        }
+
+        @Override
         public int ctrlBaseVel(float vx, float wz, int avoidanceMode) throws RemoteException {
             return 0;
         }
@@ -70,7 +80,7 @@ public class RobotMotionService extends Service implements SensorEventListener {
 
         @Override
         public int sendRawData(int cmdID, byte[] cmdData) throws RemoteException {
-            return 0;
+            return mMotionAPI.sendRawDataBridge(cmdID, cmdData);
         }
 
         @Override
@@ -111,12 +121,17 @@ public class RobotMotionService extends Service implements SensorEventListener {
     @Nullable
     @Override
     public IBinder onBind(Intent intent) {
-        if (intent.getAction().equals("com.asus.robotmotionservicebeta.RobotMotionService")) {
-            return mBinder;
-        } else if (intent.getAction().equals("android.intent.action.MotionControl")) {
-            //TODO For official release motion interface, return another binder
-            return mBinder;
-        } else {
+        try {
+            if (intent.getAction().equals("com.asus.robotmotionservicebeta.RobotMotionService")) {
+                return mBinder;
+            } else if (intent.getAction().equals("android.intent.action.MotionControl")) {
+                //TODO For official release motion interface, return another binder
+                return mBinder;
+            } else {
+                return null;
+            }
+        } catch (Exception e) {
+            Log.e(TAG, String.format("onBind catch exception: %s", e.toString()));
             return null;
         }
     }
