@@ -20,6 +20,8 @@ import com.asus.robotmotionclient.constant.e_Status;
 import com.asus.robotmotionmanager.RobotMotionManager;
 import com.asus.robotmotionmanager.request.ActionRequest;
 
+import static com.asus.robotmotionmanager.RobotMotionManager.BUNDLE_KEY_NECK_POS_CTRL;
+
 
 /**
  * Created by Justin_Liang on 2018/5/10.
@@ -134,7 +136,19 @@ public class Moderate_Frag extends Fragment {
                     mRobotMotionManager.execute(actionRequest);
                     msgs = "ctrlNeckJoint is executed now";
                     getActivity().runOnUiThread(updateMSG);
-
+                    while (true){
+                        try {
+                            Thread.sleep(100);
+                            if(!mRobotMotionManager.getRtnBundle().isEmpty())
+                                if(mRobotMotionManager.getRtnBundle().containsKey(BUNDLE_KEY_NECK_POS_CTRL))
+                                    break;
+                        } catch (InterruptedException | NullPointerException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                    int result = mRobotMotionManager.getRtnBundle().getInt(BUNDLE_KEY_NECK_POS_CTRL);
+                    msgs = String.format("ctrlNeckJoint result: %d", result);
+                    getActivity().runOnUiThread(updateMSG);
                 }
             }).start();
         }

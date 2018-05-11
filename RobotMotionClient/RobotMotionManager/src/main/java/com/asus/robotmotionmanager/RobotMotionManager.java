@@ -34,6 +34,8 @@ public class RobotMotionManager {
     /**
      * Bundle key word
      */
+    private Bundle rtnBundle = new Bundle();
+
     private static final String BUNDLE_KEY_YAWANGLE = "yawAngle";
     private static final String BUNDLE_KEY_YAWTIME = "yawTime";
     private static final String BUNDLE_KEY_PITCHANGLE = "pitchAngle";
@@ -47,6 +49,12 @@ public class RobotMotionManager {
     private static final String BUNDLE_KEY_REFINTENSITY = "refIntensity";
     private static final String BUNDLE_KEY_TARGETPOSE = "targetPose";
     private static final String BUNDLE_KEY_CMDID = "cmdID";
+
+    public static final String BUNDLE_KEY_NECK_POS_CTRL = "ctrlNeckJoint";
+    public static final String BUNDLE_KEY_BASE_SET_VEL = "setBaseVel";
+    public static final String BUNDLE_KEY_SEND_RAW_DATA = "sendRawData";
+    public static final String BUNDLE_KEY_START_LINE_FOLLOWER = "startLineFollower";
+    public static final String BUNDLE_KEY_STOP_LINE_FOLLOWER = "stoptLineFollower";
 
     /**
      * Status of connecting to service
@@ -64,17 +72,17 @@ public class RobotMotionManager {
     /**
      * Ask RobotMotionService to move neck to assigned absolute angle
      */
-    private static final int REQUEST_NECK_POSCTRL = 1;
+    private static final int REQUEST_NECK_POS_CTRL = 1;
 
     /**
      * Ask RobotMotionService to move base at assigned linear and angular velocity without safety check
      */
-    private static final int REQUEST_BASE_SETVEL = 5;
+    private static final int REQUEST_BASE_SET_VEL = 5;
 
     /**
      * Ask RobotMotionService to move base in assigned direction
      */
-    private static final int REQUEST_BASE_VELCTRL = 6;
+    private static final int REQUEST_BASE_CTRL_VEL = 6;
 
     /**
      * Ask RobotMotionService to move base at assigned linear and angular velocity
@@ -255,6 +263,10 @@ public class RobotMotionManager {
         putMessage(Message.obtain(mHandler, MSG_RELEASE));
     }
 
+    public Bundle getRtnBundle(){
+        return rtnBundle;
+    }
+
     private void executeTask(ActionRequest actionRequest) {
         if (actionRequest.getExtraBundle().isEmpty()) {
             Log.i(TAG, "ActionRequest bundle is empty");
@@ -262,19 +274,24 @@ public class RobotMotionManager {
         }
 
         Bundle bundle = actionRequest.getExtraBundle();
+        int result;
         try {
             switch (actionRequest.getRequest()) {
-                case REQUEST_NECK_POSCTRL:
-                    mService.ctrlNeckJoint(bundle.getFloat(BUNDLE_KEY_YAWANGLE), bundle.getFloat(BUNDLE_KEY_YAWTIME), bundle.getFloat(BUNDLE_KEY_PITCHANGLE), bundle.getFloat(BUNDLE_KEY_PITCHTIME));
+                case REQUEST_NECK_POS_CTRL:
+                    result = mService.ctrlNeckJoint(bundle.getFloat(BUNDLE_KEY_YAWANGLE), bundle.getFloat(BUNDLE_KEY_YAWTIME), bundle.getFloat(BUNDLE_KEY_PITCHANGLE), bundle.getFloat(BUNDLE_KEY_PITCHTIME));
+                    rtnBundle.putInt(BUNDLE_KEY_NECK_POS_CTRL, result);
                     break;
-                case REQUEST_BASE_SETVEL:
-                    mService.setBaseVel(bundle.getFloat(BUNDLE_KEY_VX), bundle.getFloat(BUNDLE_KEY_WZ), bundle.getFloat(BUNDLE_KEY_TIME), bundle.getInt(BUNDLE_KEY_AVOIDANCEMODE));
+                case REQUEST_BASE_SET_VEL:
+                    result = mService.setBaseVel(bundle.getFloat(BUNDLE_KEY_VX), bundle.getFloat(BUNDLE_KEY_WZ), bundle.getFloat(BUNDLE_KEY_TIME), bundle.getInt(BUNDLE_KEY_AVOIDANCEMODE));
+                    rtnBundle.putInt(BUNDLE_KEY_BASE_SET_VEL, result);
                     break;
                 case REQUEST_SEND_RAW_DATA:
-                    mService.sendRawData(bundle.getInt(BUNDLE_KEY_CMDID), bundle.getByteArray(BUNDLE_KEY_TARGETPOSE));
+                    result = mService.sendRawData(bundle.getInt(BUNDLE_KEY_CMDID), bundle.getByteArray(BUNDLE_KEY_TARGETPOSE));
+                    rtnBundle.putInt(BUNDLE_KEY_SEND_RAW_DATA, result);
                     break;
                 case REQUEST_START_LINE_FOLLOWER:
-                    mService.startLineFollower(bundle.getFloat(BUNDLE_KEY_REFDIST), bundle.getFloat(BUNDLE_KEY_REFINTENSITY), bundle.getInt(BUNDLE_KEY_AVOIDANCEMODE));
+                    result = mService.startLineFollower(bundle.getFloat(BUNDLE_KEY_REFDIST), bundle.getFloat(BUNDLE_KEY_REFINTENSITY), bundle.getInt(BUNDLE_KEY_AVOIDANCEMODE));
+                    rtnBundle.putInt(BUNDLE_KEY_START_LINE_FOLLOWER, result);
                     break;
 
                 default:
@@ -301,7 +318,7 @@ public class RobotMotionManager {
     private void handleRelease() {
         if (mService != null) {
             mService.asBinder().unlinkToDeath(mBinderDieListener, 0);
-            Log.i(TAG, String.format("service release succeeded"));
+            Log.i(TAG, "service release succeeded");
         }
         if (mConnection != null) {
             mContext.unbindService(mConnection);

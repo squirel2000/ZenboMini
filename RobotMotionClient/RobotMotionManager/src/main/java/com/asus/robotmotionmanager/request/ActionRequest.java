@@ -10,17 +10,17 @@ public class ActionRequest {
     /**
      * Ask RobotMotionService to move neck to assigned absolute angle
      */
-    private static final int REQUEST_NECK_POSCTRL = 1;
+    private static final int REQUEST_NECK_POS_CTRL = 1;
 
     /**
      * Ask RobotMotionService to move base at assigned linear and angular velocity without safety check
      */
-    private static final int REQUEST_BASE_SETVEL = 5;
+    private static final int REQUEST_BASE_SET_VEL = 5;
 
     /**
      * Ask RobotMotionService to move base in assigned direction
      */
-    private static final int REQUEST_BASE_VELCTRL = 6;
+    private static final int REQUEST_BASE_CTRL_VEL = 6;
 
     /**
      * Ask RobotMotionService to move base at assigned linear and angular velocity
@@ -73,7 +73,7 @@ public class ActionRequest {
 
     /**
      * Retrieve the general action to be performed, such as
-     * {@link #REQUEST_NECK_POSCTRL}. The action describes the general way the rest of
+     * {@link #REQUEST_NECK_POS_CTRL}. The action describes the general way the rest of
      * the information in the request should be interpreted
      *
      * @return The request
@@ -123,7 +123,7 @@ public class ActionRequest {
         }
 
         public ActionRequest build() {
-            ActionRequest actionRequest = new ActionRequest(REQUEST_NECK_POSCTRL);
+            ActionRequest actionRequest = new ActionRequest(REQUEST_NECK_POS_CTRL);
             actionRequest.mBundle.putFloat(BUNDLE_KEY_YAWANGLE, yawAngle);
             actionRequest.mBundle.putFloat(BUNDLE_KEY_YAWTIME, yawTime);
             actionRequest.mBundle.putFloat(BUNDLE_KEY_PITCHANGLE, pitchAngle);
@@ -165,7 +165,7 @@ public class ActionRequest {
         }
 
         public ActionRequest build() {
-            ActionRequest actionRequest = new ActionRequest(REQUEST_BASE_SETVEL);
+            ActionRequest actionRequest = new ActionRequest(REQUEST_BASE_SET_VEL);
             actionRequest.mBundle.putFloat(BUNDLE_KEY_VX, vx);
             actionRequest.mBundle.putFloat(BUNDLE_KEY_WZ, wz);
             actionRequest.mBundle.putFloat(BUNDLE_KEY_TIME, time);
@@ -201,7 +201,7 @@ public class ActionRequest {
         }
 
         public ActionRequest build() {
-            ActionRequest actionRequest = new ActionRequest(REQUEST_BASE_VELCTRL);
+            ActionRequest actionRequest = new ActionRequest(REQUEST_BASE_CTRL_VEL);
             actionRequest.mBundle.putFloat(BUNDLE_KEY_VX, vx);
             actionRequest.mBundle.putFloat(BUNDLE_KEY_WZ, wz);
             actionRequest.mBundle.putInt(BUNDLE_KEY_AVOIDANCEMODE, avoidanceMode);
