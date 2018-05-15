@@ -1,10 +1,14 @@
 package com.asus.robotmotionclient;
 
+import android.content.DialogInterface;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.RemoteException;
 import android.support.v4.app.Fragment;
+import android.support.v7.app.AlertDialog;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,12 +19,11 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import com.asus.android.robot.RobotControlManager;
 import com.asus.robotmotionclient.constant.e_Sensor;
 import com.asus.robotmotionclient.constant.e_Status;
-import com.asus.robotmotionmanager.RobotMotionManager;
-import com.asus.robotmotionmanager.request.ActionRequest;
-
-import static com.asus.robotmotionmanager.RobotMotionManager.BUNDLE_KEY_NECK_POS_CTRL;
+import com.asus.robotmotionclient.listener.ServiceConnectListener;
+import com.asus.robotmotionservicebeta.IMotionControl;
 
 
 /**
@@ -41,7 +44,45 @@ public class Moderate_Frag extends Fragment {
         // Required empty public constructor
     }
 
-    private RobotMotionManager mRobotMotionManager;
+    /**
+     * To ensure that service has been bound
+     */
+    private ServiceConnector mServiceConnector;
+    private IMotionControl mService;
+    private final InternalServiceListener internalServiceListener = new InternalServiceListener();
+    private class InternalServiceListener implements ServiceConnectListener{
+
+        @Override
+        public void onConnected(IMotionControl motionControl) {
+            mService = motionControl;
+            msgs = "Service has been connected";
+            getActivity().runOnUiThread(updateMSG);
+        }
+
+        @Override
+        public void onDisConnected() {
+            mService = null;
+            msgs = "Service has been disconnected";
+            getActivity().runOnUiThread(updateMSG);
+            new AlertDialog.Builder(getActivity(), R.style.DialogStyle)
+                    .setTitle("Service has been disconnected due to some error...")
+                    .setMessage("Rebind Service?")
+                    .setNegativeButton("Rebind", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            mServiceConnector = ServiceConnector.createServiceConnector(getActivity().getApplicationContext());
+                            mServiceConnector.setServiceListener(internalServiceListener);
+                        }
+                    })
+                    .setPositiveButton("Cancel", new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialog, int which) {
+                    //TODO nothing
+                }
+            }).show();
+        }
+    }
+
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -50,9 +91,9 @@ public class Moderate_Frag extends Fragment {
         mModerateView = inflater.inflate(R.layout.moderate_frag, container, false);
         findView();
         setButtonOnClick();
-        mRobotMotionManager = RobotMotionManager.createRobotMotionManager(getActivity().getApplicationContext());
+        mServiceConnector = ServiceConnector.createServiceConnector(getActivity().getApplicationContext());
+        mServiceConnector.setServiceListener(internalServiceListener);
         mHandlerSensor.postDelayed(SensorRunnable, 1000);
-
         Log.i(TAG, "onCreateView()");
 
         return mModerateView;
@@ -65,7 +106,6 @@ public class Moderate_Frag extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         mHandlerSensor.removeCallbacks(SensorRunnable); //for Sensor timer
-        mRobotMotionManager.release();
         Log.i(TAG, "onDestroyView()");
     }
 
@@ -129,24 +169,15 @@ public class Moderate_Frag extends Fragment {
                     final float iPitchTime = Float.parseFloat(mEdtPitchTime.getText().toString());
                     commands = String.format("MOVE NECK(Yaw, YawTime, Pitch, PitchTime) = (%3.1f, %3.1f, %3.1f, %3.1f)", Math.toDegrees(iYawAngle), iYawTime, Math.toDegrees(iPitchAngle), iPitchTime);
                     getActivity().runOnUiThread(updateCommand);
+                    int result = 0;
                     Log.i(TAG, String.format("ctrlNeckJoint before action (%3.3f, %3.3f)", Math.toDegrees(SensorData[e_Sensor.NeckYawEnc]), Math.toDegrees(SensorData[e_Sensor.NeckPitchEnc])));
-                    ActionRequest actionRequest = new ActionRequest.NeckPositionRequest()
-                            .setYawAngle(iYawAngle).setYawTime(iYawTime)
-                            .setPitchAngle(iPitchAngle).setPitchTime(iPitchTime).build();
-                    mRobotMotionManager.execute(actionRequest);
                     msgs = "ctrlNeckJoint is executed now";
                     getActivity().runOnUiThread(updateMSG);
-                    while (true){
-                        try {
-                            Thread.sleep(100);
-                            if(!mRobotMotionManager.getRtnBundle().isEmpty())
-                                if(mRobotMotionManager.getRtnBundle().containsKey(BUNDLE_KEY_NECK_POS_CTRL))
-                                    break;
-                        } catch (InterruptedException | NullPointerException e) {
-                            e.printStackTrace();
-                        }
+                    try {
+                        result = mService.ctrlNeckJoint(iYawAngle, iYawTime, iPitchAngle, iPitchTime);
+                    } catch (RemoteException e) {
+                        e.printStackTrace();
                     }
-                    int result = mRobotMotionManager.getRtnBundle().getInt(BUNDLE_KEY_NECK_POS_CTRL);
                     msgs = String.format("ctrlNeckJoint result: %d", result);
                     getActivity().runOnUiThread(updateMSG);
                 }
@@ -164,10 +195,15 @@ public class Moderate_Frag extends Fragment {
             final int avoidanceMode = Integer.parseInt(mEdt_avoidanceMode.getText().toString());
             commands = String.format("SET BASE VEL(vx, wz, time, avoidance) = (%3.1f, %3.1f, %3.1f, %d)", vx, wz, accTime, avoidanceMode);
             getActivity().runOnUiThread(updateCommand);
-            ActionRequest actionRequest = new ActionRequest.BaseSetVelocityRequest()
-                    .setLinearVel(vx).setAngularVel(wz).setTime(accTime).setAvoidanceMode(avoidanceMode).build();
-            mRobotMotionManager.execute(actionRequest);
             msgs = "setBaseVel is executed now";
+            getActivity().runOnUiThread(updateMSG);
+            int result = 0;
+            try {
+                result = mService.setBaseVel(vx, wz, accTime, avoidanceMode);
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
+            msgs = String.format("ctrlNeckJoint result: %d", result);
             getActivity().runOnUiThread(updateMSG);
         }
     };
@@ -182,9 +218,11 @@ public class Moderate_Frag extends Fragment {
             final int avoidanceMode = 0;
             commands = "STOP BASE";
             getActivity().runOnUiThread(updateCommand);
-            ActionRequest actionRequest = new ActionRequest.BaseSetVelocityRequest()
-                    .setLinearVel(vx).setAngularVel(wz).setTime(accTime).setAvoidanceMode(avoidanceMode).build();
-            mRobotMotionManager.execute(actionRequest);
+            try {
+                mService.setBaseVel(vx, wz, accTime, avoidanceMode);
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
             msgs = "Stop is executed now";
             getActivity().runOnUiThread(updateMSG);
         }

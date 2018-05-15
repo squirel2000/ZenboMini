@@ -3,7 +3,6 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/RobotMotionClient.iml" filepath="$PROJECT_DIR$/RobotMotionClient.iml" />
-      <module fileurl="file://$PROJECT_DIR$/RobotMotionManager/RobotMotionManager.iml" filepath="$PROJECT_DIR$/RobotMotionManager/RobotMotionManager.iml" />
       <module fileurl="file://$PROJECT_DIR$/app/app.iml" filepath="$PROJECT_DIR$/app/app.iml" />
     </modules>
   </component>
