@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <Button
+        android:id="@+id/startLineFollowing"
+        android:layout_width="285dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="2"
+        android:text="startLineFollowing" />
+
+    <Button
+        android:id="@+id/stopLineFollowing"
+        android:layout_width="269dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="2"
+        android:text="stopLineFollowing" />
+
+    <TextView
+        android:id="@+id/R45info"
+        android:layout_width="271dp"
+        android:layout_height="92dp"
+        android:layout_weight="2"
+        android:text="R45View"
+        android:textSize="35dp" />
+
+    <TextView
+        android:id="@+id/L45info"
+        android:layout_width="271dp"
+        android:layout_height="92dp"
+        android:layout_weight="2"
+        android:text="L45View"
+        android:textSize="35dp" />
+
+</LinearLayout>

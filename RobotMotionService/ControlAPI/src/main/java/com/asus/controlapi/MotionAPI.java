@@ -1,6 +1,8 @@
 package com.asus.controlapi;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.RemoteException;
 import android.util.Log;
 
@@ -37,13 +39,25 @@ public class MotionAPI implements SensorListener {
     private final static int TIME_RESPOND = 3000; // OLP detect time
 
     private float[] curNeckJointAngle = {0, 0};
-
     /**
      * Creates a MotionAPI with the arguments
      *
      * @param context             scene of the app
      * @param robotControlManager communication interface to mcu in order to send command
      */
+    ///Leocy LineFollowing
+    private boolean Go_startLF = true; //Leocy GO_LineFollower
+    private float R45_threshold = (float) (4.5 + 6.9) / 2; // ( min + max)/2
+    private float L45_threshold = (float) ((4.5 + 7.1) / 2); // ( min + max)/2
+    private int avoidanceModetemp = 0;
+    private Thread Thread_LineFollower = null;
+    private Runnable Go_LineFollower= new Runnable() {
+        @Override
+        public void run() {
+
+        }
+    };
+
     public MotionAPI(Context context, RobotControlManager robotControlManager) {
         this.mContext = context;
         this.mRobotControlManager = robotControlManager;
@@ -81,7 +95,25 @@ public class MotionAPI implements SensorListener {
 
     private int startLineFollower(float refDistance, float refIntensity, int avoidanceMode) {
         //TODO LeoCY implement here
-
+        Log.i(TAG, String.format("StartLineFollower"));
+        avoidanceModetemp = avoidanceMode;
+        Go_startLF = true;
+        while (Go_startLF) {
+            if (SensorData[e_Sensor.DropIR_Rate_R45] <= R45_threshold) {
+                setBaseVel(0.01f, -0.2f, 0.005f, avoidanceModetemp);
+            } else if (SensorData[e_Sensor.DropIR_Rate_L45] <= L45_threshold) {
+                setBaseVel(0.01f, 0.2f, 0.005f, avoidanceModetemp);
+            } else if ((SensorData[e_Sensor.DropIR_Rate_L45] > L45_threshold)&&(SensorData[e_Sensor.DropIR_Rate_R45] > R45_threshold) ) {
+                setBaseVel(0.1f, 0f, 0.005f, avoidanceModetemp);
+            }else{
+                setBaseVel(0.01f, 0f, 0.005f, avoidanceModetemp);
+            }
+            Log.i(TAG, String.format("Go_startLF = true"));
+            if(Go_startLF == false)break;
+        }
+//        Thread_LineFollower = new Thread(Go_LineFollower);
+//        Thread_LineFollower.start();
+        Log.i(TAG, String.format("New Thread_LineFollower"));
         return e_rtn.Pass;
     }
 
@@ -91,6 +123,15 @@ public class MotionAPI implements SensorListener {
 
     private int stopLineFollower() {
         //TODO LeoCY implement here
+        Go_startLF = false;
+//        if (Thread_LineFollower != null) {
+//            Thread_LineFollower.interrupt();
+//            Thread_LineFollower = null;
+//            Log.i(TAG, String.format("Thread_LineFollower = null"));
+//        }
+        Log.i(TAG, String.format("StopLineFollower"));
+
+        setBaseVel(0.0f, 0f, 0, 1);
 
         return e_rtn.Pass;
     }

@@ -276,7 +276,9 @@ public class RobotMotionManager {
                 case REQUEST_START_LINE_FOLLOWER:
                     mService.startLineFollower(bundle.getFloat(BUNDLE_KEY_REFDIST), bundle.getFloat(BUNDLE_KEY_REFINTENSITY), bundle.getInt(BUNDLE_KEY_AVOIDANCEMODE));
                     break;
-
+                case REQUEST_STOP_LINE_FOLLOWER:
+                    mService.stopLineFollower();
+                    break;
                 default:
                     Log.e(TAG, "No such actionRequest");
                     break;
