@@ -1,8 +1,11 @@
 package com.asus.robotmotionclient;
 
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.RemoteException;
 import android.support.v4.app.Fragment;
+import android.support.v7.app.AlertDialog;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,8 +17,8 @@ import android.widget.TextView;
 import com.asus.robotmotionclient.constant.e_MCUIndex;
 import com.asus.robotmotionclient.constant.e_Sensor;
 import com.asus.robotmotionclient.constant.e_Status;
-import com.asus.robotmotionmanager.RobotMotionManager;
-import com.asus.robotmotionmanager.request.ActionRequest;
+import com.asus.robotmotionclient.listener.ServiceConnectListener;
+import com.asus.robotmotionservicebeta.IMotionControl;
 
 /**
  * Created by Justin_Liang on 2018/5/10.
@@ -26,6 +29,7 @@ public class Sensor_Frag extends Fragment {
      * Log messages identifier
      */
     private static final String TAG = Sensor_Frag.class.getSimpleName();
+    private static String msgs = "";
 
     public Sensor_Frag() {
         // Required empty public constructor
@@ -35,7 +39,44 @@ public class Sensor_Frag extends Fragment {
 
     private Handler mHandlerSensor = new Handler();
 
-    private RobotMotionManager mRobotMotionManager;
+    /**
+     * To ensure that service has been bound
+     */
+    private ServiceConnector mServiceConnector;
+    private IMotionControl mService;
+    private final InternalServiceListener internalServiceListener = new InternalServiceListener();
+    private class InternalServiceListener implements ServiceConnectListener {
+
+        @Override
+        public void onConnected(IMotionControl motionControl) {
+            mService = motionControl;
+            msgs = "Service has been connected";
+            getActivity().runOnUiThread(updateMSG);
+        }
+
+        @Override
+        public void onDisConnected() {
+            mService = null;
+            msgs = "Service has been disconnected";
+            getActivity().runOnUiThread(updateMSG);
+            new AlertDialog.Builder(getActivity(), R.style.DialogStyle)
+                    .setTitle("Service has been disconnected due to some error...")
+                    .setMessage("Rebind Service?")
+                    .setNegativeButton("Rebind", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            mServiceConnector = ServiceConnector.createServiceConnector(getActivity().getApplicationContext());
+                            mServiceConnector.setServiceListener(internalServiceListener);
+                        }
+                    })
+                    .setPositiveButton("Cancel", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            //TODO nothing
+                        }
+                    }).show();
+        }
+    }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -45,7 +86,8 @@ public class Sensor_Frag extends Fragment {
         mSensorView = inflater.inflate(R.layout.sensor_frag, container, false);
         findViews();
         setButtonOnClick();
-        mRobotMotionManager = RobotMotionManager.createRobotMotionManager(getActivity().getApplicationContext());
+        mServiceConnector = ServiceConnector.createServiceConnector(getActivity().getApplicationContext());
+        mServiceConnector.setServiceListener(internalServiceListener);
         mHandlerSensor.postDelayed(SensorRunnable, 1000);
 
         return mSensorView;
@@ -58,7 +100,6 @@ public class Sensor_Frag extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         mHandlerSensor.removeCallbacks(SensorRunnable); //for Sensor timer
-        mRobotMotionManager.release();
     }
 
     private View.OnClickListener btnFWVersionOnClick = new View.OnClickListener() {
@@ -75,9 +116,11 @@ public class Sensor_Frag extends Fragment {
 //            } catch (RemoteException | InterruptedException e) {
 //                e.printStackTrace();
 //            }
-            ActionRequest actionRequest = new ActionRequest.McuRawData().setCmdID(CmdID)
-                    .setCmdData(CmdData).build();
-            mRobotMotionManager.execute(actionRequest);
+            try {
+                mService.sendRawData(CmdID, CmdData);
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
         }
     };
 
@@ -112,6 +155,17 @@ public class Sensor_Frag extends Fragment {
         }
     };
 
+    Runnable updateMSG = new Runnable() {
+        @Override
+        public void run() {
+            if (msgs != null) {
+                mTxtStatusUpdate.setText(msgs);
+            } else {
+                mTxtStatusUpdate.setText("Null message!");
+            }
+        }
+    };
+
     private void displaySonarBar(float[] SensorData) {
 
         mProgressBar_SonarLeft.setProgress((int) (SensorData[e_Sensor.Sonar_Left] * 100));
@@ -130,7 +184,7 @@ public class Sensor_Frag extends Fragment {
     }
 
     private Button mBtnFWVersion;
-    private TextView mTxtSensorInfo;
+    private TextView mTxtSensorInfo, mTxtStatusUpdate;
     private TextView mTxtSonarRight, mTxtSonarFR, mTxtSonarFC, mTxtSonarFL, mTxtSonarLeft, mTxtSonarRear;
     private ProgressBar mProgressBar_SonarLeft, mProgressBar_SonarFL, mProgressBar_SonarFC, mProgressBar_SonarFR, mProgressBar_SonarRight, mProgressBar_SonarRear;
 
@@ -140,7 +194,7 @@ public class Sensor_Frag extends Fragment {
 
         // Display sensor and status data
         mTxtSensorInfo = (TextView) mSensorView.findViewById(R.id.txtSensorInfo);
-
+        mTxtStatusUpdate = (TextView) mSensorView.findViewById(R.id.txtStatusUpdate);
         // Sonar data display
         mProgressBar_SonarLeft = (ProgressBar) mSensorView.findViewById(R.id.progressBar_SonarLeft);
         mProgressBar_SonarFL = (ProgressBar) mSensorView.findViewById(R.id.progressBar_SonarFL);

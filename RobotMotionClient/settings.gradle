@@ -1,1 +1,1 @@
-include ':app', ':RobotMotionManager'
+include ':app'

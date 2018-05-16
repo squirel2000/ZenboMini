@@ -28,12 +28,10 @@
 
 
 # *.gradle (註解掉)
-/Zenbo/RobotMotionService/.idea
-/Zenbo/RobotMotionService/gradle
-/Zenbo/RobotMotionServiceTestClient/.idea
-/Zenbo/RobotMotionServiceTestClient/gradle
-/Zenbo/SocketClient/.idea
-/Zenbo/RobotMotionService/gradle
+/RobotMotionService/.idea
+/RobotMotionService/gradle
+/RobotMotionClient/.idea
+/RobotMotionClient/gradle
 #/local.properties
 #/.idea/workspace.xml
 /.idea/libraries
@@ -71,9 +69,9 @@ proguard/
 
 # Android Studio captures folder
 captures/
-Zenbo/RobotMotionService/ControlAPI/ControlAPI.iml
-Zenbo/RobotMotionService/RobotMotionService.iml
-Zenbo/RobotMotionService/app/app.iml
-Zenbo/RobotMotionService/transformation-debug/transformation-debug.iml
-Zenbo/RobotMotionService/transformation-release/transformation-release.iml
-Zenbo/RobotMotionServiceTestClient/app/app.iml
+RobotMotionService/ControlAPI/ControlAPI.iml
+RobotMotionService/RobotMotionService.iml
+RobotMotionService/app/app.iml
+RobotMotionService/transformation-debug/transformation-debug.iml
+RobotMotionService/transformation-release/transformation-release.iml
+RobotMotionClient/app/app.iml
