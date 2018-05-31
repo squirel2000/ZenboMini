@@ -1,7 +1,6 @@
 package com.asus.robotmotionclient;
 
 import android.content.DialogInterface;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
@@ -14,12 +13,12 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import com.asus.android.robot.RobotControlManager;
 import com.asus.robotmotionclient.constant.e_Sensor;
 import com.asus.robotmotionclient.constant.e_Status;
 import com.asus.robotmotionclient.listener.ServiceConnectListener;
@@ -50,7 +49,8 @@ public class Moderate_Frag extends Fragment {
     private ServiceConnector mServiceConnector;
     private IMotionControl mService;
     private final InternalServiceListener internalServiceListener = new InternalServiceListener();
-    private class InternalServiceListener implements ServiceConnectListener{
+
+    private class InternalServiceListener implements ServiceConnectListener {
 
         @Override
         public void onConnected(IMotionControl motionControl) {
@@ -75,11 +75,11 @@ public class Moderate_Frag extends Fragment {
                         }
                     })
                     .setPositiveButton("Cancel", new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
-                    //TODO nothing
-                }
-            }).show();
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            //TODO nothing
+                        }
+                    }).show();
         }
     }
 
@@ -105,25 +105,26 @@ public class Moderate_Frag extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        mServiceConnector.release();
         mHandlerSensor.removeCallbacks(SensorRunnable); //for Sensor timer
         Log.i(TAG, "onDestroyView()");
     }
 
     // For updating sensor information every 100 msec
     float[] SensorData;
-    int[] SensorStatus;
+    int[] StatusData;
     private Handler mHandlerSensor = new Handler();
     private Runnable SensorRunnable = new Runnable() {
         @Override
         public void run() {
             mHandlerSensor.postDelayed(this, 100);  // Update rate 20 msec
             SensorData = ((MainActivity) getActivity()).getSensorData();
-            SensorStatus = ((MainActivity) getActivity()).getSensorStatus();
+            StatusData = ((MainActivity) getActivity()).getStatusData();
 //            String sensorInfo = " "
             String sensorInfo = String.format(" Time: %.2f(sec), OCP: %d, OTP: %d, Drop: %d, Sonar: %d, Neck: %d, Mobile: %d, EVB: %d, PWM(Y/P): %d, %d, (L/R): %d, %d\n" +
                             " Task.x/y/theta: %.3f(m), %.3f(m), %.1f(deg), IR_45/70: R: %.3f(%.2f), %.3f(%.2f); L: %.3f(%.2f), %.3f(%.2f); B: %.3f(%.2f)",
-                    (float) (SensorStatus[e_Status.TimeStamp] * 0.001),
-                    SensorStatus[e_Status.CurrentFlag], SensorStatus[e_Status.TempFlag], SensorStatus[e_Status.DropIRFlag], SensorStatus[e_Status.SonarFlag], SensorStatus[e_Status.NeckStatus], SensorStatus[e_Status.BaseStatus], SensorStatus[e_Status.ExceedVelBound],
+                    (float) (StatusData[e_Status.TimeStamp] * 0.001),
+                    StatusData[e_Status.CurrentFlag], StatusData[e_Status.TempFlag], StatusData[e_Status.DropIRFlag], StatusData[e_Status.SonarFlag], StatusData[e_Status.NeckStatus], StatusData[e_Status.BaseStatus], StatusData[e_Status.ExceedVelBound],
                     (int) SensorData[e_Sensor.MotorPWM_Yaw], (int) SensorData[e_Sensor.MotorPWM_Pitch], (int) SensorData[e_Sensor.MotorPWM_LeftWheel], (int) SensorData[e_Sensor.MotorPWM_RightWheel],
                     SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], Math.toDegrees(SensorData[e_Sensor.Odometry_Theta]),
                     SensorData[e_Sensor.DropIR_Dist_R45], SensorData[e_Sensor.DropIR_Rate_R45], SensorData[e_Sensor.DropIR_Dist_R70], SensorData[e_Sensor.DropIR_Rate_R70], SensorData[e_Sensor.DropIR_Dist_L45], SensorData[e_Sensor.DropIR_Rate_L45], SensorData[e_Sensor.DropIR_Dist_L70], SensorData[e_Sensor.DropIR_Rate_L70], SensorData[e_Sensor.DropIR_Dist_B60], SensorData[e_Sensor.DropIR_Rate_B60]);
@@ -170,7 +171,6 @@ public class Moderate_Frag extends Fragment {
                     commands = String.format("MOVE NECK(Yaw, YawTime, Pitch, PitchTime) = (%3.1f, %3.1f, %3.1f, %3.1f)", Math.toDegrees(iYawAngle), iYawTime, Math.toDegrees(iPitchAngle), iPitchTime);
                     getActivity().runOnUiThread(updateCommand);
                     int result = 0;
-                    Log.i(TAG, String.format("ctrlNeckJoint before action (%3.3f, %3.3f)", Math.toDegrees(SensorData[e_Sensor.NeckYawEnc]), Math.toDegrees(SensorData[e_Sensor.NeckPitchEnc])));
                     msgs = "ctrlNeckJoint is executed now";
                     getActivity().runOnUiThread(updateMSG);
                     try {
@@ -185,6 +185,69 @@ public class Moderate_Frag extends Fragment {
         }
     };
 
+    private static int AvoidMode = 1;
+    private static boolean relMoveTo_flag;
+    private View.OnClickListener CB_AvoidModeOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            if (((CheckBox) v).isChecked())
+                AvoidMode = 1;
+            else
+                AvoidMode = 0;
+        }
+    };
+    private View.OnClickListener mBtnRelMoveToOnClick = new View.OnClickListener() {
+
+        @Override
+        public void onClick(View v) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    final int iRelCycles = Integer.parseInt(mEdt_relCycles.getText().toString());
+                    final float iRelX = Float.parseFloat(mEdt_relX.getText().toString());
+                    final float iRelY = Float.parseFloat(mEdt_relY.getText().toString());
+                    final float iRelTheta = (float) Math.toRadians(Float.parseFloat(mEdt_relTheta.getText().toString()));
+                    final float iRelTime = Float.parseFloat(mEdt_relTime.getText().toString());
+                    commands = String.format("RELATIVE MOVE(X, Y, Theta, Time) = (%3.1f, %3.1f, %3.1f, %3.1f)", iRelX, iRelY, iRelTheta, iRelTime);
+                    getActivity().runOnUiThread(updateCommand);
+                    int result = 0;
+                    msgs = "relMoveTo is executed now";
+                    getActivity().runOnUiThread(updateMSG);
+                    try {
+                        relMoveTo_flag = true;
+                        int index = 0;
+                        while (index < iRelCycles && relMoveTo_flag) {
+                            msgs = String.format("(%d/%d) relMoveTo(%3.1f, %3.1f, %3.1f, %3.1f)", index + 1, iRelCycles, iRelX, iRelY, Math.toDegrees(iRelTheta), iRelTime);
+                            getActivity().runOnUiThread(updateMSG);
+                            mService.relMoveTo(iRelX, iRelY, iRelTheta, iRelTime, AvoidMode);
+                            Log.i(TAG, msgs);
+                            if (iRelCycles > 1) {
+                                Thread.sleep(1000);
+                            }
+                            index++;
+                        }
+                    } catch (RemoteException | InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                    msgs = String.format("relMoveTo result: %d", result);
+                    getActivity().runOnUiThread(updateMSG);
+                }
+            }).start();
+        }
+    };
+
+    private View.OnClickListener mBtnRelMoveStopOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            try {
+                mService.setTaskSpaceVel(0, 0, 0);
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
+            relMoveTo_flag = false;
+        }
+    };
+
     private View.OnClickListener mBtnSetVelocityOnClick = new View.OnClickListener() {
 
         @Override
@@ -192,18 +255,17 @@ public class Moderate_Frag extends Fragment {
             final float vx = Float.parseFloat(mEdt_vx.getText().toString());
             final float wz = Float.parseFloat(mEdt_wz.getText().toString());
             final float accTime = Float.parseFloat(mEdt_accTime.getText().toString());
-            final int avoidanceMode = Integer.parseInt(mEdt_avoidanceMode.getText().toString());
-            commands = String.format("SET BASE VEL(vx, wz, time, avoidance) = (%3.1f, %3.1f, %3.1f, %d)", vx, wz, accTime, avoidanceMode);
+            commands = String.format("SET BASE VEL(vx, wz, time) = (%3.1f, %3.1f, %3.1f)", vx, wz, accTime);
             getActivity().runOnUiThread(updateCommand);
-            msgs = "setBaseVel is executed now";
+            msgs = "setTaskSpaceVel is executed now";
             getActivity().runOnUiThread(updateMSG);
             int result = 0;
             try {
-                result = mService.setBaseVel(vx, wz, accTime, avoidanceMode);
+                result = mService.setTaskSpaceVel(vx, wz, accTime);
             } catch (RemoteException e) {
                 e.printStackTrace();
             }
-            msgs = String.format("ctrlNeckJoint result: %d", result);
+            msgs = String.format("setTaskSpaceVel result: %d", result);
             getActivity().runOnUiThread(updateMSG);
         }
     };
@@ -215,11 +277,10 @@ public class Moderate_Frag extends Fragment {
             final float vx = 0;
             final float wz = 0;
             final float accTime = 0;
-            final int avoidanceMode = 0;
             commands = "STOP BASE";
             getActivity().runOnUiThread(updateCommand);
             try {
-                mService.setBaseVel(vx, wz, accTime, avoidanceMode);
+                mService.setTaskSpaceVel(vx, wz, accTime);
             } catch (RemoteException e) {
                 e.printStackTrace();
             }
@@ -246,27 +307,27 @@ public class Moderate_Frag extends Fragment {
     }
 
     private void displayDropIRImage() {
-        if ((SensorStatus[e_Status.DropIRFlag] & e_Status.DropIR_Flag_L45) > 0) {
+        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_L45) > 0) {
             mImageViewJoker_L45.setVisibility(View.VISIBLE);
         } else {
             mImageViewJoker_L45.setVisibility(View.INVISIBLE);
         }
-        if ((SensorStatus[e_Status.DropIRFlag] & e_Status.DropIR_Flag_L70) > 0) {
+        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_L70) > 0) {
             mImageViewJoker_L70.setVisibility(View.VISIBLE);
         } else {
             mImageViewJoker_L70.setVisibility(View.INVISIBLE);
         }
-        if ((SensorStatus[e_Status.DropIRFlag] & e_Status.DropIR_Flag_R45) > 0) {
+        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_R45) > 0) {
             mImageViewJoker_R45.setVisibility(View.VISIBLE);
         } else {
             mImageViewJoker_R45.setVisibility(View.INVISIBLE);
         }
-        if ((SensorStatus[e_Status.DropIRFlag] & e_Status.DropIR_Flag_R70) > 0) {
+        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_R70) > 0) {
             mImageViewJoker_R70.setVisibility(View.VISIBLE);
         } else {
             mImageViewJoker_R70.setVisibility(View.INVISIBLE);
         }
-        if ((SensorStatus[e_Status.DropIRFlag] & e_Status.DropIR_Flag_B60) > 0) {
+        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_B60) > 0) {
             mImageViewJoker_B60.setVisibility(View.VISIBLE);
         } else {
             mImageViewJoker_B60.setVisibility(View.INVISIBLE);
@@ -286,12 +347,21 @@ public class Moderate_Frag extends Fragment {
         mEdtPitchTime = (EditText) mModerateView.findViewById(R.id.edtPitchTime);
         mBtnCtrlNeckJoint = (Button) mModerateView.findViewById(R.id.btnNeckCtrl);
 
+        // relMoveTo
+        mEdt_relCycles = (EditText) mModerateView.findViewById(R.id.edt_relCycles);
+        mEdt_relX = (EditText) mModerateView.findViewById(R.id.edt_relX);
+        mEdt_relY = (EditText) mModerateView.findViewById(R.id.edt_relY);
+        mEdt_relTheta = (EditText) mModerateView.findViewById(R.id.edt_relTheta);
+        mEdt_relTime = (EditText) mModerateView.findViewById(R.id.edt_relTime);
+        mBtnRelMoveTo = (Button) mModerateView.findViewById(R.id.btnRelMoveTo);
+        mBtnRelMoveStop = (Button) mModerateView.findViewById(R.id.btnRelMoveStop);
+        mCB_AvoidMode = (CheckBox) mModerateView.findViewById(R.id.CB_AvoidMode);
+
         // Set base velocity
         mBtnSetVelocity = (Button) mModerateView.findViewById(R.id.btnSetBaseVel);
         mEdt_vx = (EditText) mModerateView.findViewById(R.id.edtVx);
         mEdt_wz = (EditText) mModerateView.findViewById(R.id.edtWz);
         mEdt_accTime = (EditText) mModerateView.findViewById(R.id.edtAccTime);
-        mEdt_avoidanceMode = (EditText) mModerateView.findViewById(R.id.edtAvoidanceMode);
         mBtnStopBase = (Button) mModerateView.findViewById(R.id.btnStopBase);
 
         // Sonar data display
@@ -320,12 +390,21 @@ public class Moderate_Frag extends Fragment {
     private void setButtonOnClick() {
         // Neck control joint
         mBtnCtrlNeckJoint.setOnClickListener(mBtnNeckControlOnClick);
+
+        // relMoveTo
+        mBtnRelMoveTo.setOnClickListener(mBtnRelMoveToOnClick);
+        mBtnRelMoveStop.setOnClickListener(mBtnRelMoveStopOnClick);
+        mCB_AvoidMode.setOnClickListener(CB_AvoidModeOnClick);
+
+        // setTaskSpaceVel
         mBtnSetVelocity.setOnClickListener(mBtnSetVelocityOnClick);
         mBtnStopBase.setOnClickListener(mBtnStopBaseOnClick);
     }
 
-    private Button mBtnCtrlNeckJoint, mBtnSetVelocity, mBtnStopBase;
+    private Button mBtnCtrlNeckJoint, mBtnSetVelocity, mBtnStopBase, mBtnRelMoveTo, mBtnRelMoveStop;
     private EditText mEdt_vx, mEdt_wz, mEdt_accTime, mEdt_avoidanceMode, mEdtYawAngle, mEdtYawTime, mEdtPitchAngle, mEdtPitchTime;
+    private EditText mEdt_relCycles, mEdt_relX, mEdt_relY, mEdt_relTheta, mEdt_relTime;
+    private CheckBox mCB_AvoidMode;
     private TextView mTxtSensorInfo, mTxtStatusUpdate, mTxtCommandInfo;
     private TextView mTxtSonarRight, mTxtSonarFR, mTxtSonarFC, mTxtSonarFL, mTxtSonarLeft, mTxtSonarRear;
     private ImageView mImageViewJoker_L45, mImageViewJoker_L70, mImageViewJoker_R45, mImageViewJoker_R70, mImageViewJoker_B60;

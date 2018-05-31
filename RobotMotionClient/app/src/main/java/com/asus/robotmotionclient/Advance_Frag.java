@@ -1,10 +1,221 @@
 package com.asus.robotmotionclient;
 
+import android.content.DialogInterface;
+import android.os.Bundle;
+import android.os.RemoteException;
 import android.support.v4.app.Fragment;
+import android.support.v7.app.AlertDialog;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.TextView;
+
+import com.asus.robotmotionclient.listener.ServiceConnectListener;
+import com.asus.robotmotionservicebeta.IMotionControl;
 
 /**
  * Created by Justin_Liang on 2018/5/10.
  */
 
-public class Advance_Frag extends Fragment{
+public class Advance_Frag extends Fragment {
+    /**
+     * Log messages identifier
+     */
+    private static final String TAG = Advance_Frag.class.getSimpleName();
+    private static String msgs = "";
+    private static String commands = "";
+
+    private View mAdvanceView;
+
+    public Advance_Frag() {
+        // Required empty public constructor
+    }
+
+    /**
+     * To ensure that service has been bound
+     */
+    private ServiceConnector mServiceConnector;
+    private IMotionControl mService;
+    private final InternalServiceListener internalServiceListener = new InternalServiceListener();
+
+    private class InternalServiceListener implements ServiceConnectListener {
+
+        @Override
+        public void onConnected(IMotionControl motionControl) {
+            mService = motionControl;
+            msgs = "Service has been connected";
+            getActivity().runOnUiThread(updateMSG);
+        }
+
+        @Override
+        public void onDisConnected() {
+            mService = null;
+            msgs = "Service has been disconnected";
+            getActivity().runOnUiThread(updateMSG);
+            new AlertDialog.Builder(getActivity(), R.style.DialogStyle)
+                    .setTitle("Service has been disconnected due to some error...")
+                    .setMessage("Rebind Service?")
+                    .setNegativeButton("Rebind", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            mServiceConnector = ServiceConnector.createServiceConnector(getActivity().getApplicationContext());
+                            mServiceConnector.setServiceListener(internalServiceListener);
+                        }
+                    })
+                    .setPositiveButton("Cancel", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            //TODO nothing
+                        }
+                    }).show();
+        }
+    }
+
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        super.onCreateView(inflater, container, savedInstanceState);
+        mAdvanceView = inflater.inflate(R.layout.advance_frag, container, false);
+        findView();
+        setButtonOnClick();
+        mServiceConnector = ServiceConnector.createServiceConnector(getActivity().getApplicationContext());
+        mServiceConnector.setServiceListener(internalServiceListener);
+        Log.i(TAG, "onCreateView()");
+
+        return mAdvanceView;
+    }
+
+    /**
+     * Note that if user swipe app out, the state of lifecycle is not to be onDestoryView!
+     */
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        mServiceConnector.release();
+        Log.i(TAG, "onDestroyView()");
+    }
+
+    Runnable updateMSG = new Runnable() {
+        @Override
+        public void run() {
+            if (msgs != null) {
+                mTxtStatusUpdate.setText(msgs);
+            } else {
+                mTxtStatusUpdate.setText("Null message!");
+            }
+        }
+    };
+
+    Runnable updateCommand = new Runnable() {
+        @Override
+        public void run() {
+            if (commands != null) {
+                mTxtCommandInfo.setText(commands);
+            } else {
+                mTxtCommandInfo.setText("Null message!");
+            }
+        }
+    };
+
+    private View.OnClickListener mBtnSpecificActionOnClick = new View.OnClickListener() {
+
+        @Override
+        public void onClick(View v) {
+            final int iNeckItemNo = Integer.parseInt(mEdtSpecificAction.getText().toString());
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        commands = String.format("SPECIFIC ACTION # %d", iNeckItemNo);
+                        getActivity().runOnUiThread(updateCommand);
+                        msgs = "Specific action is executed now";
+                        getActivity().runOnUiThread(updateMSG);
+                        int result = mService.controlSpecificAction(iNeckItemNo, mCB_ChargingStatus.isChecked());
+                        msgs = String.format("Specific action result: %d", result);
+                        getActivity().runOnUiThread(updateMSG);
+                    } catch (RemoteException e) {
+                        e.printStackTrace();
+                    }
+                }
+
+            }).start();
+        }
+    };
+
+    private View.OnClickListener mBtnCanStopOnClick = new View.OnClickListener() {
+
+        @Override
+        public void onClick(View v) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        commands = "STOP SPECIFIC ACTION";
+                        getActivity().runOnUiThread(updateCommand);
+                        msgs = "Stop specific action is executed now";
+                        getActivity().runOnUiThread(updateMSG);
+                        int result = mService.controlSpecificActionStop(true);
+                        msgs = String.format("Stop specific action result: %d", result);
+                        getActivity().runOnUiThread(updateMSG);
+                    } catch (RemoteException e) {
+                        e.printStackTrace();
+                    }
+                }
+
+            }).start();
+        }
+    };
+
+    private View.OnClickListener mBtnAdjustTempoOnClick = new View.OnClickListener() {
+
+        @Override
+        public void onClick(View v) {
+            final float Tempo = Float.parseFloat(mEdtTempo.getText().toString());
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        commands = "ADJUST SPECIFIC ACTION TEMPO";
+                        getActivity().runOnUiThread(updateCommand);
+                        msgs = String.format("Tempo is changed to %3.3f", Tempo);
+                        getActivity().runOnUiThread(updateMSG);
+                        mService.adjustTempo(Tempo);
+                    } catch (RemoteException e) {
+                        e.printStackTrace();
+                    }
+                }
+
+            }).start();
+        }
+    };
+
+    private void findView() {
+        // Sensor information, callback result and command information
+        mTxtStatusUpdate = (TextView) mAdvanceView.findViewById(R.id.txtAdvance_StatusUpdate);
+        mTxtCommandInfo = (TextView) mAdvanceView.findViewById(R.id.txtCommandInfo);
+        // Specific Action
+        mBtnSpecificAction = (Button) mAdvanceView.findViewById(R.id.btnSpecificAction);
+        mBtnCanStop = (Button) mAdvanceView.findViewById(R.id.btnCanStop);
+        mEdtSpecificAction = (EditText) mAdvanceView.findViewById(R.id.edtSpecificItemNo);
+        mCB_ChargingStatus = (CheckBox) mAdvanceView.findViewById(R.id.CB_ChargingStatus);
+        mBtnTempo = (Button) mAdvanceView.findViewById(R.id.btnTempo);
+        mEdtTempo = (EditText) mAdvanceView.findViewById(R.id.edtTempo);
+    }
+
+    private void setButtonOnClick() {
+        // SpecificAction
+        mBtnSpecificAction.setOnClickListener(mBtnSpecificActionOnClick);
+        mBtnCanStop.setOnClickListener(mBtnCanStopOnClick);
+        mBtnTempo.setOnClickListener(mBtnAdjustTempoOnClick);
+    }
+
+    private TextView mTxtStatusUpdate, mTxtCommandInfo;
+    private Button mBtnSpecificAction, mBtnCanStop, mBtnTempo;
+    private EditText mEdtSpecificAction, mEdtTempo;
+    private CheckBox mCB_ChargingStatus;
 }

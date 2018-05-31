@@ -6,7 +6,6 @@ import android.os.Handler;
 import android.os.RemoteException;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.AlertDialog;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -45,6 +44,7 @@ public class Sensor_Frag extends Fragment {
     private ServiceConnector mServiceConnector;
     private IMotionControl mService;
     private final InternalServiceListener internalServiceListener = new InternalServiceListener();
+
     private class InternalServiceListener implements ServiceConnectListener {
 
         @Override
@@ -99,6 +99,7 @@ public class Sensor_Frag extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        mServiceConnector.release();
         mHandlerSensor.removeCallbacks(SensorRunnable); //for Sensor timer
     }
 
@@ -133,7 +134,7 @@ public class Sensor_Frag extends Fragment {
             mHandlerSensor.postDelayed(this, 100);  // Update rate 100 msec
             if (getActivity() != null) {
                 mSensorData = ((MainActivity) getActivity()).getSensorData();
-                mStatusData = ((MainActivity) getActivity()).getSensorStatus();
+                mStatusData = ((MainActivity) getActivity()).getStatusData();
                 mFirmwareInfo = ((MainActivity) getActivity()).getFirmwareInfo();
             }
             String sensorInfo = String.format(" TimeStamp: %.3f(sec)\n" +

@@ -1,17 +1,13 @@
 package com.asus.robotmotionclient;
 
 import android.Manifest;
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.Bundle;
-import android.os.IBinder;
-import android.os.RemoteException;
 import android.support.design.widget.TabLayout;
 import android.support.v4.app.FragmentPagerAdapter;
 import android.support.v4.view.ViewPager;
@@ -171,7 +167,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
      * {@link android.support.v4.app.FragmentStatePagerAdapter}.
      */
     // Create the adapter that will return a fragment for each of the three primary sections of the activity.
-    private int NumOfTabs = 4;
+    private int NumOfTabs = 6;
     final TabPagerAdapter mTabPagerAdapter = new TabPagerAdapter(getSupportFragmentManager(), NumOfTabs);//tabLayout.getTabCount()
 
     /**
@@ -190,6 +186,8 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         tabLayout.addTab(tabLayout.newTab().setText("BASIC"));
         tabLayout.addTab(tabLayout.newTab().setText("MODERATE"));
         tabLayout.addTab(tabLayout.newTab().setText("ADVANCE"));
+        tabLayout.addTab(tabLayout.newTab().setText("VENDOR"));
+        tabLayout.addTab(tabLayout.newTab().setText("SETTING"));
         tabLayout.setTabGravity(TabLayout.GRAVITY_CENTER);
         //tabLayout.setupWithViewPager(mViewPager);
         mViewPager = (ViewPager) findViewById(R.id.container);
@@ -219,7 +217,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         return SensorData;
     }
 
-    public int[] getSensorStatus() {
+    public int[] getStatusData() {
         return StatusParser.getStatusData();
     }
 

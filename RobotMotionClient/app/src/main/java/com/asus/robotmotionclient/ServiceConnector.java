@@ -110,7 +110,16 @@ public class ServiceConnector {
         }
     }
 
+    public void release() {
+        if(mConnection != null){
+            mContext.unbindService(mConnection);
+            mService = null;
+            mConnection = null;
+        }
+    }
+
     private ServiceConnectListener mListener;
+
     public void setServiceListener(ServiceConnectListener listener) {
         mListener = listener;
     }

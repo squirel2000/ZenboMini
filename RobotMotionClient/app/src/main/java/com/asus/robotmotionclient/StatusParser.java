@@ -52,7 +52,7 @@ public class StatusParser {
 
     private static final int receivedSensorDataSize = 50;
 
-    private static int[] SensorStatus = new int[receivedSensorDataSize];
+    private static int[] StatusData = new int[receivedSensorDataSize];
 
     private static int[] FirmwareInfo = new int[receivedSensorDataSize];
 
@@ -67,7 +67,7 @@ public class StatusParser {
                     // make sure the data length is aligned
                     int minSize = Math.min(mBuffer[index + 1], BASIC_SENSOR_SIZE);
                     for (int i = 0; i < (minSize - 3); i++) { // timestamp is 4 bytes
-                        SensorStatus[i] = statusParser(mBuffer, segPacketSize, iRawData);
+                        StatusData[i] = statusParser(mBuffer, segPacketSize, iRawData);
                         iRawData += segPacketSize;
                         segPacketSize = 1;
                     }
@@ -78,16 +78,16 @@ public class StatusParser {
                         index = iRawData;
 //                    Log.i(TAG,String.format("BASIC_SENSOR DONE..."));
                     break;
-                    case FIRMWARE_VERSION:
-                        iRawData = index + 2;
-                        segPacketSize = 1;
-                        for(int i = 0; i < FIRMWARE_VERSION_SIZE; i++){
-                            FirmwareInfo[e_MCUIndex.Firmware0 + i] = statusParser(mBuffer, segPacketSize, iRawData);
-                            iRawData += segPacketSize;
-                        }
-                        index = iRawData;
+                case FIRMWARE_VERSION:
+                    iRawData = index + 2;
+                    segPacketSize = 1;
+                    for (int i = 0; i < FIRMWARE_VERSION_SIZE; i++) {
+                        FirmwareInfo[e_MCUIndex.Firmware0 + i] = statusParser(mBuffer, segPacketSize, iRawData);
+                        iRawData += segPacketSize;
+                    }
+                    index = iRawData;
 //                    Log.i(TAG,String.format("FIRMWARE_VERSION DONE..."));
-                        break;
+                    break;
 //                    case DROPIR_TYPE:
 //                        iRawData = index + 2;
 //                        segPacketSize = 1;
@@ -190,7 +190,7 @@ public class StatusParser {
     }
 
     public static int[] getStatusData() {
-        return SensorStatus;
+        return StatusData;
     }
 
     public static int[] getFirmwareInfo() {

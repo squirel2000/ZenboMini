@@ -3,6 +3,8 @@ package com.asus.robotmotionservicebeta;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
@@ -16,7 +18,9 @@ import com.asus.android.robot.RobotControlCallback;
 import com.asus.android.robot.RobotControlManager;
 import com.asus.controlapi.MotionAPI;
 import com.asus.controlapi.StatusParser;
+import com.asus.controlapi.constant.e_MotorNo;
 import com.asus.controlapi.constant.e_Sensor;
+import com.asus.controlapi.constant.e_rtn;
 
 import java.lang.ref.WeakReference;
 
@@ -43,6 +47,12 @@ public class RobotMotionService extends Service implements SensorEventListener {
     private MotionAPI mMotionAPI;
 
     /**
+     * Mobile neck remote control
+     */
+    public static float yawVel = 0, pitchVel = 0;
+    public final static int UP = 1, DOWN = 2, LEFT = 3, RIGHT = 4;
+
+    /**
      * Binder of the RobotMotionService service
      */
     private RobotMotionServiceBinder mBinder = new RobotMotionServiceBinder(this);
@@ -59,18 +69,23 @@ public class RobotMotionService extends Service implements SensorEventListener {
         }
 
         @Override
+        public int Stop(int motorNo, float stopTime) throws RemoteException {
+            return mMotionAPI.StopBridge(motorNo, stopTime);
+        }
+
+        @Override
         public int ctrlNeckJoint(float yawAngle, float yawTime, float pitchAngle, float pitchTime) throws RemoteException {
             return mMotionAPI.ctrlNeckJointBridge(yawAngle, yawTime, pitchAngle, pitchTime);
         }
 
         @Override
-        public int setBaseVel(float vx, float wz, float time, int avoidanceMode) throws RemoteException {
-            return mMotionAPI.setBaseVelBridge(vx, wz, time, avoidanceMode);
+        public int setTaskSpaceVel(float vx, float wz, float time) throws RemoteException {
+            return mMotionAPI.setTaskSpaceVelBridge(vx, wz, time, 0);
         }
 
         @Override
-        public int ctrlBaseVel(float vx, float wz, int avoidanceMode) throws RemoteException {
-            return 0;
+        public int ctrlBaseVel(float vx, float wz, float time, int avoidanceMode) throws RemoteException {
+            return mMotionAPI.ctrlBaseVelBridge(vx, wz, time, avoidanceMode);
         }
 
         @Override
@@ -79,8 +94,129 @@ public class RobotMotionService extends Service implements SensorEventListener {
         }
 
         @Override
+        public int ctrlNeckVel(float yawVel, float pitchVel) throws RemoteException {
+            return mMotionAPI.ctrlNeckVelBridge(yawVel, pitchVel);
+        }
+
+        @Override
+        public int remoteCtrlNeck(int dir) throws RemoteException {
+            Log.i(TAG, String.format("remoteCtrlNeck(dir = %d)", dir));
+            float stepYawVel = 0.1745f * 2, stepPitchVel = 0.1745f * 2;
+            yawVel = 0;
+            pitchVel = 0;
+            switch (dir) {
+                case UP:
+                    pitchVel = stepPitchVel;
+                    break;
+                case DOWN:
+                    pitchVel = -stepPitchVel;
+                    break;
+                case LEFT:
+                    yawVel = stepYawVel;
+                    break;
+                case RIGHT:
+                    yawVel = -stepYawVel;
+                    break;
+                default:
+                    break;
+            }
+            return mMotionAPI.ctrlNeckVelBridge(yawVel, pitchVel);
+        }
+
+        @Override
+        public int relMoveTo(float relX, float relY, float relTheta, float time, int AvoidMode) throws RemoteException {
+            if (time == 0) {
+
+                // block the command that under the tolerance of MCU
+                int returnValue = mMotionAPI.blockNonsenseCommand(relX, relY, relTheta);
+                if (returnValue == e_rtn.Pass) {
+                    returnValue = mMotionAPI.relMoveToBridge(relX, relY, relTheta, AvoidMode);
+                } else if (returnValue == e_rtn.BlockCommand) {
+                    returnValue = e_rtn.Pass;
+                }
+                return returnValue;
+            } else {
+                return mMotionAPI.basePosCtrlBridge(relX, relY, relTheta, time, AvoidMode);
+            }
+        }
+
+        @Override
+        public int adjustTempo(float tempo) throws RemoteException {
+            return mMotionAPI.adjustTempoBridge(tempo);
+        }
+
+        @Override
+        public int controlSpecificAction(int ItemNo, boolean chargingStatus) throws RemoteException {
+            return mMotionAPI.controlSpecificActionBridge(ItemNo, chargingStatus);
+        }
+
+        @Override
+        public int controlSpecificActionStop(boolean CanStop) throws RemoteException {
+            return mMotionAPI.controlSpecificActionStopBridge(CanStop);
+        }
+
+        @Override
         public int sendRawData(int cmdID, byte[] cmdData) throws RemoteException {
             return mMotionAPI.sendRawDataBridge(cmdID, cmdData);
+        }
+
+        @Override
+        public int setParameters(int CmdID, float[] CmdData) throws RemoteException {
+            return 0;
+        }
+
+        @Override
+        public int setBaseMaxVelocity(float velocityMax) throws RemoteException {
+            Log.i(TAG, String.format("setBaseMaxVelocity(%3.3f)", velocityMax));
+            float[] CmdData = new float[2];
+            CmdData[0] = velocityMax;   // Upper
+            CmdData[1] = -velocityMax;   // Lower /* second data is the minimum velocity. it should be negative or smaller maximum velocity */
+            mMotionAPI.setMotorVelocityBridge(e_MotorNo.Wheel_L, CmdData);
+            return mMotionAPI.setMotorVelocityBridge(e_MotorNo.Wheel_R, CmdData);
+        }
+
+        @Override
+        public int resetOdometry(float odomX, float odomY, float odomTheta) throws RemoteException {
+            return mMotionAPI.setOdometryBridge(new float[]{odomX, odomY, odomTheta});
+        }
+
+        @Override
+        public int setMotorParameter(int CmdID, int MotorNo, int Type, float[] CmdData) throws RemoteException {
+            return mMotionAPI.setMotorParameterBridge(CmdID, (short) MotorNo, (short) Type, CmdData);
+        }
+
+        @Override
+        public int setMotorVelocity(int MotorNo, float[] CmdData) throws RemoteException {
+            return mMotionAPI.setMotorVelocityBridge((short) MotorNo, CmdData);
+        }
+
+        @Override
+        public int setMotorAcceleration(int MotorNo, float[] CmdData) throws RemoteException {
+            return mMotionAPI.setMotorAccelerationBridge((short) MotorNo, CmdData);
+        }
+
+        @Override
+        public int absMoveTo(float absX, float absY, float absTheta) throws RemoteException {
+            return mMotionAPI.absMoveToBridge(absX, absY, absTheta);
+        }
+
+        @Override
+        public int createDummyCoordinate(boolean DummyCoordinate) throws RemoteException {
+            return mMotionAPI.createDummyCoordinateBridge(DummyCoordinate);
+        }
+
+        @Override
+        public String getVersionNO() throws RemoteException {
+            String serviceVerName = "DEFAULT";
+            try {
+                PackageInfo mPackageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+                serviceVerName = mPackageInfo.versionName;
+                Log.i(TAG, String.format("MotionServiceBeta version Name: %s", serviceVerName));
+            } catch (PackageManager.NameNotFoundException e) {
+                e.printStackTrace();
+            }
+
+            return serviceVerName;
         }
 
         @Override
