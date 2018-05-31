@@ -16,24 +16,17 @@ import android.support.v7.widget.Toolbar;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.animation.AnimationUtils;
 
 import com.asus.android.robot.RobotControlCallback;
 import com.asus.android.robot.RobotControlManager;
 import com.asus.robotmotionclient.constant.e_Sensor;
-//import com.asus.robotmotionservicebeta.IMotionControl;
 
 public class MainActivity extends AppCompatActivity implements SensorEventListener {
     /**
      * Log messages identifier
      */
     private static final String TAG = MainActivity.class.getSimpleName();
-
-//    /**
-//     * The connection to the actual service
-//     */
-//    private Connection mConnection;
-//
-//    private IMotionControl mService;
 
     private static final int REQUEST_READ_EXTERNAL_PERMISSION = 1;
     private String[] permissions = new String[]{
@@ -74,44 +67,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     private static final int receivedSensorDataSize = 50;
     private static float[] SensorData = new float[receivedSensorDataSize];
 
-//    /**
-//     * Service die listener
-//     */
-//    private BinderDieListener mBinderDieListener = new BinderDieListener();
-//
-//    private class BinderDieListener implements IBinder.DeathRecipient {
-//
-//        @Override
-//        public void binderDied() {
-//            mService = null;
-//            mConnection = null;
-//            Log.d(TAG, "RobotMotionService is dead");
-//        }
-//    }
-
-//    /**
-//     * Service manager binds service
-//     */
-//    private class Connection implements ServiceConnection {
-//
-//        @Override
-//        public void onServiceConnected(ComponentName name, IBinder service) {
-//            try {
-//                service.linkToDeath(mBinderDieListener, 0);
-//            } catch (RemoteException e) {
-//                e.printStackTrace();
-//            }
-//            mService = IMotionControl.Stub.asInterface(service);
-//            Log.i(TAG, "onServiceConnected - Success");
-//        }
-//
-//        @Override
-//        public void onServiceDisconnected(ComponentName name) {
-//            mService = null;
-//            mConnection = null;
-//            Log.i(TAG, "onServiceDisconnected - Success");
-//        }
-//    }
+    private Thread mBackgroundWorker;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -179,6 +135,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
 
     private void findViews() {
         toolbar = (Toolbar) findViewById(R.id.toolbar);
+        toolbar.startAnimation(AnimationUtils.loadAnimation(getApplicationContext(), R.anim.anim_alpha));
         setSupportActionBar(toolbar);
 
         tabLayout = (TabLayout) findViewById(R.id.tab_layout);
@@ -189,6 +146,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         tabLayout.addTab(tabLayout.newTab().setText("VENDOR"));
         tabLayout.addTab(tabLayout.newTab().setText("SETTING"));
         tabLayout.setTabGravity(TabLayout.GRAVITY_CENTER);
+        tabLayout.startAnimation(AnimationUtils.loadAnimation(getApplicationContext(), R.anim.anim_alpha));
         //tabLayout.setupWithViewPager(mViewPager);
         mViewPager = (ViewPager) findViewById(R.id.container);
         // Set up the ViewPager with the sections adapter.
