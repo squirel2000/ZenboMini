@@ -844,6 +844,34 @@ public class MotionAPI implements SensorListener {
         return result;
     }
 
+    public int enableAntiDroppingBridge(byte DropIRNo, boolean mode) {
+        return enableAntiDropping(DropIRNo, mode);
+    }
+
+    private int enableAntiDropping(byte DropIRNo, boolean mode) {
+        byte[] iCmdData;
+        int result = e_rtn.Initial;
+        if (mode) {
+            iCmdData = new byte[]{00, 03, 00, 01, 01, DropIRNo, 00, 00};    // 00: Enable the Anti-Dropping mechanism
+        } else {
+            iCmdData = new byte[]{00, 03, 00, 01, 01, DropIRNo, 01, 00};    // 01: Disable the Drop IR functions
+        }
+
+        try {
+            result = sendRawDataBridge(e_CmdID.Vendor, iCmdData);
+            Thread.sleep(100);
+        } catch (RemoteException | InterruptedException e) {
+            e.printStackTrace();
+        }
+        if (mode) { // Enable the anti-dropping mechanism
+            Log.i(TAG, String.format("Enable Drop IR(%d) %d, %d, %d, %d, %d, %d, %d", e_CmdID.Vendor, iCmdData[0], iCmdData[1], iCmdData[2], iCmdData[3], iCmdData[4], iCmdData[5], iCmdData[6]));
+        } else {
+            Log.i(TAG, String.format("Disable Drop IR(%d) %d, %d, %d, %d, %d, %d, %d", e_CmdID.Vendor, iCmdData[0], iCmdData[1], iCmdData[2], iCmdData[3], iCmdData[4], iCmdData[5], iCmdData[6]));
+        }
+
+        return result;
+    }
+
     /**
      * Create arrays to put sensor(sensor manager) and status data(robot control manager)
      */

@@ -129,6 +129,13 @@ interface IMotionControl {
      */
     int stopLineFollower();
 
+    /**
+    * Ask RobotMotionService to enable/disable cliff sensor
+    *
+    * @return 1 if task is successful
+    */
+    int enableAntiDropping(in byte DropIRNo, in boolean mode);
+
     /* The following functions only for internal test, the quality is not guaranteed */
 
     /**

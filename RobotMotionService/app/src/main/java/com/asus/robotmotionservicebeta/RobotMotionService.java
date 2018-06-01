@@ -228,6 +228,11 @@ public class RobotMotionService extends Service implements SensorEventListener {
         public int stopLineFollower() throws RemoteException {
             return 0;
         }
+
+        @Override
+        public int enableAntiDropping(byte DropIRNo, boolean mode) throws RemoteException {
+            return mMotionAPI.enableAntiDroppingBridge(DropIRNo, mode);
+        }
     }
 
     public void onCreate() {

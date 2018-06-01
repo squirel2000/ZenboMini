@@ -162,13 +162,33 @@ public class Setting_Frag extends Fragment {
         public void onClick(View v) {
             try {
                 byte SelDropIR = (byte) Integer.parseInt(mEdt_SelDropIR.getText().toString());
-
-                final byte[] iCmdData = {00, 03, 00, 01, 01, SelDropIR, 00, 00};    // 00: Enable the Anti-Dropping mechanism
                 commands = "ENABLE DROPIR";
                 getActivity().runOnUiThread(updateCommand);
-                msgs = String.format("Enable Drop IR(%d) %d, %d, %d, %d, %d, %d, %d", e_CmdID.VendorCmd, iCmdData[0], iCmdData[1], iCmdData[2], iCmdData[3], iCmdData[4], iCmdData[5], iCmdData[6]);
+                switch(SelDropIR){
+                    case 0:
+                        msgs = "Enable DropIR L45";
+                        break;
+                    case 1:
+                        msgs = "Enable DropIR L70";
+                        break;
+                    case 2:
+                        msgs = "Enable DropIR R45";
+                        break;
+                    case 3:
+                        msgs = "Enable DropIR R70";
+                        break;
+                    case 4:
+                        msgs = "Enable DropIR B60";
+                        break;
+                    case 5:
+                        msgs = "Enable All DropIR";
+                        break;
+                    default:
+                        msgs = "No such DropIR";
+                        break;
+                }
+                mService.enableAntiDropping(SelDropIR, true);
                 getActivity().runOnUiThread(updateMSG);
-                mService.sendRawData(e_CmdID.VendorCmd, iCmdData);
             } catch (RemoteException e) {
                 e.printStackTrace();
             }
@@ -180,13 +200,33 @@ public class Setting_Frag extends Fragment {
         public void onClick(View v) {
             try {
                 byte SelDropIR = (byte) Integer.parseInt(mEdt_SelDropIR.getText().toString());
-
-                final byte[] iCmdData = {00, 03, 00, 01, 01, SelDropIR, 01, 00};    // 00: Disable the Andi-Dropping mechanism
                 commands = "DISABLE DROPIR";
                 getActivity().runOnUiThread(updateCommand);
-                msgs = String.format("Disable Drop IR(%d) %d, %d, %d, %d, %d, %d, %d", e_CmdID.VendorCmd, iCmdData[0], iCmdData[1], iCmdData[2], iCmdData[3], iCmdData[4], iCmdData[5], iCmdData[6]);
+                switch(SelDropIR){
+                    case 0:
+                        msgs = "Disable DropIR L45";
+                        break;
+                    case 1:
+                        msgs = "Disable DropIR L70";
+                        break;
+                    case 2:
+                        msgs = "Disable DropIR R45";
+                        break;
+                    case 3:
+                        msgs = "Disable DropIR R70";
+                        break;
+                    case 4:
+                        msgs = "Disable DropIR B60";
+                        break;
+                    case 5:
+                        msgs = "Disable All DropIR";
+                        break;
+                    default:
+                        msgs = "No such DropIR";
+                        break;
+                }
+                mService.enableAntiDropping(SelDropIR, false);
                 getActivity().runOnUiThread(updateMSG);
-                mService.sendRawData(e_CmdID.VendorCmd, iCmdData);
             } catch (RemoteException e) {
                 e.printStackTrace();
             }
