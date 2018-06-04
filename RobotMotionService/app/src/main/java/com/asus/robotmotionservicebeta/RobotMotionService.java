@@ -1,26 +1,35 @@
 package com.asus.robotmotionservicebeta;
 
+import android.Manifest;
 import android.app.Service;
+import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.ServiceConnection;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.os.Bundle;
 import android.os.IBinder;
 import android.os.RemoteException;
-import android.support.annotation.Nullable;
+import android.support.v4.content.ContextCompat;
 import android.util.Log;
 
 import com.asus.android.robot.RobotControlCallback;
 import com.asus.android.robot.RobotControlManager;
 import com.asus.controlapi.MotionAPI;
 import com.asus.controlapi.StatusParser;
+import com.asus.controlapi.constant.e_BumpingStatus;
 import com.asus.controlapi.constant.e_MotorNo;
 import com.asus.controlapi.constant.e_Sensor;
 import com.asus.controlapi.constant.e_rtn;
+import com.asus.robot.datascience.aidl.IRobotDataScienceServiceCallBack;
+import com.asus.robot.datascience.aidl.IRobotDataScienceServiceInterface;
 
 import java.lang.ref.WeakReference;
 
@@ -235,6 +244,117 @@ public class RobotMotionService extends Service implements SensorEventListener {
         }
     }
 
+    /**
+     * Bind data science service to receive the bumping status
+     */
+    private IRobotDataScienceServiceInterface robotDataScienceServiceInterface = null;
+    private ServiceConnection mConnection = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder service) {
+            Log.i(TAG, String.format("Data Science Service Connected!"));
+            robotDataScienceServiceInterface = IRobotDataScienceServiceInterface.Stub.asInterface(service);
+            try {
+                robotDataScienceServiceInterface.registerCallback(robotDataScienceServiceCallBack);
+                robotDataScienceServiceInterface.main("test");
+
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
+
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            Log.i(TAG, String.format("Data Science Service Disconnected!"));
+        }
+    };
+
+    /**
+     * Implement callback function to handle the received data
+     */
+    private IRobotDataScienceServiceCallBack robotDataScienceServiceCallBack = new IRobotDataScienceServiceCallBack.Stub() {
+        @Override
+        public void reportDetectionStatus(int detectionStatus) throws RemoteException {
+            // Log.d(TAG, "Detection Status: " + detectionStatus);
+            mMotionAPI.onCollisionDetected(detectionStatus);
+            switch (detectionStatus) {
+                case e_BumpingStatus.Trapping:
+                    Log.i(TAG, String.format("Detection Status: Trapping!"));
+                    break;
+                case e_BumpingStatus.Bumping:
+                    Log.i(TAG, String.format("Detection Status: Bumping!"));
+                    break;
+                case e_BumpingStatus.Nothing:
+                    // Log.i(TAG, String.format("Detection Status: Nothing!"));
+                    break;
+                default:
+                    break;
+            }
+        }
+    };
+
+    public void bindDataScienceService() {
+        // open data science service
+        Intent startIntent = new Intent("android.intent.action.RobotDataScienceService");
+        startIntent.setPackage("com.asus.robot.datascience");
+        startService(startIntent);
+        Log.i(TAG, String.format("open data science service"));
+
+        // bind data science service
+        Intent bindIntent = new Intent("android.intent.action.RobotDataScienceService");
+        bindIntent.setPackage("com.asus.robot.datascience");
+        bindService(bindIntent, mConnection, BIND_AUTO_CREATE);
+        Log.i(TAG, String.format("bind data science service"));
+    }
+
+    public void unbindDataScienceService() {
+        Intent stopIntent = new Intent("android.intent.action.RobotDataScienceService");
+        stopIntent.setPackage("com.asus.robot.datascience");
+        stopService(stopIntent);
+        if (robotDataScienceServiceInterface != null) {
+            try {
+                robotDataScienceServiceInterface.unregisterCallback(robotDataScienceServiceCallBack);
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
+        }
+        unbindService(mConnection);
+        Log.i(TAG, String.format("unbind data science service"));
+    }
+
+    /**
+     * Check process has permission that reads or writes SD card
+     * Permissions can be found in AndroidManifest {@link Manifest}
+     */
+    private void checkSelfPermission() {
+        if (ContextCompat.checkSelfPermission(getApplicationContext(),
+                Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            Log.d(TAG, "runService: no permission");
+            PermissionReceiver mPermissionReceiver = new PermissionReceiver();
+            IntentFilter intentFilter = new IntentFilter();
+            intentFilter.addAction("com.asus.robot.motionservice.permission");
+            getApplicationContext().registerReceiver(mPermissionReceiver, intentFilter);
+
+            Intent requestActivity = new Intent();
+            requestActivity.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            requestActivity.setClass(getApplicationContext(), PermissionHelper.class);
+            startActivity(requestActivity);
+        }
+    }
+
+    private class PermissionReceiver extends BroadcastReceiver {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            Bundle bundle = intent.getExtras();
+            String str = bundle.getString("PERMISSION");
+            if (str != null && str.equals("pass")) {
+                Log.i(TAG, String.format("Get permission from user!"));
+            } else {
+                Log.i(TAG, String.format("Fail to get permission from user!"));
+            }
+        }
+    }
+
     public void onCreate() {
         super.onCreate();
         try {
@@ -244,6 +364,8 @@ public class RobotMotionService extends Service implements SensorEventListener {
             initSensorManager();
             registerSensorManager();
             mMotionAPI = new MotionAPI(this.getApplicationContext(), mRobotControlManager);
+            bindDataScienceService();
+            checkSelfPermission();
         } catch (Exception e) {
             Log.e(TAG, String.format("onCreate catch exception: %s", e.toString()));
         }
@@ -255,11 +377,11 @@ public class RobotMotionService extends Service implements SensorEventListener {
         super.onDestroy();
         mRobotControlManager.unregisterFeedbackPacketCallback(robotControlCallback);
         mSensorManager.unregisterListener(this);
+        unbindDataScienceService();
         Log.i(TAG, String.format("onDestroy..."));
 
     }
 
-    @Nullable
     @Override
     public IBinder onBind(Intent intent) {
         try {
