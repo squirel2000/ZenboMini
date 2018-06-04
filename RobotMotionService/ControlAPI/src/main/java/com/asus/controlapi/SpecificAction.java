@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.Scanner;
 
 /**
@@ -41,7 +42,7 @@ public class SpecificAction {
             try {
                 inFile = new Scanner(new File(filePath)); // point to the directory
             } catch (FileNotFoundException e) {
-                if (Type == "Neck")
+                if (Objects.equals(Type, "Neck"))
                     inFile = new Scanner(this.getContext().getResources().openRawResource(R.raw.specific_action_neck)); // point to the default res dir file
                 else
                     inFile = new Scanner(this.getContext().getResources().openRawResource(R.raw.specific_action_base)); // point to the default res dir file
