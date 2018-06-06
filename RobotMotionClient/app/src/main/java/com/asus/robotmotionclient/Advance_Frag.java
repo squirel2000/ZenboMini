@@ -164,6 +164,7 @@ public class Advance_Frag extends Fragment{
     private float B0 = 0;     //Black Calibration Target Value
     private float Color_R_gain = 1.399f/0.652f;
     private float Color_B_gain = 1.399f/1.021f;
+    float h = -1.0f, s = -1.0f, l = -1.0f;
     ArrayList<String> RGB_temp = new ArrayList<String>();
     String ColorInfo = String.format("");
     String lastcolor ="";
@@ -209,25 +210,53 @@ public class Advance_Frag extends Fragment{
             float R = mSensorData[e_Sensor.DropIR_Dist_R70] * 1000.f* Color_R_gain ;//
             float G = mSensorData[e_Sensor.DropIR_Dist_L70] * 1000.f ;
             float B = mSensorData[e_Sensor.DropIR_Dist_B60] * 1000.f * Color_B_gain;//
-            float max_rgb = Math.max(Math.max(R, G), B);
             String RInfo, GInfo, BInfo;
-
+            float r = 0, g = 0, b = 0;
+            float max_rgb = Math.max(Math.max(R, G), B);
+            float min_rgb = Math.max(Math.max(R, G), B);
             if (max_rgb > 255) {
                 R = 255 * R / max_rgb;
                 G = 255 * G / max_rgb;
                 B = 255 * B / max_rgb;
-                max_rgb = Math.max(Math.max(R, G), B);
+            }
+            ////////////////////////////////////////RGB to HSL/////////////////////////////////////////////////////
+            r = R / 255f;
+            g = G / 255f;
+            b = B / 255f;
+            max_rgb = Math.max(Math.max(r, g), b);
+            min_rgb = Math.min(Math.min(r, g), b);
+            //////////////H (0 ~ 360)//////////////////
+            if (max_rgb == min_rgb) {
+                h = 0.0f;
+            }else if ((max_rgb == r) && (g >= b)) {
+                h = 60.0f * (g - b) / (max_rgb - min_rgb);
+            }else if ((max_rgb == r) && (g < b)) {
+                h = 60.0f * (r - b) / (max_rgb - min_rgb) + 360.0f;
+            }else if (max_rgb == g) {
+                h = 60.0f * (b - r) / (max_rgb - min_rgb) + 120.0f;
+            }else if (max_rgb == b) {
+                h = 60.0f * (r - g) / (max_rgb - min_rgb) + 240.0f;
+            }
+            ////////////////L (0 ~ 1)////////////////
+            l = 0.5f * (max_rgb + min_rgb);
+            ////////////////S (0 ~ 1)///////////////
+            if ((l == 0) || (max_rgb == min_rgb)) {
+                s = 0;
+            }else if ((l > 0) && (l <= 0.5)){
+                s = (max_rgb - min_rgb) / (max_rgb + min_rgb);
+            }else if (l > 0.5) {
+                s = (max_rgb - min_rgb) / (2 - max_rgb - min_rgb);
             }
 
-            if((max_rgb == R) && (R > 100)  && ((R - G) > 50) && ((R - B) > 50)){
+            if(((h < 30f) || (h > 300f)) && (s > 0.20f) && ((l > 0.3f) && (l < 0.8f))){
                 mTxtRInfo.setTextColor(Color.RED);
                 mTxtGInfo.setTextColor(Color.BLACK);
                 mTxtBInfo.setTextColor(Color.BLACK);
-            }else if ((max_rgb == G) && (G > 63) && ((G - R) > 15) && ((G - B) > 15)){
+            }else if (((h > 70f) && (h < 170f)) && (s > 0.10f) && ((l > 0.15f) && (l < 0.8f))){
                 mTxtRInfo.setTextColor(Color.BLACK);
                 mTxtGInfo.setTextColor(Color.GREEN);
                 mTxtBInfo.setTextColor(Color.BLACK);
-            }else if ((max_rgb == B) && (B > 100)  && ((B - R) > 50) && ((B - G) > 15)){
+            }else if (((h > 180f) && (h < 255f)) && (s > 0.1f) && ((l > 0.15f) && (l < 0.8f))){
                 mTxtRInfo.setTextColor(Color.BLACK);
                 mTxtGInfo.setTextColor(Color.BLACK);
                 mTxtBInfo.setTextColor(Color.BLUE);
@@ -236,11 +265,11 @@ public class Advance_Frag extends Fragment{
                 mTxtGInfo.setTextColor(Color.BLACK);
                 mTxtBInfo.setTextColor(Color.BLACK);
             }
-            RInfo = String.format(" R = %.3f", R);
+            RInfo = String.format(" R = %.3f", h);
             mTxtRInfo.setText(RInfo);
-            GInfo = String.format(" G = %.3f", G);
+            GInfo = String.format(" G = %.3f", s);
             mTxtGInfo.setText(GInfo);
-            BInfo = String.format(" B = %.3f", B);
+            BInfo = String.format(" B = %.3f", l);
             mTxtBInfo.setText(BInfo);
         }
     };
@@ -275,19 +304,47 @@ public class Advance_Frag extends Fragment{
             if (getActivity() != null) {
                 mSensorData = ((MainActivity) getActivity()).getSensorData();
             }
-            float R = mSensorData[e_Sensor.DropIR_Dist_R70] * 1000.f* Color_R_gain ;//
+            float R = mSensorData[e_Sensor.DropIR_Dist_R70] * 1000.f * Color_R_gain ;//
             float G = mSensorData[e_Sensor.DropIR_Dist_L70] * 1000.f ;
             float B = mSensorData[e_Sensor.DropIR_Dist_B60] * 1000.f * Color_B_gain;//
+            float r = 0, g = 0, b = 0;
             float max_rgb = Math.max(Math.max(R, G), B);
-
+            float min_rgb = Math.max(Math.max(R, G), B);
             if (max_rgb > 255) {
                 R = 255 * R / max_rgb;
                 G = 255 * G / max_rgb;
                 B = 255 * B / max_rgb;
-                max_rgb = Math.max(Math.max(R, G), B);
+            }
+            ////////////////////////////////////////RGB to HSL/////////////////////////////////////////////////////
+            r = R / 255f;
+            g = G / 255f;
+            b = B / 255f;
+            max_rgb = Math.max(Math.max(r, g), b);
+            min_rgb = Math.min(Math.min(r, g), b);
+            //////////////H (0 ~ 360)//////////////////
+            if (max_rgb == min_rgb) {
+                h = 0.0f;
+            }else if ((max_rgb == r) && (g >= b)) {
+                h = 60.0f * (g - b) / (max_rgb - min_rgb);
+            }else if ((max_rgb == r) && (g < b)) {
+                h = 60.0f * (r - b) / (max_rgb - min_rgb) + 360.0f;
+            }else if (max_rgb == g) {
+                h = 60.0f * (b - r) / (max_rgb - min_rgb) + 120.0f;
+            }else if (max_rgb == b) {
+                h = 60.0f * (r - g) / (max_rgb - min_rgb) + 240.0f;
+            }
+            ////////////////L (0 ~ 1)////////////////
+            l = 0.5f * (max_rgb + min_rgb);
+            ////////////////S (0 ~ 1)///////////////
+            if ((l == 0) || (max_rgb == min_rgb)) {
+                s = 0;
+            }else if ((l > 0) && (l <= 0.5)){
+                s = (max_rgb - min_rgb) / (max_rgb + min_rgb);
+            }else if (l > 0.5) {
+                s = (max_rgb - min_rgb) / (2 - max_rgb - min_rgb);
             }
 
-            if ((max_rgb == R)&& (R > 100)  && ((R - G) > 50) && ((R - B) > 50) && (RGB_temp.size() < 3)) {
+            if (((h < 20f) || (h > 330f)) && (s > 0.20f) && ((l > 0.3f) && (l < 0.8f)) && (RGB_temp.size() < 3)) {
                 if (Objects.equals(lastcolor, "R")) {
                     Log.i(TAG, String.format("lastcolor = %s", lastcolor));
                 } else {
@@ -295,7 +352,7 @@ public class Advance_Frag extends Fragment{
                     lastcolor = "R";
                     Log.i(TAG, String.format("Color : R"));
                 }
-            } else if ((max_rgb == G) && (G > 63) && ((G - R) > 15) && ((G - B) > 15) && (RGB_temp.size() < 3)) {
+            } else if (((h > 70f) && (h < 170f)) && (s > 0.10f) && ((l > 0.15f) && (l < 0.8f)) && (RGB_temp.size() < 3)) {
                 if (Objects.equals(lastcolor, "G")) {
                     Log.i(TAG, String.format("lastcolor = %s", lastcolor));
                 } else {
@@ -303,7 +360,7 @@ public class Advance_Frag extends Fragment{
                     lastcolor = "G";
                     Log.i(TAG, String.format("Color : G"));
                 }
-            } else if ((max_rgb == B) && (B > 63)  && ((B - R) > 50) && ((B - G) > 15) && (RGB_temp.size() < 3)) {
+            } else if (((h > 180f) && (h < 255f)) && (s > 0.10f) && ((l > 0.15f) && (l < 0.8f)) && (RGB_temp.size() < 3)) {
                 if (Objects.equals(lastcolor, "B")) {
                     Log.i(TAG, String.format("lastcolor = %s", lastcolor));
                 } else {
@@ -312,7 +369,7 @@ public class Advance_Frag extends Fragment{
                     Log.i(TAG, String.format("Color : B"));
                 }
             } else {
-                if ((RGB_temp.size() == 3) && (No_Color_Count > 40) ) {
+                if ((RGB_temp.size() == 3) && (No_Color_Count > 10) ) {
                     for (int i = 0; i < RGB_temp.size(); i++) tmp = tmp + RGB_temp.get(i);
                     Log.i(TAG, String.format("tmp = %s ", tmp));
                     tmp =tmp +No_Color_Count;
@@ -321,11 +378,6 @@ public class Advance_Frag extends Fragment{
                     lastcolor = "";
                     tmp = "";
                     No_Color_Count = 0 ;
-                    try {
-                        Thread.sleep(1000);
-                    } catch (InterruptedException e1) {
-                        e1.printStackTrace();
-                    }
                 } else if ( RGB_temp.size() == 3){
                     No_Color_Count++;
                     Log.i(TAG, String.format("No_Color_Count = %s ", No_Color_Count));

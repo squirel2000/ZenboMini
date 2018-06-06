@@ -89,19 +89,14 @@ public class MotionAPI implements SensorListener {
         //TODO LeoCY implement here
         Log.i(TAG, String.format("StartLineFollower"));
         Go_startLF = true;
-        float BR = 0.87f;
-        float BL = 0.82f;
-        float GR = 14.98f;
-        float GL = 16.78f;
-        float G0 = 100;
-        float B0 = 0;
-        float Vx = 0;
-        float Vz = 0;
+        float BR = 0.87f, BL = 0.82f, GR = 14.98f, GL = 16.78f, G0 = 100, B0 = 0; /////calibration parameter
+        float Vx, Vz = 0;
         float defult_V = 0.15f;
         float gain_Vz = 0.75f;
         float max_error = 15f;
         float Color_R_gain = 1.399f/0.652f;
         float Color_B_gain = 1.399f/1.021f;
+        float h = -1.0f, s = -1.0f, l = -1.0f;
         ArrayList<String> RGB_temp = new ArrayList<String>();
         String behavior = "LineFollowing";
         String lastcolor ="";
@@ -109,33 +104,62 @@ public class MotionAPI implements SensorListener {
         int trigger = 0;
         int No_Color_Count = 0;
         while (Go_startLF) {
+            ////////////////////////////////////////RGB Calibration//////////////////////////////////////////////
             float R = SensorData[e_Sensor.DropIR_Dist_R70] * 1000.f * Color_R_gain ;//
             float G = SensorData[e_Sensor.DropIR_Dist_L70] * 1000.f ;
             float B = SensorData[e_Sensor.DropIR_Dist_B60] * 1000.f * Color_B_gain;//
+            float r = 0, g = 0, b = 0;
             float max_rgb = Math.max(Math.max(R, G), B);
-
+            float min_rgb = Math.max(Math.max(R, G), B);
             if (max_rgb > 255) {
                 R = 255 * R / max_rgb;
                 G = 255 * G / max_rgb;
                 B = 255 * B / max_rgb;
-                max_rgb = Math.max(Math.max(R, G), B);
             }
-
-             if ((max_rgb == R) && (R > 100)  && ((R - G) > 50) && ((R - B) > 50) && (RGB_temp.size() < 3)) {
+            ////////////////////////////////////////RGB to HSL/////////////////////////////////////////////////////
+            r = R / 255f;
+            g = G / 255f;
+            b = B / 255f;
+            max_rgb = Math.max(Math.max(r, g), b);
+            min_rgb = Math.min(Math.min(r, g), b);
+            //////////////H (0 ~ 360)//////////////////
+            if (max_rgb == min_rgb) {
+                h = 0.0f;
+            }else if ((max_rgb == r) && (g >= b)) {
+                h = 60.0f * (g - b) / (max_rgb - min_rgb);
+            }else if ((max_rgb == r) && (g < b)) {
+                h = 60.0f * (r - b) / (max_rgb - min_rgb) + 360.0f;
+            }else if (max_rgb == g) {
+                h = 60.0f * (b - r) / (max_rgb - min_rgb) + 120.0f;
+            }else if (max_rgb == b) {
+                h = 60.0f * (r - g) / (max_rgb - min_rgb) + 240.0f;
+            }
+            ////////////////L (0 ~ 1)////////////////
+            l = 0.5f * (max_rgb + min_rgb);
+            ////////////////S (0 ~ 1)///////////////
+            if ((l == 0) || (max_rgb == min_rgb)) {
+                s = 0;
+            }else if ((l > 0) && (l <= 0.5)){
+                s = (max_rgb - min_rgb) / (max_rgb + min_rgb);
+            }else if (l > 0.5) {
+                s = (max_rgb - min_rgb) / (2 - max_rgb - min_rgb);
+            }
+            /////////////////////////////////////////Determine Color and Decide Behavior/////////////////////////////////////////
+             if (((h < 20) || (h > 300)) && (s > 0.20) && ((l > 0.3) && (l < 0.8)) && (RGB_temp.size() < 3)) {
                 if (Objects.equals(lastcolor, "R")) {
                 } else {
                     RGB_temp.add("R");
                     lastcolor = "R";
                 }
                  trigger = 1;
-            } else if ((max_rgb == G) && (G > 63) && ((G - R) > 15) && ((G - B) > 15) && (RGB_temp.size() < 3)) {
+            } else if (((h > 70) && (h < 170)) && (s > 0.1) && ((l > 0.15) && (l < 0.8)) && (RGB_temp.size() < 3)) {
                 if (Objects.equals(lastcolor, "G")) {
                 } else {
                     RGB_temp.add("G");
                     lastcolor = "G";
                 }
                  trigger = 2;
-             } else if ( (max_rgb == B) && (B > 100)  && ((B - R) > 50) && ((B - G) > 15) && (RGB_temp.size() < 3)) {
+             } else if (((h > 180 ) && (h < 255)) && (s > 0.1) && ((l > 0.15) && (l < 0.8)) && (RGB_temp.size() < 3)) {
                 if (Objects.equals(lastcolor, "B")) {
                 } else {
                     RGB_temp.add("B");
@@ -161,11 +185,11 @@ public class MotionAPI implements SensorListener {
                  }
                  trigger = 0;
             }
-
+            /////////////////////////////////////////////////Behavior Content/////////////////////////////////////
             switch (behavior) {
                 case "LineFollowing":
                     Log.i(TAG, String.format("LineFollowing"));
-                    float PR =  (SensorData[e_Sensor.DropIR_Rate_R70] -BR) * ( ( G0 - B0 ) / (GR-BR));////////////////
+                    float PR =  (SensorData[e_Sensor.DropIR_Rate_R70] -BR) * ( ( G0 - B0 ) / (GR-BR));
                     float PL =  (SensorData[e_Sensor.DropIR_Rate_L70] -BL) * ( ( G0 - B0 ) / (GL-BL));
                     float error = PR-PL;
                     Log.i(TAG+"LineFollowing", String.format("( R, G, B ) = ( %f, %f, %f ), ( PR, PL, error ) = ( %f, %f, %f ), trigger = %d",R ,G ,B ,PR ,PL,error,trigger));
@@ -216,7 +240,10 @@ public class MotionAPI implements SensorListener {
                     behavior = "LineFollowing";
                     break;
             }
-            if(Go_startLF == false)break;
+            if(Go_startLF == false){
+                setBaseVel(0, 0, 0.500f , avoidanceMode);
+                break;
+            }
         }
         return e_rtn.Pass;
     }
@@ -230,7 +257,6 @@ public class MotionAPI implements SensorListener {
         Go_startLF = false;
         Log.i(TAG, String.format("StopLineFollower"));
         setBaseVel(0.0f, 0f, 0, 1);
-
         return e_rtn.Pass;
     }
 
