@@ -15,6 +15,8 @@ import com.asus.controlapi.constant.e_rtn;
 import com.asus.controlapi.listener.SensorListener;
 
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.Objects;
 
 
 /**
@@ -45,18 +47,8 @@ public class MotionAPI implements SensorListener {
      * @param context             scene of the app
      * @param robotControlManager communication interface to mcu in order to send command
      */
-    ///Leocy LineFollowing
+    ///Leocy LineFollowing Flag
     private boolean Go_startLF = true; //Leocy GO_LineFollower
-    private float R45_threshold = (float) (4.5 + 6.9) / 2; // ( min + max)/2
-    private float L45_threshold = (float) ((4.5 + 7.1) / 2); // ( min + max)/2
-    private int avoidanceModetemp = 0;
-    private Thread Thread_LineFollower = null;
-    private Runnable Go_LineFollower= new Runnable() {
-        @Override
-        public void run() {
-
-        }
-    };
 
     public MotionAPI(Context context, RobotControlManager robotControlManager) {
         this.mContext = context;
@@ -96,24 +88,136 @@ public class MotionAPI implements SensorListener {
     private int startLineFollower(float refDistance, float refIntensity, int avoidanceMode) {
         //TODO LeoCY implement here
         Log.i(TAG, String.format("StartLineFollower"));
-        avoidanceModetemp = avoidanceMode;
         Go_startLF = true;
+        float BR = 0.87f;
+        float BL = 0.82f;
+        float GR = 14.98f;
+        float GL = 16.78f;
+        float G0 = 100;
+        float B0 = 0;
+        float Vx = 0;
+        float Vz = 0;
+        float defult_V = 0.15f;
+        float gain_Vz = 0.75f;
+        float max_error = 15f;
+        float Color_R_gain = 1.399f/0.652f;
+        float Color_B_gain = 1.399f/1.021f;
+        ArrayList<String> RGB_temp = new ArrayList<String>();
+        String behavior = "LineFollowing";
+        String lastcolor ="";
+        String tmp ="";
+        int trigger = 0;
+        int No_Color_Count = 0;
         while (Go_startLF) {
-            if (SensorData[e_Sensor.DropIR_Rate_R45] <= R45_threshold) {
-                setBaseVel(0.01f, -0.2f, 0.005f, avoidanceModetemp);
-            } else if (SensorData[e_Sensor.DropIR_Rate_L45] <= L45_threshold) {
-                setBaseVel(0.01f, 0.2f, 0.005f, avoidanceModetemp);
-            } else if ((SensorData[e_Sensor.DropIR_Rate_L45] > L45_threshold)&&(SensorData[e_Sensor.DropIR_Rate_R45] > R45_threshold) ) {
-                setBaseVel(0.1f, 0f, 0.005f, avoidanceModetemp);
-            }else{
-                setBaseVel(0.01f, 0f, 0.005f, avoidanceModetemp);
+            float R = SensorData[e_Sensor.DropIR_Dist_R70] * 1000.f * Color_R_gain ;//
+            float G = SensorData[e_Sensor.DropIR_Dist_L70] * 1000.f ;
+            float B = SensorData[e_Sensor.DropIR_Dist_B60] * 1000.f * Color_B_gain;//
+            float max_rgb = Math.max(Math.max(R, G), B);
+
+            if (max_rgb > 255) {
+                R = 255 * R / max_rgb;
+                G = 255 * G / max_rgb;
+                B = 255 * B / max_rgb;
+                max_rgb = Math.max(Math.max(R, G), B);
             }
-            Log.i(TAG, String.format("Go_startLF = true"));
+
+             if ((max_rgb == R) && (R > 100)  && ((R - G) > 50) && ((R - B) > 50) && (RGB_temp.size() < 3)) {
+                if (Objects.equals(lastcolor, "R")) {
+                } else {
+                    RGB_temp.add("R");
+                    lastcolor = "R";
+                }
+                 trigger = 1;
+            } else if ((max_rgb == G) && (G > 63) && ((G - R) > 15) && ((G - B) > 15) && (RGB_temp.size() < 3)) {
+                if (Objects.equals(lastcolor, "G")) {
+                } else {
+                    RGB_temp.add("G");
+                    lastcolor = "G";
+                }
+                 trigger = 2;
+             } else if ( (max_rgb == B) && (B > 100)  && ((B - R) > 50) && ((B - G) > 15) && (RGB_temp.size() < 3)) {
+                if (Objects.equals(lastcolor, "B")) {
+                } else {
+                    RGB_temp.add("B");
+                    lastcolor = "B";
+                }
+                 trigger = 3;
+             } else {
+                 if ((RGB_temp.size() == 3) && (No_Color_Count > 40) ) {
+                     for (int i = 0; i < RGB_temp.size(); i++) tmp = tmp + RGB_temp.get(i);
+                     Log.i(TAG, String.format("tmp = %s ", tmp));
+                     if (Objects.equals(tmp, "BGB")) behavior = "Left";
+                     if (Objects.equals(tmp, "GBG")) behavior = "Right";
+                     if (Objects.equals(tmp, "GRG")) behavior = "UTurn";
+                     if (Objects.equals(tmp, "BRB")) behavior = "UTurn";
+//                     if (Objects.equals(tmp, "BRG")) behavior = "UTurn";
+                     Log.i(TAG, String.format("behavior = %s", behavior));
+                     RGB_temp.clear();
+                     lastcolor = "";
+                     tmp = "";
+                     No_Color_Count = 0;
+                 } else if ( RGB_temp.size() == 3){
+                     No_Color_Count++;
+                 }
+                 trigger = 0;
+            }
+
+            switch (behavior) {
+                case "LineFollowing":
+                    Log.i(TAG, String.format("LineFollowing"));
+                    float PR =  (SensorData[e_Sensor.DropIR_Rate_R70] -BR) * ( ( G0 - B0 ) / (GR-BR));////////////////
+                    float PL =  (SensorData[e_Sensor.DropIR_Rate_L70] -BL) * ( ( G0 - B0 ) / (GL-BL));
+                    float error = PR-PL;
+                    Log.i(TAG+"LineFollowing", String.format("( R, G, B ) = ( %f, %f, %f ), ( PR, PL, error ) = ( %f, %f, %f ), trigger = %d",R ,G ,B ,PR ,PL,error,trigger));
+                    if( Math.abs(error) < 1 ){
+                        setBaseVel(defult_V , 0f, 0.100f, avoidanceMode);
+                    }else{
+                        if( error > 0 ){
+                            Vz = ( defult_V + ( error / max_error ) * gain_Vz);
+                            Vx = ( defult_V - ( ( error / max_error ) * defult_V ) );
+                            if( Vx < 0 ) Vx = 0;
+                            setBaseVel(Vx, Vz, 0.005f * ( 1 / ( error / max_error) ), avoidanceMode);
+                        }else{
+                            Vz = ( defult_V + ( error / max_error ) * gain_Vz);
+                            Vx = ( defult_V + ( ( error / max_error ) * defult_V ) );
+                            if( Vx < 0 ) Vx = 0;
+                            setBaseVel(Vx, Vz, 0.005f * ( 1 / ( error / max_error) ), avoidanceMode);
+                        }
+                    }
+                break;
+                case "Left":
+                    Log.i(TAG, String.format("Go Left"));
+                    setBaseVel(0, 0, 0.500f , avoidanceMode);
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e1) {
+                        e1.printStackTrace();
+                    }
+                    behavior = "LineFollowing";
+                    break;
+                case "Right":
+                    Log.i(TAG, String.format("Go Right"));
+                    setBaseVel(0, 0, 0.500f , avoidanceMode);
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e1) {
+                        e1.printStackTrace();
+                    }
+                    behavior = "LineFollowing";
+                    break;
+                case "UTurn":
+                    Log.i(TAG, String.format("U Turn"));
+                    setBaseVel(0, 0, 0.500f , avoidanceMode);
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e1) {
+                        e1.printStackTrace();
+                    }
+                    behavior = "LineFollowing";
+                    break;
+            }
             if(Go_startLF == false)break;
         }
-//        Thread_LineFollower = new Thread(Go_LineFollower);
-//        Thread_LineFollower.start();
-        Log.i(TAG, String.format("New Thread_LineFollower"));
         return e_rtn.Pass;
     }
 
@@ -124,13 +228,7 @@ public class MotionAPI implements SensorListener {
     private int stopLineFollower() {
         //TODO LeoCY implement here
         Go_startLF = false;
-//        if (Thread_LineFollower != null) {
-//            Thread_LineFollower.interrupt();
-//            Thread_LineFollower = null;
-//            Log.i(TAG, String.format("Thread_LineFollower = null"));
-//        }
         Log.i(TAG, String.format("StopLineFollower"));
-
         setBaseVel(0.0f, 0f, 0, 1);
 
         return e_rtn.Pass;
