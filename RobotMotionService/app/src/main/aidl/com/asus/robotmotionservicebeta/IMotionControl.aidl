@@ -55,6 +55,14 @@ interface IMotionControl {
     int sendRawData(in int cmdID, in byte[] cmdData);
 
     /**
+     * Ask RobotMotionService to Initialize line follower
+     * @param avoidanceMode is enalbe/disable obstacle-avoidance
+     *
+     * @return 1 if task is terminated by user(complete successfully)
+     *  else fail due to unexpected condition
+     */
+    int initLineFollower(in float refDistance, in float refIntensity, in int avoidanceMode);
+    /**
      * Ask RobotMotionService to start line follower
      * @param avoidanceMode is enalbe/disable obstacle-avoidance
      *

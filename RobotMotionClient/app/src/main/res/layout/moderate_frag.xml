@@ -35,13 +35,7 @@
             android:layout_height="match_parent"
             android:paddingBottom="10dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="CtrlNeckJoints: "
-            android:textSize="20dp" />
-
-        <EditText
+            <EditText
             android:id="@+id/edtYawAngle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -51,7 +45,13 @@
             android:text="0"
             android:textAlignment="center" />
 
-        <EditText
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="CtrlNeckJoints: "
+                android:textSize="20dp" />
+
+            <EditText
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:id="@+id/edtYawTime"

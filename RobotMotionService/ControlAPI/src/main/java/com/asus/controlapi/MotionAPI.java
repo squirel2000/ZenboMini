@@ -81,6 +81,15 @@ public class MotionAPI implements SensorListener {
         return MotionUtil.cmdBytesToHex(e_CmdID.NeckJointCtrl, targetPose);
     }
 
+    public int initLineFollowerBridge(float refDistance, float refIntensity, int avoidanceMode) {
+        return initLineFollower(refDistance, refIntensity, avoidanceMode);
+    }
+
+    private int initLineFollower(float refDistance, float refIntensity, int avoidanceMode) {
+        Log.i(TAG, String.format("InitLineFollower"));
+        return e_rtn.Pass;
+    }
+
     public int startLineFollowerBridge(float refDistance, float refIntensity, int avoidanceMode) {
         return startLineFollower(refDistance, refIntensity, avoidanceMode);
     }
@@ -90,27 +99,26 @@ public class MotionAPI implements SensorListener {
         Log.i(TAG, String.format("StartLineFollower"));
         Go_startLF = true;
         float BR = 0.87f, BL = 0.82f, GR = 14.98f, GL = 16.78f, G0 = 100, B0 = 0; /////calibration parameter
-        float Vx, Vz = 0;
+        float Vx, Vz;
         float defult_V = 0.15f;
         float gain_Vz = 0.75f;
         float max_error = 15f;
         float Color_R_gain = 1.399f/0.652f;
         float Color_B_gain = 1.399f/1.021f;
-        float h = -1.0f, s = -1.0f, l = -1.0f;
+        float h = -1.0f, s = -1.0f, l;
         ArrayList<String> RGB_temp = new ArrayList<String>();
         String behavior = "LineFollowing";
         String lastcolor ="";
         String tmp ="";
-        int trigger = 0;
+        int trigger;
         int No_Color_Count = 0;
         while (Go_startLF) {
             ////////////////////////////////////////RGB Calibration//////////////////////////////////////////////
-            float R = SensorData[e_Sensor.DropIR_Dist_R70] * 1000.f * Color_R_gain ;//
+            float R = SensorData[e_Sensor.DropIR_Dist_R70] * 1000.f * Color_R_gain;
             float G = SensorData[e_Sensor.DropIR_Dist_L70] * 1000.f ;
-            float B = SensorData[e_Sensor.DropIR_Dist_B60] * 1000.f * Color_B_gain;//
-            float r = 0, g = 0, b = 0;
-            float max_rgb = Math.max(Math.max(R, G), B);
-            float min_rgb = Math.max(Math.max(R, G), B);
+            float B = SensorData[e_Sensor.DropIR_Dist_B60] * 1000.f * Color_B_gain;
+            float r, g, b;
+            float max_rgb = Math.max(Math.max(R, G), B) ,min_rgb;
             if (max_rgb > 255) {
                 R = 255 * R / max_rgb;
                 G = 255 * G / max_rgb;
@@ -128,7 +136,7 @@ public class MotionAPI implements SensorListener {
             }else if ((max_rgb == r) && (g >= b)) {
                 h = 60.0f * (g - b) / (max_rgb - min_rgb);
             }else if ((max_rgb == r) && (g < b)) {
-                h = 60.0f * (r - b) / (max_rgb - min_rgb) + 360.0f;
+                h = 60.0f * (g - b) / (max_rgb - min_rgb) + 360.0f;
             }else if (max_rgb == g) {
                 h = 60.0f * (b - r) / (max_rgb - min_rgb) + 120.0f;
             }else if (max_rgb == b) {
@@ -240,7 +248,7 @@ public class MotionAPI implements SensorListener {
                     behavior = "LineFollowing";
                     break;
             }
-            if(Go_startLF == false){
+            if(!Go_startLF){
                 setBaseVel(0, 0, 0.500f , avoidanceMode);
                 break;
             }
