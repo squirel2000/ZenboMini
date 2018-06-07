@@ -16,6 +16,7 @@ import com.asus.controlapi.listener.SensorListener;
 
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Objects;
 
 
@@ -254,6 +255,68 @@ public class MotionAPI implements SensorListener {
             }
         }
         return e_rtn.Pass;
+    }
+
+    public float[] getRGB(float rgb_r, float rgb_g, float rgb_b) {
+        Log.i(TAG, "getRGB, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb_r, rgb_g, rgb_b));
+        float[] rgb = {rgb_r, rgb_g, rgb_b};
+        float max_rgb = Math.max(Math.max(rgb_r, rgb_g), rgb_b);
+        if (max_rgb > 255.0f) {
+            for (int i = 0; i < 3; i++)
+                rgb[i] = 255.0f * rgb[i] / max_rgb;
+        }
+        Log.i(TAG, "getRGB, output rgb = " + Arrays.toString(rgb));
+        return rgb;
+    }
+
+    public float[] getHSL(float rgb_r, float rgb_g, float rgb_b) {
+        Log.i(TAG, "getHSL, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb_r, rgb_g, rgb_b));
+        float[] hsl = {0.0f, 0.0f, 0.0f};
+        rgb_r = rgb_r / 255.0f;
+        rgb_g = rgb_g / 255.0f;
+        rgb_b = rgb_b / 255.0f;
+        float max_rgb = Math.max(Math.max(rgb_r, rgb_g), rgb_b);
+        float min_rgb = Math.min(Math.min(rgb_r, rgb_g), rgb_b);
+        // get h
+        if (max_rgb == min_rgb)
+            hsl[0] = 0.0f;
+        else if ((max_rgb == rgb_r) && (rgb_g >= rgb_b))
+            hsl[0] = 60.0f * (rgb_g - rgb_b) / (max_rgb - min_rgb);
+        else if ((max_rgb == rgb_r) && (rgb_g < rgb_b))
+            hsl[0] = 60.0f * (rgb_g - rgb_b) / (max_rgb - min_rgb) + 360.0f;
+        else if (max_rgb == rgb_g)
+            hsl[0] = 60.0f * (rgb_b - rgb_r) / (max_rgb - min_rgb) + 120.0f;
+        else if (max_rgb == rgb_b)
+            hsl[0] = 60.0f * (rgb_r - rgb_g) / (max_rgb - min_rgb) + 240.0f;
+        // get l
+        hsl[2] = 0.5f * (max_rgb + min_rgb);
+        // get s
+        if ((hsl[2] == 0.0f) || (max_rgb == min_rgb))
+            hsl[1] = 0.0f;
+        else if ((hsl[2] > 0.0f) && (hsl[2] <= 0.5f))
+            hsl[1] = (max_rgb - min_rgb) / (max_rgb + min_rgb);
+        else if (hsl[2] > 0.5f)
+            hsl[1] = (max_rgb - min_rgb) / (2.0f - max_rgb - min_rgb);
+        Log.i("TAG", "getHSL, output hsl = " + Arrays.toString(hsl));
+        return hsl;
+    }
+
+    public int recognizeColor(float hsl_h, float hsl_s, float hsl_l) {
+        // r, g, b, k, other = 1, 2, 3, 4, 0
+        Log.i(TAG, "recognizeColor, input hsl = " + String.format("%.3f, %.3f, %.3f", hsl_h, hsl_s, hsl_l));
+        int color = 0;
+        if (hsl_h > 0.0f && hsl_h < 20.0f && hsl_s > 0.20f && hsl_l > 0.30f && hsl_l < 0.80f)
+            color = 1;
+        else if (hsl_h > 300.0f && hsl_s > 0.20f && hsl_l > 0.30f && hsl_l < 0.80f)
+            color = 1;
+        else if (hsl_h > 70.0f && hsl_h < 170.0f && hsl_s > 0.10f && hsl_l > 0.15f && hsl_l < 0.80f)
+            color = 2;
+        else if (hsl_h > 180.0f && hsl_h < 255.0f && hsl_s > 0.10f && hsl_l > 0.15f && hsl_l < 0.80f)
+            color = 3;
+        else if (hsl_l < 0.5f)
+            color = 4;
+        Log.i(TAG, "recognizeColor, output color = " + String.format("%d", color));
+        return color;
     }
 
     public int stopLineFollowerBridge() {
