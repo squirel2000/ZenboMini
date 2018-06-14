@@ -264,7 +264,7 @@ public class MotionAPI implements SensorListener {
             p.pl = SensorData[e_Sensor.DropIR_Rate_L70];
             p.pr = SensorData[e_Sensor.DropIR_Rate_R70];
         } else p.changed = false;
-        Log.i(TAG, "getUpdatePValue, output p = " + String.format("%d, %.3f, %.3f", p.changed, p.pl, p.pr));
+        Log.i(TAG, "getUpdatePValue, output p = " + String.format("%b, %.3f, %.3f", p.changed, p.pl, p.pr));
         return p;
     }
 
@@ -276,7 +276,7 @@ public class MotionAPI implements SensorListener {
             rgb.g = SensorData[e_Sensor.DropIR_Dist_L70];
             rgb.b = SensorData[e_Sensor.DropIR_Dist_B60];
         } else rgb.changed = false;
-        Log.i(TAG, "getUpdatedRGBValue, output rgb = " + String.format("%d, %.3f, %.3f, %.3f", rgb.changed, rgb.r, rgb.g, rgb.b));
+        Log.i(TAG, "getUpdatedRGBValue, output rgb = " + String.format("%b, %.3f, %.3f, %.3f", rgb.changed, rgb.r, rgb.g, rgb.b));
         return rgb;
     }
 
