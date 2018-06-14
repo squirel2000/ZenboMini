@@ -48,8 +48,14 @@ public class MotionAPI implements SensorListener {
      * @param context             scene of the app
      * @param robotControlManager communication interface to mcu in order to send command
      */
-    ///Leocy LineFollowing Flag
-    private boolean Go_startLF = true; //Leocy GO_LineFollower
+    ///Leocy LineFollowing Flag & Parameter
+    private boolean lineFollowingFlag = true;
+    float BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 100, B0 = 0;/////Proximity sensor calibration parameter
+    //BR = 3.7f, BL = 4.0f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K1
+    //BR = 0.7f, BL = 0.72f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K2
+    //BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 100, B0 = 0; paper
+    private float[] pValue = {40f,17f,20f,20f, 36f};//defaut pFloor = 36f,pRed = 40f, pGreen = 17f, pBlue = 20f, pBlack = 20f;
+    ////////////////////////////////////////////////////
 
     public MotionAPI(Context context, RobotControlManager robotControlManager) {
         this.mContext = context;
@@ -82,13 +88,23 @@ public class MotionAPI implements SensorListener {
         return MotionUtil.cmdBytesToHex(e_CmdID.NeckJointCtrl, targetPose);
     }
 
-    public int initLineFollowerBridge(float refDistance, float refIntensity, int avoidanceMode) {
-        return initLineFollower(refDistance, refIntensity, avoidanceMode);
+    public float initLineFollowerBridge(int Color, float refIntensity, int avoidanceMode) {
+        return initLineFollower(Color, refIntensity, avoidanceMode);
     }
 
-    private int initLineFollower(float refDistance, float refIntensity, int avoidanceMode) {
-        Log.i(TAG, String.format("InitLineFollower"));
-        return e_rtn.Pass;
+    private float initLineFollower(int Color, float refIntensity, int avoidanceMode) {
+        if(Color < 5){
+            float PR =  (SensorData[e_Sensor.DropIR_Rate_R70] -BR) * ( ( G0 - B0 ) / (GR-BR));
+            float PL =  (SensorData[e_Sensor.DropIR_Rate_L70] -BL) * ( ( G0 - B0 ) / (GL-BL));
+            pValue[Color] = (PR+PL)/2;
+            Log.i(TAG, String.format("initLineFollower Input pValue[%d] = %f",Color,pValue[Color]));
+            return pValue[Color];
+        }else{
+            float[] defaultValue = {36f,40f,17f,20f,20f};
+            pValue = defaultValue;
+            Log.i(TAG, String.format("initLineFollower Color input > 5 use default parameter"));
+            return e_rtn.Initial;
+        }
     }
 
     public int startLineFollowerBridge(float refDistance, float refIntensity, int avoidanceMode) {
@@ -98,83 +114,40 @@ public class MotionAPI implements SensorListener {
     private int startLineFollower(float refDistance, float refIntensity, int avoidanceMode) {
         //TODO LeoCY implement here
         Log.i(TAG, String.format("StartLineFollower"));
-        Go_startLF = true;
-        float BR = 0.87f, BL = 0.82f, GR = 14.98f, GL = 16.78f, G0 = 100, B0 = 0; /////calibration parameter
-        float Vx, Vz;
-        float defult_V = 0.15f;
-        float gain_Vz = 0.75f;
-        float max_error = 15f;
-        float Color_R_gain = 1.399f/0.652f;
-        float Color_B_gain = 1.399f/1.021f;
-        float h = -1.0f, s = -1.0f, l;
+        lineFollowingFlag = true;
+        float Color_R_gain = 1.399f/0.652f, Color_B_gain = 1.399f/1.021f;
+        float[] rgb ,hsl;
         ArrayList<String> RGB_temp = new ArrayList<String>();
-        String behavior = "LineFollowing";
-        String lastcolor ="";
-        String tmp ="";
-        int trigger;
-        int No_Color_Count = 0;
-        while (Go_startLF) {
-            ////////////////////////////////////////RGB Calibration//////////////////////////////////////////////
+        String behavior = "LineFollowing", lastcolor ="", tmp ="";;
+        int color, No_Color_Count = 0;
+
+        while (lineFollowingFlag) {
+            ////////////////////////////////////////RGB Calibration & RGB to HSL & RecognizeColor//////////////////////////////////////////////
             float R = SensorData[e_Sensor.DropIR_Dist_R70] * 1000.f * Color_R_gain;
             float G = SensorData[e_Sensor.DropIR_Dist_L70] * 1000.f ;
             float B = SensorData[e_Sensor.DropIR_Dist_B60] * 1000.f * Color_B_gain;
-            float r, g, b;
-            float max_rgb = Math.max(Math.max(R, G), B) ,min_rgb;
-            if (max_rgb > 255) {
-                R = 255 * R / max_rgb;
-                G = 255 * G / max_rgb;
-                B = 255 * B / max_rgb;
-            }
-            ////////////////////////////////////////RGB to HSL/////////////////////////////////////////////////////
-            r = R / 255f;
-            g = G / 255f;
-            b = B / 255f;
-            max_rgb = Math.max(Math.max(r, g), b);
-            min_rgb = Math.min(Math.min(r, g), b);
-            //////////////H (0 ~ 360)//////////////////
-            if (max_rgb == min_rgb) {
-                h = 0.0f;
-            }else if ((max_rgb == r) && (g >= b)) {
-                h = 60.0f * (g - b) / (max_rgb - min_rgb);
-            }else if ((max_rgb == r) && (g < b)) {
-                h = 60.0f * (g - b) / (max_rgb - min_rgb) + 360.0f;
-            }else if (max_rgb == g) {
-                h = 60.0f * (b - r) / (max_rgb - min_rgb) + 120.0f;
-            }else if (max_rgb == b) {
-                h = 60.0f * (r - g) / (max_rgb - min_rgb) + 240.0f;
-            }
-            ////////////////L (0 ~ 1)////////////////
-            l = 0.5f * (max_rgb + min_rgb);
-            ////////////////S (0 ~ 1)///////////////
-            if ((l == 0) || (max_rgb == min_rgb)) {
-                s = 0;
-            }else if ((l > 0) && (l <= 0.5)){
-                s = (max_rgb - min_rgb) / (max_rgb + min_rgb);
-            }else if (l > 0.5) {
-                s = (max_rgb - min_rgb) / (2 - max_rgb - min_rgb);
-            }
-            /////////////////////////////////////////Determine Color and Decide Behavior/////////////////////////////////////////
-             if (((h < 20) || (h > 300)) && (s > 0.20) && ((l > 0.3) && (l < 0.8)) && (RGB_temp.size() < 3)) {
+            rgb = getRGB(R, G, B);
+            hsl = getHSL(rgb[0], rgb[1], rgb[2]);
+            color = recognizeColor(hsl[0], hsl[1], hsl[2]);
+            /////////////////////////////////////////Decide Behavior/////////////////////////////////////////
+             if ((color == 1)&& (RGB_temp.size() < 3)) {
                 if (Objects.equals(lastcolor, "R")) {
                 } else {
                     RGB_temp.add("R");
                     lastcolor = "R";
                 }
-                 trigger = 1;
-            } else if (((h > 70) && (h < 170)) && (s > 0.1) && ((l > 0.15) && (l < 0.8)) && (RGB_temp.size() < 3)) {
+            } else if ((color == 2) && (RGB_temp.size() < 3)) {
                 if (Objects.equals(lastcolor, "G")) {
                 } else {
                     RGB_temp.add("G");
                     lastcolor = "G";
                 }
-                 trigger = 2;
-             } else if (((h > 180 ) && (h < 255)) && (s > 0.1) && ((l > 0.15) && (l < 0.8)) && (RGB_temp.size() < 3)) {
+             } else if ((color == 3) && (RGB_temp.size() < 3)) {
                 if (Objects.equals(lastcolor, "B")) {
                 } else {
                     RGB_temp.add("B");
                     lastcolor = "B";
                 }
-                 trigger = 3;
              } else {
                  if ((RGB_temp.size() == 3) && (No_Color_Count > 40) ) {
                      for (int i = 0; i < RGB_temp.size(); i++) tmp = tmp + RGB_temp.get(i);
@@ -183,7 +156,6 @@ public class MotionAPI implements SensorListener {
                      if (Objects.equals(tmp, "GBG")) behavior = "Right";
                      if (Objects.equals(tmp, "GRG")) behavior = "UTurn";
                      if (Objects.equals(tmp, "BRB")) behavior = "UTurn";
-//                     if (Objects.equals(tmp, "BRG")) behavior = "UTurn";
                      Log.i(TAG, String.format("behavior = %s", behavior));
                      RGB_temp.clear();
                      lastcolor = "";
@@ -192,18 +164,37 @@ public class MotionAPI implements SensorListener {
                  } else if ( RGB_temp.size() == 3){
                      No_Color_Count++;
                  }
-                 trigger = 0;
             }
             /////////////////////////////////////////////////Behavior Content/////////////////////////////////////
+            float Vx = 0, Vz = 0, max_error, defult_V = 0.15f, gain_Vz = 0.85f;
+
             switch (behavior) {
                 case "LineFollowing":
-                    Log.i(TAG, String.format("LineFollowing"));
                     float PR =  (SensorData[e_Sensor.DropIR_Rate_R70] -BR) * ( ( G0 - B0 ) / (GR-BR));
                     float PL =  (SensorData[e_Sensor.DropIR_Rate_L70] -BL) * ( ( G0 - B0 ) / (GL-BL));
-                    float error = PR-PL;
-                    Log.i(TAG+"LineFollowing", String.format("( R, G, B ) = ( %f, %f, %f ), ( PR, PL, error ) = ( %f, %f, %f ), trigger = %d",R ,G ,B ,PR ,PL,error,trigger));
-                    if( Math.abs(error) < 1 ){
-                        setBaseVel(defult_V , 0f, 0.100f, avoidanceMode);
+                    if ( PR > 100 ) PR =100f;
+                    if ( PL > 100 ) PL =100f;
+                    if ( PR < 0 ) PR = 0f;
+                    if ( PL < 0 ) PL = 0f;
+                    float error;
+                    //////////////Calculation P-Contorl Parameter ///////////////////////////
+//                    if((color > 0) && (color < 4)){
+//                        max_error = Math.abs(pValue[0] - pValue[color]);
+//                        if (pValue[color] > pValue[0])error = PL-PR;
+//                        else error = PR-PL;
+//                    }else{
+//                        max_error = Math.abs(pValue[0] - pValue[4]);
+//                        error = PR-PL;
+//                    }
+                    max_error = 70f;
+                    error = PR-PL;
+                    if (error > max_error) error = max_error;
+                    /////////////////////////////////////////////////////////////////////////
+                    if( Math.abs(error) < 33 ){
+                        error = Math.abs(error);
+                        Vz = 0 ;
+                        Vx = ( defult_V - ( ( error / max_error ) * defult_V ) );
+                        setBaseVel(Vx, Vz, 0.100f, avoidanceMode);
                     }else{
                         if( error > 0 ){
                             Vz = ( defult_V + ( error / max_error ) * gain_Vz);
@@ -217,7 +208,8 @@ public class MotionAPI implements SensorListener {
                             setBaseVel(Vx, Vz, 0.005f * ( 1 / ( error / max_error) ), avoidanceMode);
                         }
                     }
-                break;
+                    Log.i(TAG+"LineFollowing", String.format("( R, G, B ) = ( %f, %f, %f ), ( PRo, PLo, PR, PL, Vx, Vz, error ) = ( %f, %f, %f, %f, %f, %f, %f ), Color = %d", R, G, B, SensorData[e_Sensor.DropIR_Rate_R70], SensorData[e_Sensor.DropIR_Rate_L70], PR, PL, Vx, Vz, error, color));
+                    break;
                 case "Left":
                     Log.i(TAG, String.format("Go Left"));
                     setBaseVel(0, 0, 0.500f , avoidanceMode);
@@ -249,7 +241,7 @@ public class MotionAPI implements SensorListener {
                     behavior = "LineFollowing";
                     break;
             }
-            if(!Go_startLF){
+            if(!lineFollowingFlag){
                 setBaseVel(0, 0, 0.500f , avoidanceMode);
                 break;
             }
@@ -309,7 +301,7 @@ public class MotionAPI implements SensorListener {
             color = 1;
         else if (hsl_h > 300.0f && hsl_s > 0.20f && hsl_l > 0.30f && hsl_l < 0.80f)
             color = 1;
-        else if (hsl_h > 70.0f && hsl_h < 170.0f && hsl_s > 0.10f && hsl_l > 0.15f && hsl_l < 0.80f)
+        else if (hsl_h > 90.0f && hsl_h < 170.0f && hsl_s > 0.10f && hsl_l > 0.15f && hsl_l < 0.80f)
             color = 2;
         else if (hsl_h > 180.0f && hsl_h < 255.0f && hsl_s > 0.10f && hsl_l > 0.15f && hsl_l < 0.80f)
             color = 3;
@@ -325,7 +317,7 @@ public class MotionAPI implements SensorListener {
 
     private int stopLineFollower() {
         //TODO LeoCY implement here
-        Go_startLF = false;
+        lineFollowingFlag = false;
         Log.i(TAG, String.format("StopLineFollower"));
         setBaseVel(0.0f, 0f, 0, 1);
         return e_rtn.Pass;
