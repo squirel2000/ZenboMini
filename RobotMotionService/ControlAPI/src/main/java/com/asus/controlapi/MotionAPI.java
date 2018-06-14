@@ -50,12 +50,6 @@ public class MotionAPI implements SensorListener {
      */
     ///Leocy LineFollowing Flag & Parameter
     private boolean lineFollowingFlag = true;
-    float BR = 0.7f, BL = 0.72f, GR = 6.00f, GL = 6.5f, G0 = 1.0f, B0 = 0.0f;/////Proximity sensor calibration parameter
-    //BR = 3.7f, BL = 4.0f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K1
-    //BR = 0.7f, BL = 0.72f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K2
-    //BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 100, B0 = 0; paper
-    private float[] pValue = {40f,17f,20f,20f, 36f};//defaut pFloor = 36f,pRed = 40f, pGreen = 17f, pBlue = 20f, pBlack = 20f;
-
     ParamLineTracking sParamLineTracking = new ParamLineTracking();
     ////////////////////////////////////////////////////
 
@@ -104,9 +98,8 @@ public class MotionAPI implements SensorListener {
         while ((array_error_p.size() < 120) && ( time_out < 8000.0f )){
             p_sensor = getUpdatePValue(p_sensor);
             if(p_sensor.changed){
-                float pl_nor =  (p_sensor.pl -BR) * ( ( G0 - B0 ) / (GR-BR));
-                float pr_nor =  (p_sensor.pr -BL) * ( ( G0 - B0 ) / (GL-BL));
-                array_error_p.add(pr_nor - pl_nor);
+                ProximitySensor p_sensor_nor = normalizePValue(p_sensor);
+                array_error_p.add(p_sensor_nor.pr - p_sensor_nor.pl);
                 // Log.i(TAG+"initLineFollower", String.format("initLineFollower array_error_p size = %d",array_error_p.size()));
             }
             time_out = System.currentTimeMillis()-init_time;
@@ -138,12 +131,10 @@ public class MotionAPI implements SensorListener {
         ProximitySensor p_sensor = new ProximitySensor();
         while (lineFollowingFlag) {
             ////////////////////////////////////////RGB Calibration & RGB to HSL & RecognizeColor//////////////////////////////////////////////
-            float R = SensorData[e_Sensor.DropIR_Dist_R70] * 1000.f * Color_R_gain;
-            float G = SensorData[e_Sensor.DropIR_Dist_L70] * 1000.f ;
-            float B = SensorData[e_Sensor.DropIR_Dist_B60] * 1000.f * Color_B_gain;
-            rgb = getRGB(R, G, B);
-            hsl = getHSL(rgb[0], rgb[1], rgb[2]);
-            color = recognizeColor(hsl[0], hsl[1], hsl[2]);
+            float [] rgb_raw = {SensorData[e_Sensor.DropIR_Dist_R70] * 1000.f * Color_R_gain, SensorData[e_Sensor.DropIR_Dist_L70] * 1000.f, SensorData[e_Sensor.DropIR_Dist_B60] * 1000.f * Color_B_gain};
+            rgb = getRGB(rgb_raw);
+            hsl = getHSL(rgb);
+            color = recognizeColor(hsl);
             /////////////////////////////////////////Decide Behavior/////////////////////////////////////////
              if ((color == 1)&& (RGB_temp.size() < 3)) {
                 if (Objects.equals(lastcolor, "R")) {
@@ -181,17 +172,14 @@ public class MotionAPI implements SensorListener {
                  }
             }
             /////////////////////////////////////////////////Behavior Content/////////////////////////////////////
-            float Vx = 0, Vz = 0, max_error, defult_V = 0.15f, gain_Vz = 0.85f;
-
             switch (behavior) {
                 case "LineFollowing":
                     p_sensor = getUpdatePValue(p_sensor);
                     if (p_sensor.changed == true) {
-                        float pr = (p_sensor.pr - BR) * ((G0 - B0) / (GR - BR));
-                        float pl = (p_sensor.pl - BL) * ((G0 - B0) / (GL - BL));
-                        float error_pr_pl = pr - pl;
-                        float vx = sParamLineTracking.vx_max * generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
-                        float vz = sParamLineTracking.vz_max * generateVz(error_pr_pl, sParamLineTracking.w_std * 3.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
+                        ProximitySensor p_sensor_nor = normalizePValue(p_sensor);
+                        float error_pr_pl = p_sensor_nor.pr - p_sensor_nor.pl;
+                        float vx = sParamLineTracking.vel_vx[sParamLineTracking.e_max] * generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
+                        float vz = sParamLineTracking.vel_vz[sParamLineTracking.e_max] * generateVz(error_pr_pl, sParamLineTracking.w_std * 3.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
                         setBaseVel(vx, vz, 0.005f, avoidanceMode);
                     }
                     break;
@@ -232,6 +220,13 @@ public class MotionAPI implements SensorListener {
             }
         }
         return e_rtn.Pass;
+    }
+
+    public ProximitySensor normalizePValue(ProximitySensor p_sensor) {
+        ProximitySensor p_sensor_nor = new ProximitySensor();
+        p_sensor_nor.pr = (p_sensor.pr - sParamLineTracking.param_boundary[sParamLineTracking.e_br]) * ((sParamLineTracking.param_boundary[sParamLineTracking.e_g0] - sParamLineTracking.param_boundary[sParamLineTracking.e_b0]) / (sParamLineTracking.param_boundary[sParamLineTracking.e_gr] - sParamLineTracking.param_boundary[sParamLineTracking.e_br]));
+        p_sensor_nor.pl = (p_sensor.pl - sParamLineTracking.param_boundary[sParamLineTracking.e_bl]) * ((sParamLineTracking.param_boundary[sParamLineTracking.e_g0] - sParamLineTracking.param_boundary[sParamLineTracking.e_b0]) / (sParamLineTracking.param_boundary[sParamLineTracking.e_gl] - sParamLineTracking.param_boundary[sParamLineTracking.e_bl]));
+        return p_sensor_nor;
     }
 
     public ProximitySensor getUpdatePValue(ProximitySensor p) {
@@ -290,10 +285,10 @@ public class MotionAPI implements SensorListener {
         return vz;
     }
 
-    public float[] getRGB(float rgb_r, float rgb_g, float rgb_b) {
-        Log.i(TAG, "getRGB, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb_r, rgb_g, rgb_b));
-        float[] rgb = {rgb_r, rgb_g, rgb_b};
-        float max_rgb = Math.max(Math.max(rgb_r, rgb_g), rgb_b);
+    public float[] getRGB(float [] rgb_raw) {
+        Log.i(TAG, "getRGB, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb_raw[sParamLineTracking.e_r], rgb_raw[sParamLineTracking.e_g], rgb_raw[sParamLineTracking.e_b]));
+        float [] rgb = rgb_raw;
+        float max_rgb = Math.max(Math.max(rgb_raw[sParamLineTracking.e_r], rgb_raw[sParamLineTracking.e_g]), rgb_raw[sParamLineTracking.e_b]);
         if (max_rgb > 255.0f) {
             for (int i = 0; i < 3; i++)
                 rgb[i] = 255.0f * rgb[i] / max_rgb;
@@ -302,25 +297,25 @@ public class MotionAPI implements SensorListener {
         return rgb;
     }
 
-    public float[] getHSL(float rgb_r, float rgb_g, float rgb_b) {
-        Log.i(TAG, "getHSL, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb_r, rgb_g, rgb_b));
+    public float[] getHSL(float [] rgb) {
+        Log.i(TAG, "getHSL, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb[sParamLineTracking.e_r], rgb[sParamLineTracking.e_g], rgb[sParamLineTracking.e_b]));
         float[] hsl = {0.0f, 0.0f, 0.0f};
-        rgb_r = rgb_r / 255.0f;
-        rgb_g = rgb_g / 255.0f;
-        rgb_b = rgb_b / 255.0f;
-        float max_rgb = Math.max(Math.max(rgb_r, rgb_g), rgb_b);
-        float min_rgb = Math.min(Math.min(rgb_r, rgb_g), rgb_b);
+        rgb[sParamLineTracking.e_r] = rgb[sParamLineTracking.e_r] / 255.0f;
+        rgb[sParamLineTracking.e_g] = rgb[sParamLineTracking.e_g] / 255.0f;
+        rgb[sParamLineTracking.e_b] = rgb[sParamLineTracking.e_b] / 255.0f;
+        float max_rgb = Math.max(Math.max(rgb[sParamLineTracking.e_r], rgb[sParamLineTracking.e_g]), rgb[sParamLineTracking.e_b]);
+        float min_rgb = Math.min(Math.min(rgb[sParamLineTracking.e_r], rgb[sParamLineTracking.e_g]), rgb[sParamLineTracking.e_b]);
         // get h
         if (max_rgb == min_rgb)
             hsl[sParamLineTracking.e_h] = 0.0f;
-        else if ((max_rgb == rgb_r) && (rgb_g >= rgb_b))
-            hsl[sParamLineTracking.e_h] = 60.0f * (rgb_g - rgb_b) / (max_rgb - min_rgb);
-        else if ((max_rgb == rgb_r) && (rgb_g < rgb_b))
-            hsl[sParamLineTracking.e_h] = 60.0f * (rgb_g - rgb_b) / (max_rgb - min_rgb) + 360.0f;
-        else if (max_rgb == rgb_g)
-            hsl[sParamLineTracking.e_h] = 60.0f * (rgb_b - rgb_r) / (max_rgb - min_rgb) + 120.0f;
-        else if (max_rgb == rgb_b)
-            hsl[sParamLineTracking.e_h] = 60.0f * (rgb_r - rgb_g) / (max_rgb - min_rgb) + 240.0f;
+        else if ((max_rgb == rgb[sParamLineTracking.e_r]) && (rgb[sParamLineTracking.e_g] >= rgb[sParamLineTracking.e_b]))
+            hsl[sParamLineTracking.e_h] = 60.0f * (rgb[sParamLineTracking.e_g] - rgb[sParamLineTracking.e_b]) / (max_rgb - min_rgb);
+        else if ((max_rgb == rgb[sParamLineTracking.e_r]) && (rgb[sParamLineTracking.e_g] < rgb[sParamLineTracking.e_b]))
+            hsl[sParamLineTracking.e_h] = 60.0f * (rgb[sParamLineTracking.e_g] - rgb[sParamLineTracking.e_b]) / (max_rgb - min_rgb) + 360.0f;
+        else if (max_rgb == rgb[sParamLineTracking.e_g])
+            hsl[sParamLineTracking.e_h] = 60.0f * (rgb[sParamLineTracking.e_b] - rgb[sParamLineTracking.e_r]) / (max_rgb - min_rgb) + 120.0f;
+        else if (max_rgb == rgb[sParamLineTracking.e_b])
+            hsl[sParamLineTracking.e_h] = 60.0f * (rgb[sParamLineTracking.e_r] - rgb[sParamLineTracking.e_g]) / (max_rgb - min_rgb) + 240.0f;
         // get l
         hsl[sParamLineTracking.e_l] = 0.5f * (max_rgb + min_rgb);
         // get s
@@ -334,19 +329,19 @@ public class MotionAPI implements SensorListener {
         return hsl;
     }
 
-    public int recognizeColor(float hsl_h, float hsl_s, float hsl_l) {
+    public int recognizeColor(float [] hsl) {
         // r, g, b, k, other = 1, 2, 3, 4, 0
-        Log.i(TAG, "recognizeColor, input hsl = " + String.format("%.3f, %.3f, %.3f", hsl_h, hsl_s, hsl_l));
+        Log.i(TAG, "recognizeColor, input hsl = " + String.format("%.3f, %.3f, %.3f", hsl[sParamLineTracking.e_h], hsl[sParamLineTracking.e_s], hsl[sParamLineTracking.e_l]));
         int color = sParamLineTracking.e_color_other;
-        if (hsl_h > 0.0f && hsl_h < 20.0f && hsl_s > 0.20f && hsl_l > 0.30f && hsl_l < 0.80f)
+        if (hsl[sParamLineTracking.e_h] > 0.0f && hsl[sParamLineTracking.e_h] < 20.0f && hsl[sParamLineTracking.e_s] > 0.20f && hsl[sParamLineTracking.e_l] > 0.30f && hsl[sParamLineTracking.e_l] < 0.80f)
             color = sParamLineTracking.e_color_r;
-        else if (hsl_h > 300.0f && hsl_s > 0.20f && hsl_l > 0.30f && hsl_l < 0.80f)
+        else if (hsl[sParamLineTracking.e_h] > 300.0f && hsl[sParamLineTracking.e_s] > 0.20f && hsl[sParamLineTracking.e_l] > 0.30f && hsl[sParamLineTracking.e_l] < 0.80f)
             color = sParamLineTracking.e_color_r;
-        else if (hsl_h > 90.0f && hsl_h < 170.0f && hsl_s > 0.10f && hsl_l > 0.15f && hsl_l < 0.80f)
+        else if (hsl[sParamLineTracking.e_h] > 90.0f && hsl[sParamLineTracking.e_h] < 170.0f && hsl[sParamLineTracking.e_s] > 0.10f && hsl[sParamLineTracking.e_l] > 0.15f && hsl[sParamLineTracking.e_l] < 0.80f)
             color = sParamLineTracking.e_color_g;
-        else if (hsl_h > 180.0f && hsl_h < 255.0f && hsl_s > 0.10f && hsl_l > 0.15f && hsl_l < 0.80f)
+        else if (hsl[sParamLineTracking.e_h] > 180.0f && hsl[sParamLineTracking.e_h] < 255.0f && hsl[sParamLineTracking.e_s] > 0.10f && hsl[sParamLineTracking.e_l] > 0.15f && hsl[sParamLineTracking.e_l] < 0.80f)
             color = sParamLineTracking.e_color_b;
-        else if (hsl_l < 0.5f)
+        else if (hsl[sParamLineTracking.e_l] < 0.5f)
             color = sParamLineTracking.e_color_k;
         Log.i(TAG, "recognizeColor, output color = " + String.format("%d", color));
         return color;
@@ -360,7 +355,7 @@ public class MotionAPI implements SensorListener {
         //TODO LeoCY implement here
         lineFollowingFlag = false;
         Log.i(TAG, String.format("StopLineFollower"));
-        setBaseVel(0.0f, 0f, 0, 1);
+        setBaseVel(0.0f, 0.0f, 0.0f, 1);
         return e_rtn.Pass;
     }
 
@@ -378,6 +373,7 @@ public class MotionAPI implements SensorListener {
     }
 
     public class ParamLineTracking {
+        // enum
         int e_h = 0;
         int e_s = 1;
         int e_l = 2;
@@ -391,19 +387,29 @@ public class MotionAPI implements SensorListener {
         int e_color_g = 2;
         int e_color_b = 3;
         int e_color_k = 4;
-        //
+        int e_br = 0;
+        int e_bl = 1;
+        int e_gr = 2;
+        int e_gl = 3;
+        int e_g0 = 4;
+        int e_b0 = 5;
+        int e_min = 0;
+        int e_max = 1;
+        // white
         float w_std = 0.0f;
-        //
-        float vz_min = 0.15f;
-        float vz_max = 1.00f;
-        float vx_min = 0.00f;
-        float vx_max = 0.15f;
-        //
+        // velocity boundary
+        float [] vel_vz = {0.15f, 1.00f};
+        float [] vel_vx = {0.00f, 0.15f};
+        // control parameters
         float vz_xb = 0.6f;
-        float vz_ya = vz_min / vz_max;
+        float vz_ya = vel_vz[0] / vel_vz[1];
         float vx_xb = 0.6f;
-        float vx_yb = vx_min / vx_max;
-        //
+        float vx_yb = vel_vx[0] / vel_vx[1];
+        // boundary
+        // BR = 3.70f, BL = 4.00f, GR = 6.00f, GL = 6.50f, G0 = 1.00f, B0 = 0.00f;  tape K1
+        // BR = 0.70f, BL = 0.72f, GR = 6.00f, GL = 6.50f, G0 = 1.00f, B0 = 0.00f;  tape K2
+        // BR = 0.90f, BL = 0.90f, GR = 10.00f, GL = 10.70f, G0 = 1.00f, B0 = 0.00f; paper
+        float [] param_boundary = {0.70f, 0.72f, 6.00f, 6.50f, 1.00f, 0.00f};
 
     }
 
