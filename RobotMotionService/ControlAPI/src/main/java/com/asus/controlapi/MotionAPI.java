@@ -286,6 +286,27 @@ public class MotionAPI implements SensorListener {
         return vel;
     }
 
+    public float generateVx(float x, float xa, float xb, float yb) {
+        float vx;
+        float abs_x = Math.abs(x);
+        if (xa > xb) vx = yb;
+        else if (abs_x <= xa) vx = 1.0f;
+        else if (abs_x >= xb) vx = yb;
+        else vx = yb + (1.0f - yb) * (abs_x - xb) / (xa - xb);
+        return vx;
+    }
+
+    public float generateVz(float x, float xa, float xb, float ya) {
+        float vz;
+        float abs_x = Math.abs(x);
+        if (xa > xb) vz = 1.0f;
+        else if (abs_x <= xa) vz = 0.0f;
+        else if (abs_x >= xb) vz = 1.0f;
+        else vz = ya + (1.0f - ya) * (abs_x - xa) / (xb - xa);
+        if (x < 0.0f) vz = -1.0f * vz;
+        return vz;
+    }
+
     public float[] getRGB(float rgb_r, float rgb_g, float rgb_b) {
         Log.i(TAG, "getRGB, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb_r, rgb_g, rgb_b));
         float[] rgb = {rgb_r, rgb_g, rgb_b};
