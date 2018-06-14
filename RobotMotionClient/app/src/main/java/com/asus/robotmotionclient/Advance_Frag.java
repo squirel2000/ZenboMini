@@ -106,7 +106,7 @@ public class Advance_Frag extends Fragment{
     String ColorInfo = String.format("");
     String lastcolor ="";
     String tmp ="";
-    int pass = 0;
+    float errror_avg = 0;
     int No_Color_Count = 0 ;
 
     public ArrayList<Float> ColorDetermine(float R, float G, float B){
@@ -192,9 +192,8 @@ public class Advance_Frag extends Fragment{
                 public void run() {
                     try {
                         Log.i(TAG, String.format("CalLFOnClick"));
-                        pass = 0;
                         mHandlerSensor.postDelayed(initRunnable, 100);
-                            pass = (int) mService.initLineFollower(1,1f,1);
+                        errror_avg = (int) mService.initLineFollower(1,1f,1);
                         Log.i(TAG, String.format("mService.initLineFollower"));
                         mHandlerSensor.postDelayed(initRunnable, 100);
                     } catch (RemoteException e) {
@@ -374,8 +373,7 @@ public class Advance_Frag extends Fragment{
     private Runnable initRunnable = new Runnable() {
         @Override
         public void run() {
-
-            if (pass == 1)initInfo = "Complete";
+            if (errror_avg != 0)initInfo = "Complete error_std = " + errror_avg;
             else initInfo = "initLineFollowing";
             mTxtInitInfo.setText(initInfo);
         }

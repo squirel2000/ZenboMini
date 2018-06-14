@@ -96,7 +96,7 @@ public class MotionAPI implements SensorListener {
 
     private float initLineFollower(int Color, float refIntensity, int avoidanceMode) {
         long init_time = System.currentTimeMillis();
-        float time_out = 0.0f, error_sum = 0.0f, error_ave = 0.0f, error_std = 0.0f;
+        float time_out = 0.0f, error_sum = 0.0f, error_avg = 0.0f, error_std = 0.0f;
         ArrayList<Float> array_error_p = new ArrayList<Float>();
         array_error_p.clear();
         ProximitySensor p_sensor = new ProximitySensor();
@@ -111,10 +111,10 @@ public class MotionAPI implements SensorListener {
             time_out = System.currentTimeMillis()-init_time;
         }
         for(int i = 0; i < array_error_p.size(); i++) error_sum += array_error_p.get(i);
-        error_ave = error_sum / array_error_p.size();
-        for(int i = 0; i < array_error_p.size(); i++) error_std = error_std + (float) Math.pow( (array_error_p.get(i) - error_ave), 2);
+        error_avg = error_sum / array_error_p.size();
+        for(int i = 0; i < array_error_p.size(); i++) error_std = error_std + (float) Math.pow( (array_error_p.get(i) - error_avg), 2);
         error_std = (float) Math.pow( (error_std / array_error_p.size()), 0.5);
-        Log.i(TAG+"initLineFollower", String.format("initLineFollower error_ave = %f",error_ave));
+        Log.i(TAG+"initLineFollower", String.format("initLineFollower error_ave = %f",error_avg));
         Log.i(TAG+"initLineFollower", String.format("initLineFollower error_std = %f",error_std));
         return e_rtn.Pass;
     }
