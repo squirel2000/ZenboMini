@@ -55,6 +55,8 @@ public class MotionAPI implements SensorListener {
     //BR = 0.7f, BL = 0.72f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K2
     //BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 100, B0 = 0; paper
     private float[] pValue = {40f,17f,20f,20f, 36f};//defaut pFloor = 36f,pRed = 40f, pGreen = 17f, pBlue = 20f, pBlack = 20f;
+
+    ParamLineTracking sParamLineTracking = new ParamLineTracking();
     ////////////////////////////////////////////////////
 
     public MotionAPI(Context context, RobotControlManager robotControlManager) {
@@ -282,6 +284,39 @@ public class MotionAPI implements SensorListener {
         return rgb;
     }
 
+    public float [] generateVel(float x, float xa, float xb, float ya) {
+        float [] vel = {1.0f, 0.0f};
+        float abs_x = Math.abs(x);
+        if (xa > xb) vel[sParamLineTracking.e_vz] = 1.0f;
+        else if (abs_x <= xa) vel[sParamLineTracking.e_vz] = 0.0f;
+        else if (abs_x >= xb) vel[sParamLineTracking.e_vz] = 1.0f;
+        else vel[sParamLineTracking.e_vz] = ya + (1.0f - ya) * (abs_x - xa) / (xb - xa);
+        if (x < 0.0f) vel[sParamLineTracking.e_vz] = -1.0f * vel[sParamLineTracking.e_vz];
+        vel[sParamLineTracking.e_vx] = 1.0f - Math.abs(vel[sParamLineTracking.e_vz]);
+        return vel;
+    }
+
+    public float generateVx(float x, float xa, float xb, float yb) {
+        float vx;
+        float abs_x = Math.abs(x);
+        if (xa > xb) vx = yb;
+        else if (abs_x <= xa) vx = 1.0f;
+        else if (abs_x >= xb) vx = yb;
+        else vx = yb + (1.0f - yb) * (abs_x - xb) / (xa - xb);
+        return vx;
+    }
+
+    public float generateVz(float x, float xa, float xb, float ya) {
+        float vz;
+        float abs_x = Math.abs(x);
+        if (xa > xb) vz = 1.0f;
+        else if (abs_x <= xa) vz = 0.0f;
+        else if (abs_x >= xb) vz = 1.0f;
+        else vz = ya + (1.0f - ya) * (abs_x - xa) / (xb - xa);
+        if (x < 0.0f) vz = -1.0f * vz;
+        return vz;
+    }
+
     public float[] getRGB(float rgb_r, float rgb_g, float rgb_b) {
         Log.i(TAG, "getRGB, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb_r, rgb_g, rgb_b));
         float[] rgb = {rgb_r, rgb_g, rgb_b};
@@ -304,24 +339,24 @@ public class MotionAPI implements SensorListener {
         float min_rgb = Math.min(Math.min(rgb_r, rgb_g), rgb_b);
         // get h
         if (max_rgb == min_rgb)
-            hsl[0] = 0.0f;
+            hsl[sParamLineTracking.e_h] = 0.0f;
         else if ((max_rgb == rgb_r) && (rgb_g >= rgb_b))
-            hsl[0] = 60.0f * (rgb_g - rgb_b) / (max_rgb - min_rgb);
+            hsl[sParamLineTracking.e_h] = 60.0f * (rgb_g - rgb_b) / (max_rgb - min_rgb);
         else if ((max_rgb == rgb_r) && (rgb_g < rgb_b))
-            hsl[0] = 60.0f * (rgb_g - rgb_b) / (max_rgb - min_rgb) + 360.0f;
+            hsl[sParamLineTracking.e_h] = 60.0f * (rgb_g - rgb_b) / (max_rgb - min_rgb) + 360.0f;
         else if (max_rgb == rgb_g)
-            hsl[0] = 60.0f * (rgb_b - rgb_r) / (max_rgb - min_rgb) + 120.0f;
+            hsl[sParamLineTracking.e_h] = 60.0f * (rgb_b - rgb_r) / (max_rgb - min_rgb) + 120.0f;
         else if (max_rgb == rgb_b)
-            hsl[0] = 60.0f * (rgb_r - rgb_g) / (max_rgb - min_rgb) + 240.0f;
+            hsl[sParamLineTracking.e_h] = 60.0f * (rgb_r - rgb_g) / (max_rgb - min_rgb) + 240.0f;
         // get l
-        hsl[2] = 0.5f * (max_rgb + min_rgb);
+        hsl[sParamLineTracking.e_l] = 0.5f * (max_rgb + min_rgb);
         // get s
-        if ((hsl[2] == 0.0f) || (max_rgb == min_rgb))
-            hsl[1] = 0.0f;
-        else if ((hsl[2] > 0.0f) && (hsl[2] <= 0.5f))
-            hsl[1] = (max_rgb - min_rgb) / (max_rgb + min_rgb);
-        else if (hsl[2] > 0.5f)
-            hsl[1] = (max_rgb - min_rgb) / (2.0f - max_rgb - min_rgb);
+        if ((hsl[sParamLineTracking.e_l] == 0.0f) || (max_rgb == min_rgb))
+            hsl[sParamLineTracking.e_s] = 0.0f;
+        else if ((hsl[sParamLineTracking.e_l] > 0.0f) && (hsl[sParamLineTracking.e_l] <= 0.5f))
+            hsl[sParamLineTracking.e_s] = (max_rgb - min_rgb) / (max_rgb + min_rgb);
+        else if (hsl[sParamLineTracking.e_l] > 0.5f)
+            hsl[sParamLineTracking.e_s] = (max_rgb - min_rgb) / (2.0f - max_rgb - min_rgb);
         Log.i(TAG, "getHSL, output hsl = " + Arrays.toString(hsl));
         return hsl;
     }
@@ -329,17 +364,17 @@ public class MotionAPI implements SensorListener {
     public int recognizeColor(float hsl_h, float hsl_s, float hsl_l) {
         // r, g, b, k, other = 1, 2, 3, 4, 0
         Log.i(TAG, "recognizeColor, input hsl = " + String.format("%.3f, %.3f, %.3f", hsl_h, hsl_s, hsl_l));
-        int color = 0;
+        int color = sParamLineTracking.e_color_other;
         if (hsl_h > 0.0f && hsl_h < 20.0f && hsl_s > 0.20f && hsl_l > 0.30f && hsl_l < 0.80f)
-            color = 1;
+            color = sParamLineTracking.e_color_r;
         else if (hsl_h > 300.0f && hsl_s > 0.20f && hsl_l > 0.30f && hsl_l < 0.80f)
-            color = 1;
+            color = sParamLineTracking.e_color_r;
         else if (hsl_h > 90.0f && hsl_h < 170.0f && hsl_s > 0.10f && hsl_l > 0.15f && hsl_l < 0.80f)
-            color = 2;
+            color = sParamLineTracking.e_color_g;
         else if (hsl_h > 180.0f && hsl_h < 255.0f && hsl_s > 0.10f && hsl_l > 0.15f && hsl_l < 0.80f)
-            color = 3;
+            color = sParamLineTracking.e_color_b;
         else if (hsl_l < 0.5f)
-            color = 4;
+            color = sParamLineTracking.e_color_k;
         Log.i(TAG, "recognizeColor, output color = " + String.format("%d", color));
         return color;
     }
@@ -367,6 +402,23 @@ public class MotionAPI implements SensorListener {
         float r = 0.0f;
         float g = 0.0f;
         float b = 0.0f;
+    }
+
+    public class ParamLineTracking {
+        int e_h = 0;
+        int e_s = 1;
+        int e_l = 2;
+        int e_vx = 0;
+        int e_vz = 1;
+        int e_r = 0;
+        int e_g = 1;
+        int e_b = 2;
+        int e_color_other = 0;
+        int e_color_r = 1;
+        int e_color_g = 2;
+        int e_color_b = 3;
+        int e_color_k = 4;
+
     }
 
     /**
