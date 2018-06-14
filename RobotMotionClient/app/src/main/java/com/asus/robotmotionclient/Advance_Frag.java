@@ -79,8 +79,7 @@ public class Advance_Frag extends Fragment{
         setButtonOnClick();
         mServiceConnector = ServiceConnector.createServiceConnector(getActivity().getApplicationContext());
         mServiceConnector.setServiceListener(internalServiceListener);
-        mHandlerSensor.postDelayed(R45Runnable, 1000);
-        mHandlerSensor.postDelayed(L45Runnable, 1000);
+        mHandlerSensor.postDelayed(ProximityRunnable, 1000);
         mHandlerSensor.postDelayed(RGBRunnable, 1000);
 //        mHandlerSensor.postDelayed(ColorRunnable, 1000);
         return mAdvanceView;
@@ -91,22 +90,37 @@ public class Advance_Frag extends Fragment{
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mHandlerSensor.removeCallbacks(R45Runnable); //for Sensor timer
-        mHandlerSensor.removeCallbacks(L45Runnable); //for Sensor timer
+        mHandlerSensor.removeCallbacks(ProximityRunnable); //for Sensor timer
 //        mHandlerSensor.removeCallbacks(ColorRunnable);
         mHandlerSensor.removeCallbacks(RGBRunnable);
     }
+
+    private float[] mSensorData;
+    float BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 100, B0 = 0; /////Proximity sensor calibration parameter
+    //BR = 3.7f, BL = 4.0f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K1
+    //BR = 0.7f, BL = 0.72f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K2
+    //BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 100, B0 = 0; paper
+    private float PR = 0, PL = 0;
+    private int calibrationCount = 0;
+    private int calibrationValue;
+    String initInfo ="";
+    ArrayList<String> RGB_temp = new ArrayList<String>();
+    String ColorInfo = String.format("");
+    String lastcolor ="";
+    String tmp ="";
+    int No_Color_Count = 0 ;
 
     public ArrayList<Float> ColorDetermine(float R, float G, float B){
         ArrayList<Float> returData = new ArrayList<Float>(); //index(0, 1, 2, 3, 4, 5, 6, ) = (R, G, B, H, S, L, Color); Color=(1, 2, 3, 4) = (Red, Green, Blue, Black)
         float Color_R_gain = 1.399f/0.652f;
         float Color_B_gain = 1.399f/1.021f;
+        float h = -1.0f, s = -1.0f, l = -1.0f;
         R = mSensorData[e_Sensor.DropIR_Dist_R70] * 1000.f* Color_R_gain ;//
         G = mSensorData[e_Sensor.DropIR_Dist_L70] * 1000.f ;
         B = mSensorData[e_Sensor.DropIR_Dist_B60] * 1000.f * Color_B_gain;//
         float r = 0, g = 0, b = 0;
         float max_rgb = Math.max(Math.max(R, G), B);
-        float min_rgb = Math.max(Math.max(R, G), B);
+        float min_rgb = Math.min(Math.max(R, G), B);
         if (max_rgb > 255) {
             R = 255 * R / max_rgb;
             G = 255 * G / max_rgb;
@@ -149,7 +163,7 @@ public class Advance_Frag extends Fragment{
 
         if(((h < 30f) || (h > 300f)) && (s > 0.20f) && ((l > 0.3f) && (l < 0.8f))){
             returData.add(1f);
-        }else if (((h > 70f) && (h < 170f)) && (s > 0.10f) && ((l > 0.15f) && (l < 0.8f))){
+        }else if (((h > 90f) && (h < 170f)) && (s > 0.10f) && ((l > 0.15f) && (l < 0.8f))){
             returData.add(2f);
         }else if (((h > 180f) && (h < 255f)) && (s > 0.1f) && ((l > 0.15f) && (l < 0.8f))){
             returData.add(3f);
@@ -162,13 +176,34 @@ public class Advance_Frag extends Fragment{
     private View.OnClickListener BtnInitLFOnClick = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
-            Log.i(TAG, String.format("InitLFOnClick"));
             new Thread(new Runnable() {
                 @Override
                 public void run() {
                     try {
-                        mService.initLineFollower(1f,1f,1);
-                        Log.i(TAG, String.format("mService.InitLineFollower"));
+                        Log.i(TAG, String.format("initLFOnClick Use Default Parameter"));
+                        calibrationCount = 5;
+                        mService.initLineFollower(calibrationCount,1f,1);
+                        Log.i(TAG, String.format("mService.initLineFollower"));
+                        mHandlerSensor.postDelayed(initRunnable, 100);
+                    } catch (RemoteException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }).start();
+        }
+    };
+
+    private View.OnClickListener BtnCalOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Log.i(TAG, String.format("CalLFOnClick, calibrationCount = %d",calibrationCount));
+                        calibrationValue = (int) mService.initLineFollower(calibrationCount,1f,1);
+                        Log.i(TAG, String.format("mService.initLineFollower"));
+                        mHandlerSensor.postDelayed(initRunnable, 100);
                     } catch (RemoteException e) {
                         e.printStackTrace();
                     }
@@ -209,44 +244,32 @@ public class Advance_Frag extends Fragment{
         }
     };
 
-    private Button mBtnStartFL, mBtnStopFL, mBtInitLF;
+    private Button mBtnStartFL, mBtnStopFL, mBtInitLF, mBtCalibration;
 
-    private TextView mTxtR45Info, mTxtL45Info ,mTxtRInfo ,mTxtGInfo ,mTxtBInfo ,mTxtColorInfo;
+    private TextView mTxtR45Info, mTxtL45Info ,mTxtRInfo ,mTxtGInfo ,mTxtBInfo ,mTxtColorInfo, mTxtInitInfo;
 
     private void findView() {
         mBtnStartFL = (Button) mAdvanceView.findViewById(R.id.startLineFollowing);
         mBtnStopFL = (Button) mAdvanceView.findViewById(R.id.stopLineFollowing);
         mBtInitLF = (Button) mAdvanceView.findViewById(R.id.initLineFollowing);
+        mBtCalibration =(Button) mAdvanceView.findViewById(R.id.calibrationLineFollowing);
         mTxtL45Info = (TextView) mAdvanceView.findViewById(R.id.L45info);
         mTxtR45Info = (TextView) mAdvanceView.findViewById(R.id.R45info);
         mTxtRInfo = (TextView) mAdvanceView.findViewById(R.id.Rinfo);
         mTxtGInfo = (TextView) mAdvanceView.findViewById(R.id.Ginfo);
         mTxtBInfo = (TextView) mAdvanceView.findViewById(R.id.Binfo);
         mTxtColorInfo = (TextView) mAdvanceView.findViewById(R.id.Colorinfo);
+        mTxtInitInfo = (TextView) mAdvanceView.findViewById(R.id.initinfo);
     }
 
     private void setButtonOnClick(){
         mBtnStartFL.setOnClickListener(BtnStartFLOnClick);
         mBtnStopFL.setOnClickListener(BtnStopFLOnClick);
         mBtInitLF.setOnClickListener(BtnInitLFOnClick);
+        mBtCalibration.setOnClickListener(BtnCalOnClick);
     }
 
-    private float[] mSensorData;
-    private float PR = 0;
-    private float PL = 0;
-    private float BR = 0.87f; //BLACK P-R Sensor Raw data
-    private float BL = 0.82f; //BLACK P-L Sensor Raw data
-    private float GR = 14.98f; //White P-R Sensor Raw data
-    private float GL = 16.78f; //White P-L Sensor Raw data
-    private float G0 = 100;   //White Calibration Target Value
-    private float B0 = 0;     //Black Calibration Target Value
-    float h = -1.0f, s = -1.0f, l = -1.0f;
-    ArrayList<String> RGB_temp = new ArrayList<String>();
-    String ColorInfo = String.format("");
-    String lastcolor ="";
-    String tmp ="";
-    int No_Color_Count = 0 ;
-    private Runnable R45Runnable = new Runnable() {
+    private Runnable ProximityRunnable = new Runnable() {
         @Override
         public void run() {
             mHandlerSensor.postDelayed(this, 100);  // Update rate 100 msec
@@ -254,24 +277,17 @@ public class Advance_Frag extends Fragment{
                 mSensorData = ((MainActivity) getActivity()).getSensorData();
             }
 //            PR = mSensorData[e_Sensor.DropIR_Rate_R70];
-              PR = (mSensorData[e_Sensor.DropIR_Rate_R70] -BR) * ( ( G0 - B0 ) / (GR-BR));
-
-            String R45Info = String.format(" P-R = %.3f",PR);
-            mTxtR45Info.setText(R45Info);
-        }
-    };
-
-    private Runnable L45Runnable = new Runnable() {
-        @Override
-        public void run() {
-            mHandlerSensor.postDelayed(this, 100);  // Update rate 100 msec
-            if (getActivity() != null) {
-                mSensorData = ((MainActivity) getActivity()).getSensorData();
-            }
 //            PL = mSensorData[e_Sensor.DropIR_Rate_L70];
+            PR = (mSensorData[e_Sensor.DropIR_Rate_R70] -BR) * ( ( G0 - B0 ) / (GR-BR));
             PL =  (mSensorData[e_Sensor.DropIR_Rate_L70] -BL) * ( ( G0 - B0 ) / (GL-BL));
+            if ( PR > 100 ) PR =100f;
+            if ( PL > 100 ) PL =100f;
+            if ( PR < 0 ) PR = 0f;
+            if ( PL < 0 ) PL = 0f;
             String L45Info = String.format(" P-L = %.3f",PL);
             mTxtL45Info.setText(L45Info);
+            String R45Info = String.format(" P-R = %.3f",PR);
+            mTxtR45Info.setText(R45Info);
         }
     };
 
@@ -302,11 +318,11 @@ public class Advance_Frag extends Fragment{
                 mTxtBInfo.setTextColor(Color.BLACK);
             }
             String RInfo, GInfo, BInfo;
-            RInfo = String.format(" R = %.3f", h);
+            RInfo = String.format(" R = %.3f", ColorData.get(3));
             mTxtRInfo.setText(RInfo);
-            GInfo = String.format(" G = %.3f", s);
+            GInfo = String.format(" G = %.3f", ColorData.get(4));
             mTxtGInfo.setText(GInfo);
-            BInfo = String.format(" B = %.3f", l);
+            BInfo = String.format(" B = %.3f", ColorData.get(5));
             mTxtBInfo.setText(BInfo);
         }
     };
@@ -359,7 +375,24 @@ public class Advance_Frag extends Fragment{
             }
             for (int i = 0; i < RGB_temp.size(); i++) ColorInfo = ColorInfo + RGB_temp.get(i);
             mTxtColorInfo.setText(ColorInfo);
-            ColorInfo = "ColorArray";
+            ColorInfo = "ColorArray = ";
+        }
+    };
+    private Runnable initRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (calibrationCount > 4){
+                calibrationCount = 0;
+                initInfo = "Default LineFollowing Parameter";
+            }else if(calibrationCount==4) {
+                initInfo = initInfo+calibrationValue;
+                calibrationCount = 0;
+            }else {
+                if ( calibrationCount == 0) initInfo = "";
+                initInfo = initInfo+calibrationValue+" ; ";
+                calibrationCount++;
+            }
+            mTxtInitInfo.setText(initInfo);
         }
     };
 }
