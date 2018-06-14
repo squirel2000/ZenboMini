@@ -50,7 +50,7 @@ public class MotionAPI implements SensorListener {
      */
     ///Leocy LineFollowing Flag & Parameter
     private boolean lineFollowingFlag = true;
-    float BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 1, B0 = 0;/////Proximity sensor calibration parameter
+    float BR = 0.7f, BL = 0.72f, GR = 6.00f, GL = 6.5f, G0 = 1.0f, B0 = 0.0f;/////Proximity sensor calibration parameter
     //BR = 3.7f, BL = 4.0f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K1
     //BR = 0.7f, BL = 0.72f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K2
     //BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 100, B0 = 0; paper
@@ -95,27 +95,29 @@ public class MotionAPI implements SensorListener {
     }
 
     private float initLineFollower(int Color, float refIntensity, int avoidanceMode) {
+        setBaseVel(0.0f, 0.25f, 0.005f, avoidanceMode);
         long init_time = System.currentTimeMillis();
-        float time_out = 0.0f, error_sum = 0.0f, error_ave = 0.0f, error_std = 0.0f;
+        float time_out = 0.0f, error_sum = 0.0f, error_avg = 0.0f, error_std = 0.0f;
         ArrayList<Float> array_error_p = new ArrayList<Float>();
         array_error_p.clear();
         ProximitySensor p_sensor = new ProximitySensor();
-        while ((array_error_p.size() < 120 ) && ( time_out < 8000.0f )){
+        while ((array_error_p.size() < 120) && ( time_out < 8000.0f )){
             p_sensor = getUpdatePValue(p_sensor);
             if(p_sensor.changed){
                 float pl_nor =  (p_sensor.pl -BR) * ( ( G0 - B0 ) / (GR-BR));
                 float pr_nor =  (p_sensor.pr -BL) * ( ( G0 - B0 ) / (GL-BL));
                 array_error_p.add(pr_nor - pl_nor);
-                Log.i(TAG+"initLineFollower", String.format("initLineFollower array_error_p size = %d",array_error_p.size()));
+                // Log.i(TAG+"initLineFollower", String.format("initLineFollower array_error_p size = %d",array_error_p.size()));
             }
             time_out = System.currentTimeMillis()-init_time;
         }
+        setBaseVel(0.0f, 0.0f, 0.005f, avoidanceMode);
         for(int i = 0; i < array_error_p.size(); i++) error_sum += array_error_p.get(i);
-        error_ave = error_sum / array_error_p.size();
-        for(int i = 0; i < array_error_p.size(); i++) error_std = error_std + (float) Math.pow( (array_error_p.get(i) - error_ave), 2);
+        error_avg = error_sum / array_error_p.size();
+        for(int i = 0; i < array_error_p.size(); i++) error_std = error_std + (float) Math.pow( (array_error_p.get(i) - error_avg), 2);
         error_std = (float) Math.pow( (error_std / array_error_p.size()), 0.5);
-        Log.i(TAG+"initLineFollower", String.format("initLineFollower error_ave = %f",error_ave));
-        Log.i(TAG+"initLineFollower", String.format("initLineFollower error_std = %f",error_std));
+        Log.i(TAG, "initLineFollower" + String.format("initLineFollower error_avg, error_std = %.3f, %.3f", error_avg, error_std));
+        sParamLineTracking.w_std = error_std;
         return e_rtn.Pass;
     }
 
@@ -132,7 +134,8 @@ public class MotionAPI implements SensorListener {
         ArrayList<String> RGB_temp = new ArrayList<String>();
         String behavior = "LineFollowing", lastcolor ="", tmp ="";;
         int color, No_Color_Count = 0;
-
+        // init ProximitySensor
+        ProximitySensor p_sensor = new ProximitySensor();
         while (lineFollowingFlag) {
             ////////////////////////////////////////RGB Calibration & RGB to HSL & RecognizeColor//////////////////////////////////////////////
             float R = SensorData[e_Sensor.DropIR_Dist_R70] * 1000.f * Color_R_gain;
@@ -182,45 +185,15 @@ public class MotionAPI implements SensorListener {
 
             switch (behavior) {
                 case "LineFollowing":
-                    float PR =  (SensorData[e_Sensor.DropIR_Rate_R70] -BR) * ( ( G0 - B0 ) / (GR-BR));
-                    float PL =  (SensorData[e_Sensor.DropIR_Rate_L70] -BL) * ( ( G0 - B0 ) / (GL-BL));
-                    if ( PR > 100 ) PR =100f;
-                    if ( PL > 100 ) PL =100f;
-                    if ( PR < 0 ) PR = 0f;
-                    if ( PL < 0 ) PL = 0f;
-                    float error;
-                    //////////////Calculation P-Contorl Parameter ///////////////////////////
-//                    if((color > 0) && (color < 4)){
-//                        max_error = Math.abs(pValue[0] - pValue[color]);
-//                        if (pValue[color] > pValue[0])error = PL-PR;
-//                        else error = PR-PL;
-//                    }else{
-//                        max_error = Math.abs(pValue[0] - pValue[4]);
-//                        error = PR-PL;
-//                    }
-                    max_error = 70f;
-                    error = PR-PL;
-                    if (error > max_error) error = max_error;
-                    /////////////////////////////////////////////////////////////////////////
-                    if( Math.abs(error) < 33 ){
-                        error = Math.abs(error);
-                        Vz = 0 ;
-                        Vx = ( defult_V - ( ( error / max_error ) * defult_V ) );
-                        setBaseVel(Vx, Vz, 0.100f, avoidanceMode);
-                    }else{
-                        if( error > 0 ){
-                            Vz = ( defult_V + ( error / max_error ) * gain_Vz);
-                            Vx = ( defult_V - ( ( error / max_error ) * defult_V ) );
-                            if( Vx < 0 ) Vx = 0;
-                            setBaseVel(Vx, Vz, 0.005f * ( 1 / ( error / max_error) ), avoidanceMode);
-                        }else{
-                            Vz = ( defult_V + ( error / max_error ) * gain_Vz);
-                            Vx = ( defult_V + ( ( error / max_error ) * defult_V ) );
-                            if( Vx < 0 ) Vx = 0;
-                            setBaseVel(Vx, Vz, 0.005f * ( 1 / ( error / max_error) ), avoidanceMode);
-                        }
+                    p_sensor = getUpdatePValue(p_sensor);
+                    if (p_sensor.changed == true) {
+                        float pr = (p_sensor.pr - BR) * ((G0 - B0) / (GR - BR));
+                        float pl = (p_sensor.pl - BL) * ((G0 - B0) / (GL - BL));
+                        float error_pr_pl = pr - pl;
+                        float vx = sParamLineTracking.vx_max * generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
+                        float vz = sParamLineTracking.vz_max * generateVz(error_pr_pl, sParamLineTracking.w_std * 3.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
+                        setBaseVel(vx, vz, 0.005f, avoidanceMode);
                     }
-                    Log.i(TAG+"LineFollowing", String.format("( R, G, B ) = ( %f, %f, %f ), ( PRo, PLo, PR, PL, Vx, Vz, error ) = ( %f, %f, %f, %f, %f, %f, %f ), Color = %d", R, G, B, SensorData[e_Sensor.DropIR_Rate_R70], SensorData[e_Sensor.DropIR_Rate_L70], PR, PL, Vx, Vz, error, color));
                     break;
                 case "Left":
                     Log.i(TAG, String.format("Go Left"));
@@ -418,6 +391,19 @@ public class MotionAPI implements SensorListener {
         int e_color_g = 2;
         int e_color_b = 3;
         int e_color_k = 4;
+        //
+        float w_std = 0.0f;
+        //
+        float vz_min = 0.15f;
+        float vz_max = 1.00f;
+        float vx_min = 0.00f;
+        float vx_max = 0.15f;
+        //
+        float vz_xb = 0.6f;
+        float vz_ya = vz_min / vz_max;
+        float vx_xb = 0.6f;
+        float vx_yb = vx_min / vx_max;
+        //
 
     }
 
