@@ -257,6 +257,29 @@ public class MotionAPI implements SensorListener {
         return e_rtn.Pass;
     }
 
+    public ProximitySensor getUpdatePValue(ProximitySensor p) {
+        Log.i(TAG, "getUpdatePValue, input p = " + String.format("%.3f, %.3f", p.pl, p.pr));
+        if (p.pl != SensorData[e_Sensor.DropIR_Rate_L70] || p.pr != SensorData[e_Sensor.DropIR_Rate_R70]) {
+            p.changed = true;
+            p.pl = SensorData[e_Sensor.DropIR_Rate_L70];
+            p.pr = SensorData[e_Sensor.DropIR_Rate_R70];
+        } else p.changed = false;
+        Log.i(TAG, "getUpdatePValue, output p = " + String.format("%d, %.3f, %.3f", p.changed, p.pl, p.pr));
+        return p;
+    }
+
+    public RGBSensor getUpdatedRGBValue(RGBSensor rgb) {
+        Log.i(TAG, "getUpdatedRGBValue, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb.r, rgb.g, rgb.b));
+        if (rgb.r != SensorData[e_Sensor.DropIR_Dist_R70] || rgb.g != SensorData[e_Sensor.DropIR_Dist_L70] || rgb.b != SensorData[e_Sensor.DropIR_Dist_B60]) {
+            rgb.changed = true;
+            rgb.r = SensorData[e_Sensor.DropIR_Dist_R70];
+            rgb.g = SensorData[e_Sensor.DropIR_Dist_L70];
+            rgb.b = SensorData[e_Sensor.DropIR_Dist_B60];
+        } else rgb.changed = false;
+        Log.i(TAG, "getUpdatedRGBValue, output rgb = " + String.format("%d, %.3f, %.3f, %.3f", rgb.changed, rgb.r, rgb.g, rgb.b));
+        return rgb;
+    }
+
     public float[] getRGB(float rgb_r, float rgb_g, float rgb_b) {
         Log.i(TAG, "getRGB, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb_r, rgb_g, rgb_b));
         float[] rgb = {rgb_r, rgb_g, rgb_b};
@@ -297,7 +320,7 @@ public class MotionAPI implements SensorListener {
             hsl[1] = (max_rgb - min_rgb) / (max_rgb + min_rgb);
         else if (hsl[2] > 0.5f)
             hsl[1] = (max_rgb - min_rgb) / (2.0f - max_rgb - min_rgb);
-        Log.i("TAG", "getHSL, output hsl = " + Arrays.toString(hsl));
+        Log.i(TAG, "getHSL, output hsl = " + Arrays.toString(hsl));
         return hsl;
     }
 
@@ -329,6 +352,19 @@ public class MotionAPI implements SensorListener {
         Log.i(TAG, String.format("StopLineFollower"));
         setBaseVel(0.0f, 0f, 0, 1);
         return e_rtn.Pass;
+    }
+
+    public class ProximitySensor {
+        boolean changed = false;
+        float pl = 0.0f;
+        float pr = 0.0f;
+    }
+
+    public class RGBSensor {
+        boolean changed = false;
+        float r = 0.0f;
+        float g = 0.0f;
+        float b = 0.0f;
     }
 
     /**
