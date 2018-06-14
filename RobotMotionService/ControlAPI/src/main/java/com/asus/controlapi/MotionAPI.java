@@ -116,14 +116,9 @@ public class MotionAPI implements SensorListener {
         error_avg = error_sum / array_error_p.size();
         for(int i = 0; i < array_error_p.size(); i++) error_std = error_std + (float) Math.pow( (array_error_p.get(i) - error_avg), 2);
         error_std = (float) Math.pow( (error_std / array_error_p.size()), 0.5);
-<<<<<<< HEAD
-        Log.i(TAG+"initLineFollower", String.format("initLineFollower error_ave = %f",error_avg));
-        Log.i(TAG+"initLineFollower", String.format("initLineFollower error_std = %f",error_std));
-=======
         Log.i(TAG, "initLineFollower" + String.format("initLineFollower error_avg, error_std = %.3f, %.3f", error_avg, error_std));
         sParamLineTracking.w_std = error_std;
->>>>>>> f9d4ceee5cc4810eddee3b2e77cffc7acad958ea
-        return e_rtn.Pass;
+        return error_std;
     }
 
     public int startLineFollowerBridge(float refDistance, float refIntensity, int avoidanceMode) {
