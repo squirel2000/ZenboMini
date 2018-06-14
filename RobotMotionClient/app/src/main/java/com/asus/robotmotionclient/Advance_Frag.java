@@ -101,13 +101,12 @@ public class Advance_Frag extends Fragment{
     //BR = 0.7f, BL = 0.72f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K2
     //BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 100, B0 = 0; paper
     private float PR = 0, PL = 0;
-    private int calibrationCount = 0;
-    private int calibrationValue;
     String initInfo ="";
     ArrayList<String> RGB_temp = new ArrayList<String>();
     String ColorInfo = String.format("");
     String lastcolor ="";
     String tmp ="";
+    int pass = 0;
     int No_Color_Count = 0 ;
 
     public ArrayList<Float> ColorDetermine(float R, float G, float B){
@@ -179,15 +178,7 @@ public class Advance_Frag extends Fragment{
             new Thread(new Runnable() {
                 @Override
                 public void run() {
-                    try {
-                        Log.i(TAG, String.format("initLFOnClick Use Default Parameter"));
-                        calibrationCount = 5;
-                        mService.initLineFollower(calibrationCount,1f,1);
-                        Log.i(TAG, String.format("mService.initLineFollower"));
-                        mHandlerSensor.postDelayed(initRunnable, 100);
-                    } catch (RemoteException e) {
-                        e.printStackTrace();
-                    }
+                    Log.i(TAG, String.format("initLFOnClick"));
                 }
             }).start();
         }
@@ -200,8 +191,10 @@ public class Advance_Frag extends Fragment{
                 @Override
                 public void run() {
                     try {
-                        Log.i(TAG, String.format("CalLFOnClick, calibrationCount = %d",calibrationCount));
-                        calibrationValue = (int) mService.initLineFollower(calibrationCount,1f,1);
+                        Log.i(TAG, String.format("CalLFOnClick"));
+                        pass = 0;
+                        mHandlerSensor.postDelayed(initRunnable, 100);
+                            pass = (int) mService.initLineFollower(1,1f,1);
                         Log.i(TAG, String.format("mService.initLineFollower"));
                         mHandlerSensor.postDelayed(initRunnable, 100);
                     } catch (RemoteException e) {
@@ -381,17 +374,9 @@ public class Advance_Frag extends Fragment{
     private Runnable initRunnable = new Runnable() {
         @Override
         public void run() {
-            if (calibrationCount > 4){
-                calibrationCount = 0;
-                initInfo = "Default LineFollowing Parameter";
-            }else if(calibrationCount==4) {
-                initInfo = initInfo+calibrationValue;
-                calibrationCount = 0;
-            }else {
-                if ( calibrationCount == 0) initInfo = "";
-                initInfo = initInfo+calibrationValue+" ; ";
-                calibrationCount++;
-            }
+
+            if (pass == 1)initInfo = "Complete";
+            else initInfo = "initLineFollowing";
             mTxtInitInfo.setText(initInfo);
         }
     };

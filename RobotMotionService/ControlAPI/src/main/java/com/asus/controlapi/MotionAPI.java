@@ -50,7 +50,7 @@ public class MotionAPI implements SensorListener {
      */
     ///Leocy LineFollowing Flag & Parameter
     private boolean lineFollowingFlag = true;
-    float BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 100, B0 = 0;/////Proximity sensor calibration parameter
+    float BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 1, B0 = 0;/////Proximity sensor calibration parameter
     //BR = 3.7f, BL = 4.0f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K1
     //BR = 0.7f, BL = 0.72f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K2
     //BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 100, B0 = 0; paper
@@ -93,18 +93,28 @@ public class MotionAPI implements SensorListener {
     }
 
     private float initLineFollower(int Color, float refIntensity, int avoidanceMode) {
-        if(Color < 5){
-            float PR =  (SensorData[e_Sensor.DropIR_Rate_R70] -BR) * ( ( G0 - B0 ) / (GR-BR));
-            float PL =  (SensorData[e_Sensor.DropIR_Rate_L70] -BL) * ( ( G0 - B0 ) / (GL-BL));
-            pValue[Color] = (PR+PL)/2;
-            Log.i(TAG, String.format("initLineFollower Input pValue[%d] = %f",Color,pValue[Color]));
-            return pValue[Color];
-        }else{
-            float[] defaultValue = {36f,40f,17f,20f,20f};
-            pValue = defaultValue;
-            Log.i(TAG, String.format("initLineFollower Color input > 5 use default parameter"));
-            return e_rtn.Initial;
+        long init_time = System.currentTimeMillis();
+        float time_out = 0.0f, error_sum = 0.0f, error_ave = 0.0f, error_std = 0.0f;
+        ArrayList<Float> array_error_p = new ArrayList<Float>();
+        array_error_p.clear();
+        ProximitySensor p_sensor = new ProximitySensor();
+        while ((array_error_p.size() < 120 ) && ( time_out < 8000.0f )){
+            p_sensor = getUpdatePValue(p_sensor);
+            if(p_sensor.changed){
+                float pl_nor =  (p_sensor.pl -BR) * ( ( G0 - B0 ) / (GR-BR));
+                float pr_nor =  (p_sensor.pr -BL) * ( ( G0 - B0 ) / (GL-BL));
+                array_error_p.add(pr_nor - pl_nor);
+                Log.i(TAG+"initLineFollower", String.format("initLineFollower array_error_p size = %d",array_error_p.size()));
+            }
+            time_out = System.currentTimeMillis()-init_time;
         }
+        for(int i = 0; i < array_error_p.size(); i++) error_sum += array_error_p.get(i);
+        error_ave = error_sum / array_error_p.size();
+        for(int i = 0; i < array_error_p.size(); i++) error_std = error_std + (float) Math.pow( (array_error_p.get(i) - error_ave), 2);
+        error_std = (float) Math.pow( (error_std / array_error_p.size()), 0.5);
+        Log.i(TAG+"initLineFollower", String.format("initLineFollower error_ave = %f",error_ave));
+        Log.i(TAG+"initLineFollower", String.format("initLineFollower error_std = %f",error_std));
+        return e_rtn.Pass;
     }
 
     public int startLineFollowerBridge(float refDistance, float refIntensity, int avoidanceMode) {
