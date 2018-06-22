@@ -219,7 +219,7 @@ public class Moderate_Frag extends Fragment {
                         while (index < iRelCycles && relMoveTo_flag) {
                             msgs = String.format("(%d/%d) relMoveTo(%3.1f, %3.1f, %3.1f, %3.1f)", index + 1, iRelCycles, iRelX, iRelY, Math.toDegrees(iRelTheta), iRelTime);
                             getActivity().runOnUiThread(updateMSG);
-                            mService.relMoveTo(iRelX, iRelY, iRelTheta, iRelTime, AvoidMode);
+                            result = mService.relMoveTo(iRelX, iRelY, iRelTheta, iRelTime, AvoidMode);
                             Log.i(TAG, msgs);
                             if (iRelCycles > 1) {
                                 Thread.sleep(1000);

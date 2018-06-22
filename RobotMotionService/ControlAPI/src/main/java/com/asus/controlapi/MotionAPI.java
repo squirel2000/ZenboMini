@@ -499,7 +499,7 @@ public class MotionAPI implements SensorListener {
                     duration_B = (short) (TempoGain * ActionArray_B[index_B + e_SpecificAction.Duration_Base]);
                     if (ActionArray_B[index_B + e_SpecificAction.InAbs] == -1) {
                         targetPose_B = new short[]{0, 0, 0, duration_B, e_AvoidMode.ByPass};
-                        Log.i(TAG, String.format("Dummy Base action !"));
+                        Log.i(TAG, "Dummy Base action !");
                     } else {
                         targetPose_B = new short[]{(short) ActionArray_B[index_B + e_SpecificAction.X_Base], (short) ActionArray_B[index_B + e_SpecificAction.Y_Base], (short) (ActionArray_B[index_B + e_SpecificAction.Theta_Base] * 10), duration_B, e_AvoidMode.ByPass};
                     }
@@ -963,7 +963,7 @@ public class MotionAPI implements SensorListener {
                 e.printStackTrace();
             }
         }
-        while (((StatusData[e_Status.BaseStatus] & e_Base.Busy) > 0) && (status > e_rtn.Initial));
+        while (((StatusData[e_Status.BaseStatus] & e_Base.Busy) > 0) /*&& (status > e_rtn.Initial)*/);
 
         // Check and analyze the base status
 //        status = mSafetyManager.checkBaseSafety(status, mRobotSensorManager.mSensorInfo);
