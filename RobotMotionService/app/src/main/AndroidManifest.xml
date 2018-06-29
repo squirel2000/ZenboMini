@@ -24,5 +24,6 @@
                 <action android:name="com.asus.robotmotionservicebeta.RobotMotionService"/>
             </intent-filter>
         </service>
+        <activity android:name=".PermissionHelper"></activity>
     </application>
 </manifest>

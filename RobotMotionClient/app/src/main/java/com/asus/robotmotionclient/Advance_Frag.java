@@ -1,10 +1,15 @@
 package com.asus.robotmotionclient;
 
+<<<<<<< HEAD
 import android.annotation.SuppressLint;
 import android.content.DialogInterface;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
+=======
+import android.content.DialogInterface;
+import android.os.Bundle;
+>>>>>>> master
 import android.os.RemoteException;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.AlertDialog;
@@ -13,6 +18,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+<<<<<<< HEAD
 import android.widget.TextView;
 
 import com.asus.robotmotionclient.constant.e_Sensor;
@@ -21,35 +27,73 @@ import com.asus.robotmotionservicebeta.IMotionControl;
 
 import java.util.ArrayList;
 import java.util.Objects;
+=======
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.TextView;
+
+import com.asus.robotmotionclient.listener.ServiceConnectListener;
+import com.asus.robotmotionservicebeta.IMotionControl;
+>>>>>>> master
 
 /**
  * Created by Justin_Liang on 2018/5/10.
  */
 
+<<<<<<< HEAD
 public class Advance_Frag extends Fragment{
     private static final String TAG = Advance_Frag.class.getSimpleName();
+=======
+public class Advance_Frag extends Fragment {
+    /**
+     * Log messages identifier
+     */
+    private static final String TAG = Advance_Frag.class.getSimpleName();
+    private static String msgs = "";
+    private static String commands = "";
+
+    private View mAdvanceView;
+>>>>>>> master
 
     public Advance_Frag() {
         // Required empty public constructor
     }
+<<<<<<< HEAD
     private View mAdvanceView;
     private Handler mHandlerSensor = new Handler();
+=======
+
+>>>>>>> master
     /**
      * To ensure that service has been bound
      */
     private ServiceConnector mServiceConnector;
     private IMotionControl mService;
     private final InternalServiceListener internalServiceListener = new InternalServiceListener();
+<<<<<<< HEAD
+=======
+
+>>>>>>> master
     private class InternalServiceListener implements ServiceConnectListener {
 
         @Override
         public void onConnected(IMotionControl motionControl) {
             mService = motionControl;
+<<<<<<< HEAD
+=======
+            msgs = "Service has been connected";
+            getActivity().runOnUiThread(updateMSG);
+>>>>>>> master
         }
 
         @Override
         public void onDisConnected() {
             mService = null;
+<<<<<<< HEAD
+=======
+            msgs = "Service has been disconnected";
+            getActivity().runOnUiThread(updateMSG);
+>>>>>>> master
             new AlertDialog.Builder(getActivity(), R.style.DialogStyle)
                     .setTitle("Service has been disconnected due to some error...")
                     .setMessage("Rebind Service?")
@@ -69,27 +113,44 @@ public class Advance_Frag extends Fragment{
         }
     }
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> master
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         super.onCreateView(inflater, container, savedInstanceState);
+<<<<<<< HEAD
         // Inflate the layout for this fragment
         mAdvanceView = inflater.inflate(R.layout.advace_frag, container, false);
+=======
+        mAdvanceView = inflater.inflate(R.layout.advance_frag, container, false);
+>>>>>>> master
         findView();
         setButtonOnClick();
         mServiceConnector = ServiceConnector.createServiceConnector(getActivity().getApplicationContext());
         mServiceConnector.setServiceListener(internalServiceListener);
+<<<<<<< HEAD
         mHandlerSensor.postDelayed(ProximityRunnable, 1000);
         mHandlerSensor.postDelayed(RGBRunnable, 1000);
 //        mHandlerSensor.postDelayed(ColorRunnable, 1000);
         return mAdvanceView;
     }
+=======
+        Log.i(TAG, "onCreateView()");
+
+        return mAdvanceView;
+    }
+
+>>>>>>> master
     /**
      * Note that if user swipe app out, the state of lifecycle is not to be onDestoryView!
      */
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+<<<<<<< HEAD
         mHandlerSensor.removeCallbacks(ProximityRunnable); //for Sensor timer
 //        mHandlerSensor.removeCallbacks(ColorRunnable);
         mHandlerSensor.removeCallbacks(RGBRunnable);
@@ -179,58 +240,142 @@ public class Advance_Frag extends Fragment{
     private View.OnClickListener BtnInitLFOnClick = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
+=======
+        mServiceConnector.release();
+        Log.i(TAG, "onDestroyView()");
+    }
+
+    Runnable updateMSG = new Runnable() {
+        @Override
+        public void run() {
+            if (msgs != null) {
+                mTxtStatusUpdate.setText(msgs);
+            } else {
+                mTxtStatusUpdate.setText("Null message!");
+            }
+        }
+    };
+
+    Runnable updateCommand = new Runnable() {
+        @Override
+        public void run() {
+            if (commands != null) {
+                mTxtCommandInfo.setText(commands);
+            } else {
+                mTxtCommandInfo.setText("Null message!");
+            }
+        }
+    };
+
+    private View.OnClickListener mBtnSpecificActionOnClick = new View.OnClickListener() {
+
+        @Override
+        public void onClick(View v) {
+            final int iNeckItemNo = Integer.parseInt(mEdtSpecificAction.getText().toString());
+>>>>>>> master
             new Thread(new Runnable() {
                 @Override
                 public void run() {
                     try {
+<<<<<<< HEAD
                         Log.i(TAG, String.format("initLFOnClick"));
                         error_std = 0;
                         mHandlerSensor.postDelayed(initRunnable, 100);
                         error_std = mService.initLineFollower(1,1f,1);
                         Log.i(TAG, String.format("mService.initLineFollower"));
                         mHandlerSensor.postDelayed(initRunnable, 100);
+=======
+                        commands = String.format("SPECIFIC ACTION # %d", iNeckItemNo);
+                        getActivity().runOnUiThread(updateCommand);
+                        msgs = "Specific action is executed now";
+                        getActivity().runOnUiThread(updateMSG);
+                        int result = mService.controlSpecificAction(iNeckItemNo, mCB_ChargingStatus.isChecked());
+                        msgs = String.format("Specific action result: %d", result);
+                        getActivity().runOnUiThread(updateMSG);
+>>>>>>> master
                     } catch (RemoteException e) {
                         e.printStackTrace();
                     }
                 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> master
             }).start();
         }
     };
 
+<<<<<<< HEAD
     private View.OnClickListener BtnCalOnClick = new View.OnClickListener() {
+=======
+    private View.OnClickListener mBtnCanStopOnClick = new View.OnClickListener() {
+
+>>>>>>> master
         @Override
         public void onClick(View v) {
             new Thread(new Runnable() {
                 @Override
                 public void run() {
+<<<<<<< HEAD
                     Log.i(TAG, String.format("CalLFOnClick"));
                     try {
                         p_value = mService.calibrationLineFollower(color_count,1f,1);
                         Log.i(TAG, String.format("mService.calibrationLineFollower"));
                         mHandlerSensor.postDelayed(calRunnable, 100);
+=======
+                    try {
+                        commands = "STOP SPECIFIC ACTION";
+                        getActivity().runOnUiThread(updateCommand);
+                        msgs = "Stop specific action is executed now";
+                        getActivity().runOnUiThread(updateMSG);
+                        int result = mService.controlSpecificActionStop(true);
+                        msgs = String.format("Stop specific action result: %d", result);
+                        getActivity().runOnUiThread(updateMSG);
+>>>>>>> master
                     } catch (RemoteException e) {
                         e.printStackTrace();
                     }
                 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> master
             }).start();
         }
     };
 
+<<<<<<< HEAD
     private View.OnClickListener BtnStartFLOnClick = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
             Log.i(TAG, String.format("StartFLOnClick"));
             mHandlerSensor.postDelayed(ColorRunnable, 100);
+=======
+    private View.OnClickListener mBtnAdjustTempoOnClick = new View.OnClickListener() {
+
+        @Override
+        public void onClick(View v) {
+            final float Tempo = Float.parseFloat(mEdtTempo.getText().toString());
+>>>>>>> master
             new Thread(new Runnable() {
                 @Override
                 public void run() {
                     try {
+<<<<<<< HEAD
                         mService.startLineFollower(1f,1f,1);
                         Log.i(TAG, String.format("mService.startLineFollower"));
+=======
+                        commands = "ADJUST SPECIFIC ACTION TEMPO";
+                        getActivity().runOnUiThread(updateCommand);
+                        msgs = String.format("Tempo is changed to %3.3f", Tempo);
+                        getActivity().runOnUiThread(updateMSG);
+                        mService.adjustTempo(Tempo);
+>>>>>>> master
                     } catch (RemoteException e) {
                         e.printStackTrace();
                     }
                 }
+<<<<<<< HEAD
             }).start();
         }
     };
@@ -405,4 +550,35 @@ public class Advance_Frag extends Fragment{
             mTxtInitInfo.setText(initInfo);
         }
     };
+=======
+
+            }).start();
+        }
+    };
+
+    private void findView() {
+        // Sensor information, callback result and command information
+        mTxtStatusUpdate = (TextView) mAdvanceView.findViewById(R.id.txtAdvance_StatusUpdate);
+        mTxtCommandInfo = (TextView) mAdvanceView.findViewById(R.id.txtCommandInfo);
+        // Specific Action
+        mBtnSpecificAction = (Button) mAdvanceView.findViewById(R.id.btnSpecificAction);
+        mBtnCanStop = (Button) mAdvanceView.findViewById(R.id.btnCanStop);
+        mEdtSpecificAction = (EditText) mAdvanceView.findViewById(R.id.edtSpecificItemNo);
+        mCB_ChargingStatus = (CheckBox) mAdvanceView.findViewById(R.id.CB_ChargingStatus);
+        mBtnTempo = (Button) mAdvanceView.findViewById(R.id.btnTempo);
+        mEdtTempo = (EditText) mAdvanceView.findViewById(R.id.edtTempo);
+    }
+
+    private void setButtonOnClick() {
+        // SpecificAction
+        mBtnSpecificAction.setOnClickListener(mBtnSpecificActionOnClick);
+        mBtnCanStop.setOnClickListener(mBtnCanStopOnClick);
+        mBtnTempo.setOnClickListener(mBtnAdjustTempoOnClick);
+    }
+
+    private TextView mTxtStatusUpdate, mTxtCommandInfo;
+    private Button mBtnSpecificAction, mBtnCanStop, mBtnTempo;
+    private EditText mEdtSpecificAction, mEdtTempo;
+    private CheckBox mCB_ChargingStatus;
+>>>>>>> master
 }

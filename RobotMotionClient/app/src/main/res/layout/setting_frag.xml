@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/txtSetting_StatusUpdate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:hint="Status Update"
+        android:textSize="20dp"/>
+
+    <TextView
+        android:id="@+id/txtCommandInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:hint="Command Info."
+        android:textSize="20dp"
+        android:paddingBottom="20dp"/>
+
+    <TableRow
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="10dp"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp">
+
+        <TextView
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.90"
+            android:text="Send Cmd -> CmdID:"
+            android:textSize="20dp"/>
+
+        <EditText
+            android:id="@+id/edt_CmdID"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:singleLine="true"
+            android:text="69"
+            android:textAlignment="center"/>
+
+        <TextView
+            android:id="@+id/txtCommandID"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.95"
+            android:text="CmdData(Dec): "
+            android:textSize="20dp"/>
+
+        <EditText
+            android:id="@+id/edt_CmdData0"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:singleLine="true"
+            android:text="1"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_CmdData1"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:singleLine="true"
+            android:text="0"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_CmdData2"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:singleLine="true"
+            android:text="0"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_CmdData3"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:singleLine="true"
+            android:text="0"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_CmdData4"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:singleLine="true"
+            android:text="0"
+            android:textAlignment="center"/>
+
+
+        <EditText
+            android:id="@+id/edt_CmdData5"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:singleLine="true"
+            android:text="0"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_CmdData6"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:singleLine="true"
+            android:text="0"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_CmdData7"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:singleLine="true"
+            android:text="0"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_CmdData8"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:singleLine="true"
+            android:text="0"
+            android:textAlignment="center"/>
+
+
+        <EditText
+            android:id="@+id/edt_CmdData9"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:singleLine="true"
+            android:text="0"
+            android:textAlignment="center"/>
+
+        <Button
+            android:id="@+id/btnCmdSend"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_weight="1"
+            android:text="Send"/>
+
+    </TableRow>
+
+    <TableRow
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="10dp"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Send Cmd -> CmdID: "
+            android:textSize="20dp"/>
+
+        <EditText
+            android:id="@+id/edt_setParaID"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="numberDecimal"
+            android:singleLine="true"
+            android:text="11"
+            android:textAlignment="center"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CmdData(Float):"
+            android:textSize="20dp"/>
+
+        <EditText
+            android:id="@+id/edt_setParaData0"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="numberDecimal|numberSigned"
+            android:singleLine="true"
+            android:text="5"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_setParaData1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="numberDecimal|numberSigned"
+            android:singleLine="true"
+            android:text="45"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_setParaData2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="numberDecimal|numberSigned"
+            android:singleLine="true"
+            android:text="0.5"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_setParaData3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="numberDecimal|numberSigned"
+            android:singleLine="true"
+            android:text="0.25"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_setParaData4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="numberDecimal|numberSigned"
+            android:singleLine="true"
+            android:text="0.3"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_setParaData5"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="numberDecimal|numberSigned"
+            android:singleLine="true"
+            android:text="0.5"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_setParaData6"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="numberDecimal|numberSigned"
+            android:singleLine="true"
+            android:text="0.5"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_setParaData7"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="numberDecimal|numberSigned"
+            android:singleLine="true"
+            android:text="0.5"
+            android:textAlignment="center"/>
+
+        <Button
+            android:id="@+id/btnSetPara"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Set Parameters"/>
+    </TableRow>
+
+    <TableRow
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="10dp"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ctrl Mode -> Drop IR: "
+            android:textSize="20dp"/>
+
+        <EditText
+            android:id="@+id/edt_SelDropIR"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.02"
+            android:inputType="numberDecimal"
+            android:text="5"
+            android:textAlignment="center"/>
+
+        <Button
+            android:id="@+id/btnDropEnable"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Enable"/>
+
+        <Button
+            android:id="@+id/btnDropDisable"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Disable"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Avoid Mode: "
+            android:textSize="20dp"/>
+
+        <EditText
+            android:id="@+id/edt_AvoidMode"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.02"
+            android:inputType="numberDecimal"
+            android:text="0"
+            android:textAlignment="center"/>
+
+        <Button
+            android:id="@+id/btnAvoidMode"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Avoid"/>
+
+        <TextView
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.95"
+            android:text=" Set Max. Vel.:"
+            android:textSize="20dp"/>
+
+        <EditText
+            android:id="@+id/edt_MaxBaseVel"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.03"
+            android:inputType="numberDecimal|numberSigned"
+            android:text="0.5"
+            android:textAlignment="center"/>
+
+        <Button
+            android:id="@+id/btnSetBaseVel"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="set Vel."/>
+
+    </TableRow>
+
+    <TableRow
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="10dp"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp">
+
+        <EditText
+            android:id="@+id/edt_Odometry_X"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.02"
+            android:inputType="numberDecimal|numberSigned"
+            android:text="0"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_Odometry_Y"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.02"
+            android:inputType="numberDecimal|numberSigned"
+            android:text="0"
+            android:textAlignment="center"/>
+
+        <EditText
+            android:id="@+id/edt_Odometry_Theta"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.02"
+            android:inputType="numberDecimal|numberSigned"
+            android:text="0"
+            android:textAlignment="center"/>
+
+        <Button
+            android:id="@+id/btnSetOdometry"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.95"
+            android:text="Set Odometry"/>
+    </TableRow>
+
+    <TableRow
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="10dp"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp">
+
+        <Spinner
+            android:id="@+id/spnFirmware"
+            android:layout_width="fill_parent"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:entries="@array/firmware_list"
+            android:prompt="@string/spn_fw_list_prompt"
+            android:spinnerMode="dialog"/>
+
+        <Button
+            android:id="@+id/btnFirmware"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="5"
+            android:text="Send"/>
+
+    </TableRow>
+
+</LinearLayout>

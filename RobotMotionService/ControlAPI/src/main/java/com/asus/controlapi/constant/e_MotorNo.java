@@ -1,0 +1,17 @@
+package com.asus.controlapi.constant;
+
+/**
+ * Created by Justin_Liang on 2018/5/28.
+ */
+
+public class e_MotorNo {
+    public static final short ReleaseNeck = -5;
+    public static final short ReleaseBase = -4;
+    public static final int NeckYaw = 0;
+    public static final int NeckPitch = 1;
+    public static final short Wheel_L = 2;
+    public static final short Wheel_R = 3;
+    public static final int AllWheel = 4;
+    public static final int AllNeck = 5;
+    public static final int All = 6;
+}

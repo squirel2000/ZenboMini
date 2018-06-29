@@ -8,7 +8,7 @@ import android.support.v4.app.FragmentPagerAdapter;
  * Created by Justin_Liang on 2018/5/10.
  */
 
-public class TabPagerAdapter extends FragmentPagerAdapter{
+public class TabPagerAdapter extends FragmentPagerAdapter {
     private int mNumOfTabs;
 
     public TabPagerAdapter(FragmentManager fm, int NumOfTabs) {
@@ -27,6 +27,12 @@ public class TabPagerAdapter extends FragmentPagerAdapter{
                 return new Moderate_Frag();
             case 3:
                 return new Advance_Frag();
+            case 4:
+                return new Vendor_Frag();
+            case 5:
+                return new Calibration_Frag();
+            case 6:
+                return new Setting_Frag();
             default:
                 return null;
         }
@@ -47,6 +53,14 @@ public class TabPagerAdapter extends FragmentPagerAdapter{
                 return "Basic_Frag";
             case 2:
                 return "Moderate_Frag";
+            case 3:
+                return "Advance_Frag";
+            case 4:
+                return "Vendor_Frag";
+            case 5:
+                return "Calibration_Frag";
+            case 6:
+                return "Setting_Frag";
 
         }
         return super.getPageTitle(position);
