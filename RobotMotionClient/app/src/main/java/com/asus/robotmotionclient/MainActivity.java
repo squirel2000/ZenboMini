@@ -67,8 +67,6 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     private static final int receivedSensorDataSize = 50;
     private static float[] SensorData = new float[receivedSensorDataSize];
 
-    private Thread mBackgroundWorker;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -123,7 +121,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
      * {@link android.support.v4.app.FragmentStatePagerAdapter}.
      */
     // Create the adapter that will return a fragment for each of the three primary sections of the activity.
-    private int NumOfTabs = 6;
+    private int NumOfTabs = 7;
     final TabPagerAdapter mTabPagerAdapter = new TabPagerAdapter(getSupportFragmentManager(), NumOfTabs);//tabLayout.getTabCount()
 
     /**
@@ -144,6 +142,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         tabLayout.addTab(tabLayout.newTab().setText("MODERATE"));
         tabLayout.addTab(tabLayout.newTab().setText("ADVANCE"));
         tabLayout.addTab(tabLayout.newTab().setText("VENDOR"));
+        tabLayout.addTab(tabLayout.newTab().setText("CALIBRATION"));
         tabLayout.addTab(tabLayout.newTab().setText("SETTING"));
         tabLayout.setTabGravity(TabLayout.GRAVITY_CENTER);
         tabLayout.startAnimation(AnimationUtils.loadAnimation(getApplicationContext(), R.anim.anim_alpha));

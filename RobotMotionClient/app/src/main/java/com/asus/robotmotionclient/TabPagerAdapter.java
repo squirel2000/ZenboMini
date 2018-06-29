@@ -30,6 +30,8 @@ public class TabPagerAdapter extends FragmentPagerAdapter {
             case 4:
                 return new Vendor_Frag();
             case 5:
+                return new Calibration_Frag();
+            case 6:
                 return new Setting_Frag();
             default:
                 return null;
@@ -56,6 +58,8 @@ public class TabPagerAdapter extends FragmentPagerAdapter {
             case 4:
                 return "Vendor_Frag";
             case 5:
+                return "Calibration_Frag";
+            case 6:
                 return "Setting_Frag";
 
         }
