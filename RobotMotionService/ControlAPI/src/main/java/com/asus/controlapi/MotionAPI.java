@@ -24,13 +24,9 @@ import com.asus.controlapi.constant.e_rtn;
 import com.asus.controlapi.listener.SensorListener;
 
 import java.nio.ByteBuffer;
-<<<<<<< HEAD
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Objects;
-=======
-import java.util.Arrays;
->>>>>>> master
 
 
 /**
@@ -230,7 +226,7 @@ public class MotionAPI implements SensorListener {
     }
 
     private float initLineFollower(int color, float refIntensity, int avoidanceMode) {
-        setBaseVel(0.0f, 0.25f, 0.005f, avoidanceMode);
+        setTaskSpaceVel(0.0f, 0.25f, 0.005f, avoidanceMode);
         long init_time = System.currentTimeMillis();
         float time_out = 0.0f, error_sum = 0.0f, error_avg = 0.0f, error_std = 0.0f;
         ArrayList<Float> array_error_p = new ArrayList<Float>();
@@ -245,7 +241,7 @@ public class MotionAPI implements SensorListener {
             }
             time_out = System.currentTimeMillis()-init_time;
         }
-        setBaseVel(0.0f, 0.0f, 0.005f, avoidanceMode);
+        setTaskSpaceVel(0.0f, 0.0f, 0.005f, avoidanceMode);
         for(int i = 0; i < array_error_p.size(); i++) error_sum += array_error_p.get(i);
         error_avg = error_sum / array_error_p.size();
         for(int i = 0; i < array_error_p.size(); i++) error_std = error_std + (float) Math.pow( (array_error_p.get(i) - error_avg), 2);
@@ -779,12 +775,12 @@ public class MotionAPI implements SensorListener {
                         float error_pr_pl = p_sensor_nor.pr - p_sensor_nor.pl;
                         float vx = sParamLineTracking.vel_vx[sParamLineTracking.e_max] * generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
                         float vz = sParamLineTracking.vel_vz[sParamLineTracking.e_max] * generateVz(error_pr_pl, sParamLineTracking.w_std * 3.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
-                        setBaseVel(vx, vz, (0.005f+0.145f*Math.abs(error_pr_pl)), avoidanceMode);
+                        setTaskSpaceVel(vx, vz, (0.005f+0.145f*Math.abs(error_pr_pl)), avoidanceMode);
                     }
                     break;
                 case "Left":
                     Log.i(TAG, String.format("Go Left"));
-                    setBaseVel(0, 0, 0.500f , avoidanceMode);
+                    setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
                     try {
                         Thread.sleep(1000);
                     } catch (InterruptedException e1) {
@@ -794,7 +790,7 @@ public class MotionAPI implements SensorListener {
                     break;
                 case "Right":
                     Log.i(TAG, String.format("Go Right"));
-                    setBaseVel(0, 0, 0.500f , avoidanceMode);
+                    setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
                     try {
                         Thread.sleep(1000);
                     } catch (InterruptedException e1) {
@@ -804,7 +800,7 @@ public class MotionAPI implements SensorListener {
                     break;
                 case "UTurn":
                     Log.i(TAG, String.format("U Turn"));
-                    setBaseVel(0, 0, 0.500f , avoidanceMode);
+                    setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
                     try {
                         Thread.sleep(1000);
                     } catch (InterruptedException e1) {
@@ -814,7 +810,7 @@ public class MotionAPI implements SensorListener {
                     break;
             }
             if(!lineFollowing_flag){
-                setBaseVel(0, 0, 0.500f , avoidanceMode);
+                setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
                 break;
             }
         }
@@ -960,7 +956,7 @@ public class MotionAPI implements SensorListener {
         //TODO LeoCY implement here
         lineFollowing_flag = false;
         Log.i(TAG, String.format("StopLineFollower"));
-        setBaseVel(0.0f, 0.0f, 0.0f, 1);
+        setTaskSpaceVel(0.0f, 0.0f, 0.0f, 1);
         return e_rtn.Pass;
     }
 

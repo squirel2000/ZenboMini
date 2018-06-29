@@ -28,72 +28,7 @@
             android:id="@+id/txtCommandInfo"
             android:textSize="20dp"
             android:hint="Command Info."
-<<<<<<< HEAD
-            android:gravity="center_horizontal" />
-
-        <TableRow
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingBottom="10dp">
-
-            <EditText
-            android:id="@+id/edtYawAngle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:inputType="numberDecimal|numberSigned"
-            android:singleLine="true"
-            android:text="0"
-            android:textAlignment="center" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="CtrlNeckJoints: "
-                android:textSize="20dp" />
-
-            <EditText
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:id="@+id/edtYawTime"
-            android:inputType="numberDecimal"
-            android:text="2"
-            android:singleLine="true"
-            android:textAlignment="center"
-            android:layout_weight="1" />
-
-        <EditText
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:id="@+id/edtPitchAngle"
-            android:inputType="numberDecimal|numberSigned"
-            android:text="40"
-            android:singleLine="true"
-            android:textAlignment="center"
-            android:layout_weight="1" />
-
-        <EditText
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:id="@+id/edtPitchTime"
-            android:inputType="numberDecimal"
-            android:text="2"
-            android:singleLine="true"
-            android:textAlignment="center"
-            android:layout_weight="1" />
-
-        <Button
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Neck(yaw,t,Pitch,t)"
-            android:id="@+id/btnNeckCtrl"
-            android:layout_weight="1" />
-
-        </TableRow>
-=======
             android:gravity="center_horizontal"/>
->>>>>>> master
-
         <TableRow
             android:layout_width="match_parent"
             android:layout_height="match_parent"

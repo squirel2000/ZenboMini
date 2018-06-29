@@ -27,12 +27,14 @@ import java.util.Objects;
  */
 
 public class Calibration_Frag extends Fragment{
-    private static final String TAG = Advance_Frag.class.getSimpleName();
+    private static final String TAG = Calibration_Frag.class.getSimpleName();
+    private static String msgs = "";
+    private static String commands = "";
 
     public Calibration_Frag() {
         // Required empty public constructor
     }
-    private View mAdvanceView;
+    private View mCalibrationView;
     private Handler mHandlerSensor = new Handler();
     /**
      * To ensure that service has been bound
@@ -74,7 +76,7 @@ public class Calibration_Frag extends Fragment{
                              Bundle savedInstanceState) {
         super.onCreateView(inflater, container, savedInstanceState);
         // Inflate the layout for this fragment
-        mAdvanceView = inflater.inflate(R.layout.advace_frag, container, false);
+        mCalibrationView = inflater.inflate(R.layout.calibration_frag, container, false);
         findView();
         setButtonOnClick();
         mServiceConnector = ServiceConnector.createServiceConnector(getActivity().getApplicationContext());
@@ -82,7 +84,7 @@ public class Calibration_Frag extends Fragment{
         mHandlerSensor.postDelayed(ProximityRunnable, 1000);
         mHandlerSensor.postDelayed(RGBRunnable, 1000);
 //        mHandlerSensor.postDelayed(ColorRunnable, 1000);
-        return mAdvanceView;
+        return mCalibrationView;
     }
     /**
      * Note that if user swipe app out, the state of lifecycle is not to be onDestoryView!
@@ -94,6 +96,27 @@ public class Calibration_Frag extends Fragment{
 //        mHandlerSensor.removeCallbacks(ColorRunnable);
         mHandlerSensor.removeCallbacks(RGBRunnable);
     }
+    Runnable updateMSG = new Runnable() {
+        @Override
+        public void run() {
+            if (msgs != null) {
+                mTxtStatusUpdate.setText(msgs);
+            } else {
+                mTxtStatusUpdate.setText("Null message!");
+            }
+        }
+    };
+
+    Runnable updateCommand = new Runnable() {
+        @Override
+        public void run() {
+            if (commands != null) {
+                mTxtCommandInfo.setText(commands);
+            } else {
+                mTxtCommandInfo.setText("Null message!");
+            }
+        }
+    };
 
     private float[] mSensorData;
     float BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 100, B0 = 0; /////Proximity sensor calibration parameter
@@ -184,11 +207,15 @@ public class Calibration_Frag extends Fragment{
                 public void run() {
                     try {
                         Log.i(TAG, String.format("initLFOnClick"));
+                        msgs = String.format("initLFOnClick");
+                        getActivity().runOnUiThread(updateMSG);
                         error_std = 0;
                         mHandlerSensor.postDelayed(initRunnable, 100);
                         error_std = mService.initLineFollower(1,1f,1);
                         Log.i(TAG, String.format("mService.initLineFollower"));
                         mHandlerSensor.postDelayed(initRunnable, 100);
+                        msgs = String.format("initLinefollower Complete");
+                        getActivity().runOnUiThread(updateMSG);
                     } catch (RemoteException e) {
                         e.printStackTrace();
                     }
@@ -250,21 +277,23 @@ public class Calibration_Frag extends Fragment{
 
     private Button mBtnStartFL, mBtnStopFL, mBtInitLF, mBtCalibration;
 
-    private TextView mTxtR45Info, mTxtL45Info ,mTxtRInfo ,mTxtGInfo ,mTxtBInfo ,mTxtColorInfo, mTxtInitInfo, mTxCalInfo;
+    private TextView mTxtR45Info, mTxtL45Info ,mTxtRInfo ,mTxtGInfo ,mTxtBInfo ,mTxtColorInfo, mTxtInitInfo, mTxCalInfo, mTxtStatusUpdate, mTxtCommandInfo;
 
     private void findView() {
-        mBtnStartFL = (Button) mAdvanceView.findViewById(R.id.startLineFollowing);
-        mBtnStopFL = (Button) mAdvanceView.findViewById(R.id.stopLineFollowing);
-        mBtInitLF = (Button) mAdvanceView.findViewById(R.id.initLineFollowing);
-        mBtCalibration =(Button) mAdvanceView.findViewById(R.id.calibrationLineFollowing);
-        mTxtL45Info = (TextView) mAdvanceView.findViewById(R.id.L45info);
-        mTxtR45Info = (TextView) mAdvanceView.findViewById(R.id.R45info);
-        mTxtRInfo = (TextView) mAdvanceView.findViewById(R.id.Rinfo);
-        mTxtGInfo = (TextView) mAdvanceView.findViewById(R.id.Ginfo);
-        mTxtBInfo = (TextView) mAdvanceView.findViewById(R.id.Binfo);
-        mTxtColorInfo = (TextView) mAdvanceView.findViewById(R.id.Colorinfo);
-        mTxtInitInfo = (TextView) mAdvanceView.findViewById(R.id.initinfo);
-        mTxCalInfo = (TextView) mAdvanceView.findViewById(R.id.calinfo);
+        mBtnStartFL = (Button) mCalibrationView.findViewById(R.id.startLineFollowing);
+        mBtnStopFL = (Button) mCalibrationView.findViewById(R.id.stopLineFollowing);
+        mBtInitLF = (Button) mCalibrationView.findViewById(R.id.initLineFollowing);
+        mBtCalibration =(Button) mCalibrationView.findViewById(R.id.calibrationLineFollowing);
+        mTxtStatusUpdate = (TextView) mCalibrationView.findViewById(R.id.txtStatusUpdate);
+        mTxtCommandInfo = (TextView) mCalibrationView.findViewById(R.id.txtCommandInfo);
+        mTxtL45Info = (TextView) mCalibrationView.findViewById(R.id.L45info);
+        mTxtR45Info = (TextView) mCalibrationView.findViewById(R.id.R45info);
+        mTxtRInfo = (TextView) mCalibrationView.findViewById(R.id.Rinfo);
+        mTxtGInfo = (TextView) mCalibrationView.findViewById(R.id.Ginfo);
+        mTxtBInfo = (TextView) mCalibrationView.findViewById(R.id.Binfo);
+        mTxtColorInfo = (TextView) mCalibrationView.findViewById(R.id.Colorinfo);
+        mTxtInitInfo = (TextView) mCalibrationView.findViewById(R.id.initinfo);
+        mTxCalInfo = (TextView) mCalibrationView.findViewById(R.id.calinfo);
     }
 
     private void setButtonOnClick(){

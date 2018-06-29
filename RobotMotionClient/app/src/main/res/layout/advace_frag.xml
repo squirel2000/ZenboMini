@@ -1,156 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+    android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_weight="2"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingBottom="20dp"
+        android:paddingTop="20dp">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/txtAdvance_StatusUpdate"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_weight="2"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:hint="Status Update"
+            android:textSize="20dp"/>
 
-            <TableRow
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
-
-                <Button
-                    android:id="@+id/calibrationLineFollowing"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:text="Calibration"
-                    android:textSize="25dp" />
-
-                <Button
-                    android:id="@+id/initLineFollowing"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:text="initialize"
-                    android:textSize="25dp" />
-
-                <TextView
-                    android:id="@+id/calinfo"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:text="calView"
-                    android:textSize="35dp" />
-
-                <TextView
-                    android:id="@+id/initinfo"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:text="initView"
-                    android:textSize="35dp" />
-
-            </TableRow>
-
-        </LinearLayout>
-
-        <LinearLayout
+        <TextView
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_weight="2"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content"
+            android:id="@+id/txtCommandInfo"
+            android:textSize="20dp"
+            android:hint="Command Info."
+            android:gravity="center_horizontal"/>
 
-            <Button
-                android:id="@+id/startLineFollowing"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="start"
-                android:textSize="25dp" />
-
-            <Button
-                android:id="@+id/stopLineFollowing"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="stop"
-                android:textSize="25dp" />
+        <TableRow
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="10dp"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp">
 
             <TextView
-                android:id="@+id/R45info"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SpecificAction: #"
+                android:textSize="20dp"/>
+
+            <EditText
+                android:id="@+id/edtSpecificItemNo"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="R45View"
-                android:textSize="35dp" />
+                android:inputType="number"
+                android:text="0"
+                android:textAlignment="center"/>
 
             <TextView
-                android:id="@+id/L45info"
-                android:layout_width="match_parent"
+                android:id="@+id/textView"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:text="ChargingStatus"
+                android:textSize="20dp"/>
+
+            <CheckBox
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/CB_ChargingStatus"
+                android:checked="true"
+                android:scaleX="1.50"
+                android:scaleY="1.50"
+                android:paddingRight="10dp"/>
+
+            <Button
+                android:id="@+id/btnSpecificAction"
+                android:layout_width="wrap_content"
+                android:layout_height="60dp"
                 android:layout_weight="1"
-                android:text="L45View"
-                android:textSize="35dp" />
+                android:text="Specific Action(No.)"/>
 
-        </LinearLayout>
+            <EditText
+                android:id="@+id/edtTempo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentLeft="true"
+                android:layout_alignParentStart="true"
+                android:layout_below="@+id/btnCalculate"
+                android:layout_weight="1"
+                android:inputType="numberDecimal"
+                android:text="1.0"
+                android:textAlignment="center"/>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_weight="2"
-            android:orientation="horizontal">
+            <Button
+                android:id="@+id/btnTempo"
+                android:layout_width="wrap_content"
+                android:layout_height="60dp"
+                android:layout_weight="1"
+                android:text="Tempo"/>
 
-            <TableRow
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="2" >
-
-                <TextView
-                    android:id="@+id/Rinfo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="2"
-                    android:text="RView"
-                    android:textSize="35dp" />
-
-                <TextView
-                    android:id="@+id/Ginfo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="2"
-                    android:text="GView"
-                    android:textSize="35dp" />
-
-                <TextView
-                    android:id="@+id/Binfo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="2"
-                    android:text="BView"
-                    android:textSize="35dp" />
-
-            </TableRow>
-
-            <TableRow
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="2">
-
-                <TextView
-                    android:id="@+id/Colorinfo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="2"
-                    android:text="ColorView"
-                    android:textSize="35dp" />
-
-            </TableRow>
-
-        </LinearLayout>
+            <Button
+                android:id="@+id/btnCanStop"
+                android:layout_width="wrap_content"
+                android:layout_height="60dp"
+                android:layout_weight="1"
+                android:text="CAN STOP"/>
+        </TableRow>
 
     </LinearLayout>
 
