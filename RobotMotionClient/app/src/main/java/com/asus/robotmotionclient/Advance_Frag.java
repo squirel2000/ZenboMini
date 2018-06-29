@@ -101,16 +101,18 @@ public class Advance_Frag extends Fragment{
     //BR = 0.7f, BL = 0.72f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K2
     //BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 100, B0 = 0; paper
     private float PR = 0, PL = 0;
-    String initInfo ="";
+    String calInfo = "", initInfo ="";
     ArrayList<String> RGB_temp = new ArrayList<String>();
     String ColorInfo = String.format("");
     String lastcolor ="";
     String tmp ="";
     float error_std = 0;
     int No_Color_Count = 0 ;
+    int color_count = 0;
+    float p_value = 0;
 
     public ArrayList<Float> ColorDetermine(float R, float G, float B){
-        ArrayList<Float> returData = new ArrayList<Float>(); //index(0, 1, 2, 3, 4, 5, 6, ) = (R, G, B, H, S, L, Color); Color=(1, 2, 3, 4) = (Red, Green, Blue, Black)
+        ArrayList<Float> returData = new ArrayList<Float>(); //index(0, 1, 2, 3, 4, 5, 6, ) = (R, G, B, H, S, L, Color); Color=(1, 2, 3, 4, 5) = (Red, Green, Blue, Black,other)
         float Color_R_gain = 1.399f/0.652f;
         float Color_B_gain = 1.399f/1.021f;
         float h = -1.0f, s = -1.0f, l = -1.0f;
@@ -166,8 +168,10 @@ public class Advance_Frag extends Fragment{
             returData.add(2f);
         }else if (((h > 180f) && (h < 255f)) && (s > 0.1f) && ((l > 0.15f) && (l < 0.8f))){
             returData.add(3f);
-        }else{
+        }else if ((l < 0.5f)){
             returData.add(4f);
+        }else{
+            returData.add(5f);
         }
         return returData;
     }
@@ -178,7 +182,16 @@ public class Advance_Frag extends Fragment{
             new Thread(new Runnable() {
                 @Override
                 public void run() {
-                    Log.i(TAG, String.format("initLFOnClick"));
+                    try {
+                        Log.i(TAG, String.format("initLFOnClick"));
+                        error_std = 0;
+                        mHandlerSensor.postDelayed(initRunnable, 100);
+                        error_std = mService.initLineFollower(1,1f,1);
+                        Log.i(TAG, String.format("mService.initLineFollower"));
+                        mHandlerSensor.postDelayed(initRunnable, 100);
+                    } catch (RemoteException e) {
+                        e.printStackTrace();
+                    }
                 }
             }).start();
         }
@@ -190,13 +203,11 @@ public class Advance_Frag extends Fragment{
             new Thread(new Runnable() {
                 @Override
                 public void run() {
+                    Log.i(TAG, String.format("CalLFOnClick"));
                     try {
-                        Log.i(TAG, String.format("CalLFOnClick"));
-                        error_std = 0;
-                        mHandlerSensor.postDelayed(initRunnable, 100);
-                        error_std = mService.initLineFollower(1,1f,1);
-                        Log.i(TAG, String.format("mService.initLineFollower"));
-                        mHandlerSensor.postDelayed(initRunnable, 100);
+                        p_value = mService.calibrationLineFollower(color_count,1f,1);
+                        Log.i(TAG, String.format("mService.calibrationLineFollower"));
+                        mHandlerSensor.postDelayed(calRunnable, 100);
                     } catch (RemoteException e) {
                         e.printStackTrace();
                     }
@@ -239,7 +250,7 @@ public class Advance_Frag extends Fragment{
 
     private Button mBtnStartFL, mBtnStopFL, mBtInitLF, mBtCalibration;
 
-    private TextView mTxtR45Info, mTxtL45Info ,mTxtRInfo ,mTxtGInfo ,mTxtBInfo ,mTxtColorInfo, mTxtInitInfo;
+    private TextView mTxtR45Info, mTxtL45Info ,mTxtRInfo ,mTxtGInfo ,mTxtBInfo ,mTxtColorInfo, mTxtInitInfo, mTxCalInfo;
 
     private void findView() {
         mBtnStartFL = (Button) mAdvanceView.findViewById(R.id.startLineFollowing);
@@ -253,6 +264,7 @@ public class Advance_Frag extends Fragment{
         mTxtBInfo = (TextView) mAdvanceView.findViewById(R.id.Binfo);
         mTxtColorInfo = (TextView) mAdvanceView.findViewById(R.id.Colorinfo);
         mTxtInitInfo = (TextView) mAdvanceView.findViewById(R.id.initinfo);
+        mTxCalInfo = (TextView) mAdvanceView.findViewById(R.id.calinfo);
     }
 
     private void setButtonOnClick(){
@@ -271,12 +283,8 @@ public class Advance_Frag extends Fragment{
             }
 //            PR = mSensorData[e_Sensor.DropIR_Rate_R70];
 //            PL = mSensorData[e_Sensor.DropIR_Rate_L70];
-            PR = (mSensorData[e_Sensor.DropIR_Rate_R70] -BR) * ( ( G0 - B0 ) / (GR-BR));
-            PL =  (mSensorData[e_Sensor.DropIR_Rate_L70] -BL) * ( ( G0 - B0 ) / (GL-BL));
-            if ( PR > 100 ) PR =100f;
-            if ( PL > 100 ) PL =100f;
-            if ( PR < 0 ) PR = 0f;
-            if ( PL < 0 ) PL = 0f;
+            PR = mSensorData[e_Sensor.DropIR_Rate_R70];
+            PL = mSensorData[e_Sensor.DropIR_Rate_L70];
             String L45Info = String.format(" P-L = %.3f",PL);
             mTxtL45Info.setText(L45Info);
             String R45Info = String.format(" P-R = %.3f",PR);
@@ -305,10 +313,14 @@ public class Advance_Frag extends Fragment{
                 mTxtRInfo.setTextColor(Color.BLACK);
                 mTxtGInfo.setTextColor(Color.BLACK);
                 mTxtBInfo.setTextColor(Color.BLUE);
-            }else{
+            }else if (ColorData.get(6) == 4f){
                 mTxtRInfo.setTextColor(Color.BLACK);
                 mTxtGInfo.setTextColor(Color.BLACK);
                 mTxtBInfo.setTextColor(Color.BLACK);
+            }else{
+                mTxtRInfo.setTextColor(Color.GRAY);
+                mTxtGInfo.setTextColor(Color.GRAY);
+                mTxtBInfo.setTextColor(Color.GRAY);
             }
             String RInfo, GInfo, BInfo;
             RInfo = String.format(" R = %.3f", ColorData.get(3));
@@ -371,10 +383,24 @@ public class Advance_Frag extends Fragment{
             ColorInfo = "ColorArray = ";
         }
     };
+    private Runnable calRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if(color_count == 0){
+                color_count++;
+                calInfo = "";
+                calInfo = "p_black = " + p_value;
+            }else if (color_count == 1){
+                calInfo = calInfo + "\r\np_white = " + p_value;
+                color_count = 0;
+            }
+            mTxCalInfo.setText(calInfo);
+        }
+    };
     private Runnable initRunnable = new Runnable() {
         @Override
         public void run() {
-             if (error_std != 0)initInfo = "initLineFollowing\r\n!!Complete!! error_std = " + error_std;
+            if (error_std != 0)initInfo = "initLineFollowing\r\n!!Complete!! error_std = " + error_std;
             else initInfo = "initLineFollowing";
             mTxtInitInfo.setText(initInfo);
         }

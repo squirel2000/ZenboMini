@@ -57,11 +57,15 @@ interface IMotionControl {
     /**
      * Ask RobotMotionService to Initialize line follower
      * @param avoidanceMode is enalbe/disable obstacle-avoidance
-     *
-     * @return 1 if task is terminated by user(complete successfully)
-     *  else fail due to unexpected condition
      */
-    float initLineFollower(in int Color, in float refIntensity, in int avoidanceMode);
+    float calibrationLineFollower(in int color, in float refIntensity, in int avoidanceMode);
+
+    /**
+     * Ask RobotMotionService to Initialize line follower
+     * @param avoidanceMode is enalbe/disable obstacle-avoidance
+     */
+    float initLineFollower(in int color, in float refIntensity, in int avoidanceMode);
+
     /**
      * Ask RobotMotionService to start line follower
      * @param avoidanceMode is enalbe/disable obstacle-avoidance
