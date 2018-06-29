@@ -348,9 +348,9 @@ public class RobotMotionService extends Service implements SensorEventListener {
             Bundle bundle = intent.getExtras();
             String str = bundle.getString("PERMISSION");
             if (str != null && str.equals("pass")) {
-                Log.i(TAG, String.format("Get permission from user!"));
+                Log.i(TAG, "Get permission from user!");
             } else {
-                Log.i(TAG, String.format("Fail to get permission from user!"));
+                Log.i(TAG, "Fail to get permission from user!");
             }
         }
     }

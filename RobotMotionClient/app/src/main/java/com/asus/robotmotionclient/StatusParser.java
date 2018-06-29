@@ -16,6 +16,7 @@ public class StatusParser {
      * Log messages identifier
      */
     private final static String TAG = StatusParser.class.getSimpleName();
+
     /**
      * size of each status ID
      */
@@ -32,6 +33,8 @@ public class StatusParser {
     private final static int CONTROLLER_PID_SIZE = 8;
 
     private final static int CALIBRATION_VALUE_SIZE = 5;
+
+    private final static int COLOR_RAWDATA_SIZE = 9;
 
     /**
      * the ID of status from MCU
@@ -50,11 +53,15 @@ public class StatusParser {
 
     private final static int CALIBRATION_VALUE = 0x18;
 
+    private final static int COLOR_RAWDATA = 0x24;
+
     private static final int receivedSensorDataSize = 50;
+
+    private static final int receivedSensorDataSizeTemp = 59;
 
     private static int[] StatusData = new int[receivedSensorDataSize];
 
-    private static int[] FirmwareInfo = new int[receivedSensorDataSize];
+    private static int[] FirmwareInfo = new int[receivedSensorDataSizeTemp];
 
     public static void onStatusChanged(byte[] mBuffer) {
         int index = 3; // ID start index
@@ -156,6 +163,15 @@ public class StatusParser {
 //                        index = iRawData;
 ////                    Log.i(TAG,String.format("CALIBRATION_VALUE DONE..."));
 //                        break;
+                case COLOR_RAWDATA:
+                    iRawData = index + 2;
+                    segPacketSize = 1;
+                    for(int i = 0; i < COLOR_RAWDATA_SIZE; i++){
+                            FirmwareInfo[e_MCUIndex.Color_Center_Red + i] = statusParser(mBuffer, segPacketSize, iRawData);
+                            iRawData += segPacketSize;
+                        }
+                        index = iRawData;
+                    break;
                 default:
                     if (index < mBuffer.length - 1) {
                         index = index + mBuffer[index + 1] + 2;

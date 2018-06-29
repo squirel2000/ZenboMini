@@ -14,6 +14,7 @@ public class StatusParser {
      * Log messages identifier
      */
     private final static String TAG = StatusParser.class.getSimpleName();
+
     /**
      * size of each status ID
      */

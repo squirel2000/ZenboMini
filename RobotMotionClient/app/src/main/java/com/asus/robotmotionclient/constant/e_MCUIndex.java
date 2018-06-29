@@ -55,4 +55,16 @@ public class e_MCUIndex {
     public static final int CalibrationNumber = 47;
     public static final int CalibrationStatus = 48;
     public static final int CalibrationData = 49;
+
+    /* The following items are for color sensor calibration check temporarily */
+    public static final int Color_Center_Red = 50;
+    public static final int Color_Center_Green = 51;
+    public static final int Color_Center_Blue = 52;
+    public static final int Color_Left_Red = 53;
+    public static final int Color_Left_Green = 54;
+    public static final int Color_Left_Blue = 55;
+    public static final int Color_Right_Red = 56;
+    public static final int Color_Right_Green = 57;
+    public static final int Color_Rightr_Blue = 58;
+
 }
