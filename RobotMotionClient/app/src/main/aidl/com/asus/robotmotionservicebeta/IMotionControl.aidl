@@ -114,6 +114,18 @@ interface IMotionControl {
     int controlSpecificActionStop(in boolean CanStop);
 
     /**
+     * Ask RobotMotionService to initialize / execute / stop the object-following plugin
+     * @param N/A
+     *
+     * @return 1 if task is successful else fail due to unexpected condition
+     */
+    int initFollowObject();
+
+    int followObject();
+
+    int stopFollowObject();
+
+    /**
      * Ask RobotMotionService to start line follower
      * @param avoidanceMode is enalbe/disable obstacle-avoidance
      *

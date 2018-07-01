@@ -640,6 +640,68 @@ public class MotionAPI implements SensorListener {
         return e_rtn.Pass;
     }
 
+
+    private boolean flag_FollowObject = true;
+
+    FollowObject mFollowObject = new FollowObject();
+    /**
+     * Follow an object by inputting the speed commands for joints at yaw, pitch and both wheels,
+     * in which the obstacle-avoidance algorithm based on APF is only relied on five ultrasonic sensors.
+     *
+     * @return >0 Pass; <0 Fail/Warning
+     */
+
+    public int initFollowObjectBridge() {
+        float Vmax = 0.3f;
+        float Amax = 0.2f;
+        Stop(e_MotorNo.All, 0.1f);
+        mFollowObject.initFollowObject(Vmax, Amax, SensorData);
+
+        BumpingStatus = e_BumpingStatus.Nothing;
+        setAvoidanceMode(e_AvoidMode.ByPass);
+        clearProtection(true, true);    // Clear protection OCP, OLP and OTP flags of motors at both neck and base.
+        return e_rtn.Pass;
+    }
+
+    public int followObjectBridge() throws RemoteException {
+        return followObject();
+    }
+
+    private int followObject() {
+        int result = e_rtn.Pass;
+        flag_FollowObject = true;
+        try {
+            while (flag_FollowObject) {
+                String cmdFollowUser;
+                cmdFollowUser = mFollowObject.followObject(SensorData);  // 0x03: both linear and rotational speed allowed
+
+                if (cmdFollowUser != null && cmdFollowUser.substring(12).equals("00000000"))
+                    result = e_rtn.Pass;    // While the robot is close to the user, but stop in front of the user.
+
+                // Only send the command which is different from previous one.  If the command is the same with the previous one (==null), then just skip it
+                if (cmdFollowUser != null) {
+                    if (sendCommand(cmdFollowUser) < e_rtn.Initial)
+                        result = e_rtn.FailSendCmdData;
+                }
+                Log.i(TAG, String.format("followObject, result = %d: ", result) + cmdFollowUser);
+                Thread.sleep(60);
+            }
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        setTaskSpaceVel(0, 0, 1.0f, e_AvoidMode.Normal);
+        return e_rtn.Pass;
+    }
+
+    public int stopFollowObjectBridge() throws RemoteException {
+        flag_FollowObject = false;
+        setAvoidanceMode(e_AvoidMode.Normal);
+        Log.i(TAG, "stopFollowObjectBridge()");
+        return e_rtn.Pass;
+    }
+
+
     public int startLineFollowerBridge(float refDistance, float refIntensity, int avoidanceMode) {
         return startLineFollower(refDistance, refIntensity, avoidanceMode);
     }
@@ -799,6 +861,23 @@ public class MotionAPI implements SensorListener {
         }
 
         return cmdHex;
+    }
+
+
+    /**
+     * @param AvoidanceMode
+     * @return
+     */
+    public int setAvoidanceModeBridge(int AvoidanceMode) {
+
+        return setAvoidanceMode(AvoidanceMode);
+    }
+
+    private int setAvoidanceMode(int AvoidanceMode) {
+
+        short[] CmdData = {01, (short) AvoidanceMode};   // AvoidanceMode = 0x01, 0x02
+        Log.i(TAG, String.format("setAvoidanceMode(%d)", AvoidanceMode));
+        return sendCommand(MotionUtil.cmdBytesToHex(e_CmdID.AvoidanceMode, CmdData));
     }
 
     public int createDummyCoordinateBridge(boolean DummyCoordinate) {

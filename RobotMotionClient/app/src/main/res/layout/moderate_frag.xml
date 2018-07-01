@@ -250,6 +250,34 @@
 
         </TableRow>
 
+        <TableRow
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="10dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Follow Obj: "
+                android:textSize="20dp"/>
+
+            <Button
+                android:layout_width="wrap_content"
+                android:layout_height="60dp"
+                android:text="Init"
+                android:id="@+id/btnInitFollowObject" />
+            <Button
+                android:layout_width="wrap_content"
+                android:layout_height="60dp"
+                android:text="Follow"
+                android:id="@+id/btnFollowObject" />
+            <Button
+                android:layout_width="wrap_content"
+                android:layout_height="60dp"
+                android:text="Stop"
+                android:id="@+id/btnStopFollowObject" />
+        </TableRow>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
