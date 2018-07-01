@@ -7,6 +7,7 @@ import android.util.Log;
 import com.asus.android.robot.RobotControlManager;
 import com.asus.controlapi.Class.RobotSpec;
 import com.asus.controlapi.Class.RobotStatus;
+import com.asus.controlapi.Class.cvPose3D;
 import com.asus.controlapi.constant.e_AvoidMode;
 import com.asus.controlapi.constant.e_Base;
 import com.asus.controlapi.constant.e_BumpingStatus;
@@ -641,6 +642,109 @@ public class MotionAPI implements SensorListener {
     }
 
 
+    TrackFollowUser mTrackFollowUser = new TrackFollowUser();
+    /**
+     * Track the user by rotating head/base without locomotion. The location of the user is calculated by vision system
+     *
+     * @param cvYawAngle   the angle of the user in yaw direction in the image (radian)
+     * @param cvPitchAngle the angle of the user in pitch direction in the image (radian)
+     * @return >0 Pass; <0 Fail
+     */
+    public int trackUserBridge(float cvYawAngle, float cvPitchAngle, boolean ACFlag) throws RemoteException {
+
+        Log.i(TAG, String.format("trackUser(cvYawAngle, cvPitchAngle, ACFlag) = (%.3f, %.3f, %b)", cvYawAngle, cvPitchAngle, ACFlag));
+        // clear over current, temperature, and load flag
+        clearProtection(true, true);
+
+        String cmdTrackUser = mTrackFollowUser.trackUser(cvYawAngle, cvPitchAngle, ACFlag, SensorData);
+        if ((cmdTrackUser) == null) {
+            return e_rtn.Pass;
+        } else {
+            return sendCommand(cmdTrackUser);
+        }
+    }
+
+    private boolean followUserSafetyFlag = true;  // In case, this flag and safety-checking process should be done in TrackFollowUser.java
+
+    public int initFollowUserBridge() {
+
+        Stop(e_MotorNo.All, 0.1f);
+        mTrackFollowUser.initFollowUser(SensorData);
+
+        BumpingStatus = e_BumpingStatus.Nothing;
+        followUserSafetyFlag = true;
+        setAvoidanceMode(e_AvoidMode.ByPass);
+        clearProtection(true, true);    // Clear protection OCP, OLP and OTP flags of motors at both neck and base.
+        return e_rtn.Pass;
+    }
+
+    cvPose3D cvRawPose3D = new cvPose3D(0, 0, 0);
+
+    /**
+     * Follow a user by inputting the speed commands for joints at yaw, pitch and both wheels,
+     * in which the obstacle-avoidance algorithm based on APF is only relied on five ultrasonic sensors.
+     *
+     * @param cvRadius     the location of the user in Radius direction in image coordinate (m)
+     * @param cvYawAngle   the location of the user in Yaw direction in image coordinate (radian)
+     * @param cvPitchAngle the location of the user in Pitch direction in image coordinate (radian)
+     * @return >0 Pass; <0 Fail/Warning
+     */
+
+    public int followUserBridge(float cvYawAngle, float cvPitchAngle, float cvRadius, boolean PersonDetectFlag, boolean ACFlag) throws RemoteException {
+        // Log.i(TAG, String.format("followUserBridge(%.3f, %.3f, %.3f)", cvYawAngle, cvPitchAngle, cvRadius));     // Take off this log on 2017/7/13 for cleaning the log.
+        cvRawPose3D.setcvPose3D(cvYawAngle, cvPitchAngle, cvRadius);
+        return followUser(cvRawPose3D, PersonDetectFlag, ACFlag);
+    }
+
+    private int followUser(cvPose3D cvRawPose3D, boolean PersonDetectFlag, boolean ACFlag) {
+        int result;
+
+        // Calculate joint speed at the neck and task-space speed at the base
+        try {
+            // Only execute while the SafetyFlag is true. If not, the coordinator should do something and execute initFollowUserBridge() first!
+            if (followUserSafetyFlag) {
+
+                result = e_rtn.Pass;    // TODO: result = mSafetyManager.checkSafety(mRobotSensorManager.mSensorInfo, e_SafetyManager.FOLLOW_USER);
+                if ((result <= e_rtn.OT_Neck_Yaw && result >= e_rtn.OL_Wheel_R) || (result == e_rtn.FailDropIR_Lifted)) {      // If OCP, OLP or OTP is triggered, the process should be terminated and stopped
+                    followUserSafetyFlag = false;
+                    setTaskSpaceVel(0, 0, 0.1f, e_AvoidMode.Normal);
+                } else if (result == e_rtn.Trapping || result == e_rtn.Bumping) {      // Try to recover from the bumping state
+                    followUserSafetyFlag = false;       // Block the incoming command firstly for finishing the recovery process (if the callback function is not ready.)
+                    result = recoverFromBumping(result);
+                } else {    // In following case, the robot can move or/and rotate
+                    String cmdFollowUser;
+                    if (result >= e_rtn.Initial || result == e_rtn.WarnFollowUser_Obstacle) {
+                        cmdFollowUser = mTrackFollowUser.followUser(cvRawPose3D, PersonDetectFlag, 0x03, ACFlag, SensorData, StatusData);  // 0x03: both linear and rotational speed allowed
+
+                        if (cmdFollowUser != null && cmdFollowUser.substring(12).equals("00000000"))
+                            result = e_rtn.Pass;    // While the robot is close to the user, but stop in front of the user.
+                    } else if (result == e_rtn.FailDropIR_B60) {
+                        cmdFollowUser = mTrackFollowUser.followUser(cvRawPose3D, PersonDetectFlag, 0x01, ACFlag, SensorData, StatusData);  // 0x01: only linear (forward) speed allowed
+                    } else {                                           // ( result <= e_rtn.FailDropIR_R70 && result >= e_rtn.FailDropIR_LR70) {   // The linear speed is strictly limited while drop IR sensors are detected. (TODO: should include LR45)
+                        cmdFollowUser = mTrackFollowUser.followUser(cvRawPose3D, PersonDetectFlag, 0x02, ACFlag, SensorData, StatusData);  // 0x02: only rotational speed allowed
+                    }
+
+                    // Only send the command which is different from previous one.  If the command is the same with the previous one (==null), then just skip it
+                    if (cmdFollowUser != null) {
+                        if (sendCommand(cmdFollowUser) < e_rtn.Initial) {
+                            result = e_rtn.FailSendCmdData;
+                        }
+                    }
+                }
+            } else {
+                result = e_rtn.FailFollowUser_Safety;
+            }
+        } catch (RemoteException e) {
+            e.printStackTrace();
+            result = e_rtn.RemoteException;
+        }
+
+        Log.i(TAG, String.format("followUser(%.3f, %.3f, %.3f, %b, %b), result = %d", cvRawPose3D.yaw, cvRawPose3D.pitch, cvRawPose3D.rho, PersonDetectFlag, ACFlag, result));
+        return result;
+    }
+
+
+
     private boolean flag_FollowObject = true;
 
     FollowObject mFollowObject = new FollowObject();
@@ -652,8 +756,7 @@ public class MotionAPI implements SensorListener {
      */
 
     public int initFollowObjectBridge() {
-        float Vmax = 0.3f;
-        float Amax = 0.2f;
+        float Vmax = 0.3f, Amax = 0.2f;
         Stop(e_MotorNo.All, 0.1f);
         mFollowObject.initFollowObject(Vmax, Amax, SensorData);
 
