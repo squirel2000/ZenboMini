@@ -165,6 +165,21 @@ public class RobotMotionService extends Service implements SensorEventListener {
         }
 
         @Override
+        public int trackUser(float cvYawAngle, float cvPitchAngle, boolean ACFlag) throws RemoteException {
+            return mMotionAPI.trackUserBridge(cvYawAngle, cvPitchAngle, ACFlag);
+        }
+
+        @Override
+        public int initFollowUser() throws RemoteException {
+            return mMotionAPI.initFollowUserBridge();
+        }
+
+        @Override
+        public int followUser(float cvYawAngle, float cvPitchAngle, float cvRadius, boolean PersonDetectFlag, boolean ACFlag) throws RemoteException {
+            return mMotionAPI.followUserBridge(cvYawAngle, cvPitchAngle, cvRadius, PersonDetectFlag, ACFlag);
+        }
+
+        @Override
         public int initFollowObject() throws RemoteException {
             return mMotionAPI.initFollowObjectBridge();
         }
