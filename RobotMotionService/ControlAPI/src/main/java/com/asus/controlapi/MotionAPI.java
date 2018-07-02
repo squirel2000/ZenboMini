@@ -691,7 +691,7 @@ public class MotionAPI implements SensorListener {
      */
 
     public int followUserBridge(float cvYawAngle, float cvPitchAngle, float cvRadius, boolean PersonDetectFlag, boolean ACFlag) throws RemoteException {
-        // Log.i(TAG, String.format("followUserBridge(%.3f, %.3f, %.3f)", cvYawAngle, cvPitchAngle, cvRadius));     // Take off this log on 2017/7/13 for cleaning the log.
+
         cvRawPose3D.setcvPose3D(cvYawAngle, cvPitchAngle, cvRadius);
         return followUser(cvRawPose3D, PersonDetectFlag, ACFlag);
     }
@@ -705,7 +705,7 @@ public class MotionAPI implements SensorListener {
             if (followUserSafetyFlag) {
 
                 result = e_rtn.Pass;    // TODO: result = mSafetyManager.checkSafety(mRobotSensorManager.mSensorInfo, e_SafetyManager.FOLLOW_USER);
-                if ((result <= e_rtn.OT_Neck_Yaw && result >= e_rtn.OL_Wheel_R) || (result == e_rtn.FailDropIR_Lifted)) {      // If OCP, OLP or OTP is triggered, the process should be terminated and stopped
+                if (result <= e_rtn.OT_Neck_Yaw && result >= e_rtn.OL_Wheel_R) {      // If OCP, OLP or OTP is triggered, the process should be terminated and stopped
                     followUserSafetyFlag = false;
                     setTaskSpaceVel(0, 0, 0.1f, e_AvoidMode.Normal);
                 } else if (result == e_rtn.Trapping || result == e_rtn.Bumping) {      // Try to recover from the bumping state
@@ -713,14 +713,12 @@ public class MotionAPI implements SensorListener {
                     result = recoverFromBumping(result);
                 } else {    // In following case, the robot can move or/and rotate
                     String cmdFollowUser;
-                    if (result >= e_rtn.Initial || result == e_rtn.WarnFollowUser_Obstacle) {
+                    if (result >= e_rtn.Initial) {
                         cmdFollowUser = mTrackFollowUser.followUser(cvRawPose3D, PersonDetectFlag, 0x03, ACFlag, SensorData, StatusData);  // 0x03: both linear and rotational speed allowed
 
                         if (cmdFollowUser != null && cmdFollowUser.substring(12).equals("00000000"))
                             result = e_rtn.Pass;    // While the robot is close to the user, but stop in front of the user.
-                    } else if (result == e_rtn.FailDropIR_B60) {
-                        cmdFollowUser = mTrackFollowUser.followUser(cvRawPose3D, PersonDetectFlag, 0x01, ACFlag, SensorData, StatusData);  // 0x01: only linear (forward) speed allowed
-                    } else {                                           // ( result <= e_rtn.FailDropIR_R70 && result >= e_rtn.FailDropIR_LR70) {   // The linear speed is strictly limited while drop IR sensors are detected. (TODO: should include LR45)
+                    } else {    // The linear speed is strictly limited = 0 while drop IR sensors are detected.
                         cmdFollowUser = mTrackFollowUser.followUser(cvRawPose3D, PersonDetectFlag, 0x02, ACFlag, SensorData, StatusData);  // 0x02: only rotational speed allowed
                     }
 
