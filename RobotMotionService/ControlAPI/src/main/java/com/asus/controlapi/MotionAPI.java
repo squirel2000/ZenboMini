@@ -635,6 +635,10 @@ public class MotionAPI implements SensorListener {
      * @return
      */
     private int adjustTempo(float tempo) {
+        if (tempo < 0) {
+            Log.i(TAG, "Negative tempo setting fail...");
+            return e_rtn.TempoBound;
+        }
         TempoGain = tempo;
         Log.i(TAG, String.format("Tempo now is %.3f", TempoGain));
 
