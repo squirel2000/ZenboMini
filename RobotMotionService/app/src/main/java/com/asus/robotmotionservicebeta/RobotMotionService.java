@@ -165,13 +165,43 @@ public class RobotMotionService extends Service implements SensorEventListener {
         }
 
         @Override
+
         public float calibrationLineFollower(int color, float refIntensity, int avoidanceMode) throws RemoteException {
             return mMotionAPI.calLineFollowerBridge(color, refIntensity, avoidanceMode);
         }
 
         @Override
         public float initLineFollower(int color, float refIntensity, int avoidanceMode) throws RemoteException {
-                return mMotionAPI.initLineFollowerBridge(color, refIntensity, avoidanceMode);
+            return mMotionAPI.initLineFollowerBridge(color, refIntensity, avoidanceMode);
+        }
+
+        public int trackUser(float cvYawAngle, float cvPitchAngle, boolean ACFlag) throws RemoteException {
+            return mMotionAPI.trackUserBridge(cvYawAngle, cvPitchAngle, ACFlag);
+        }
+
+        @Override
+        public int initFollowUser() throws RemoteException {
+            return mMotionAPI.initFollowUserBridge();
+        }
+
+        @Override
+        public int followUser(float cvYawAngle, float cvPitchAngle, float cvRadius, boolean PersonDetectFlag, boolean ACFlag) throws RemoteException {
+            return mMotionAPI.followUserBridge(cvYawAngle, cvPitchAngle, cvRadius, PersonDetectFlag, ACFlag);
+        }
+
+        @Override
+        public int initFollowObject() throws RemoteException {
+            return mMotionAPI.initFollowObjectBridge();
+        }
+
+        @Override
+        public int followObject() throws RemoteException {
+            return mMotionAPI.followObjectBridge();
+        }
+
+        @Override
+        public int stopFollowObject() throws RemoteException {
+            return mMotionAPI.stopFollowObjectBridge();
         }
 
         @Override

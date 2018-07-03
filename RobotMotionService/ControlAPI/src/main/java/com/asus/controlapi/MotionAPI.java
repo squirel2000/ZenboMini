@@ -9,6 +9,7 @@ import android.util.Log;
 import com.asus.android.robot.RobotControlManager;
 import com.asus.controlapi.Class.RobotSpec;
 import com.asus.controlapi.Class.RobotStatus;
+import com.asus.controlapi.Class.cvPose3D;
 import com.asus.controlapi.constant.e_AvoidMode;
 import com.asus.controlapi.constant.e_Base;
 import com.asus.controlapi.constant.e_BumpingStatus;
@@ -200,55 +201,6 @@ public class MotionAPI implements SensorListener {
         short targetPose[] = {(short) (Math.toDegrees(yawAngle) * MCU_UNIT_DEG), (short) (Math.toDegrees(pitchAngle) * MCU_UNIT_DEG), (short) (yawTime * MCU_UNIT_MSEC), (short) (pitchTime * MCU_UNIT_MSEC)};  // Convert to 0.1 deg and msec
 
         return MotionUtil.cmdBytesToHex(e_CmdID.NeckJointCtrl, targetPose);
-    }
-    public float calLineFollowerBridge(int color, float refIntensity, int avoidanceMode) {
-        return calibrationLineFollower(color, refIntensity, avoidanceMode);
-    }
-
-    private float calibrationLineFollower(int color, float refIntensity, int avoidanceMode) {
-        switch (color){
-            case 0 :
-                //calibration black tape
-                sParamLineTracking.param_boundary[sParamLineTracking.e_bl] = SensorData[e_Sensor.DropIR_Rate_L70];
-                sParamLineTracking.param_boundary[sParamLineTracking.e_br] = SensorData[e_Sensor.DropIR_Rate_R70];
-                break;
-            case 1 :
-                //calibration white floor
-                sParamLineTracking.param_boundary[sParamLineTracking.e_gl] = SensorData[e_Sensor.DropIR_Rate_L70];
-                sParamLineTracking.param_boundary[sParamLineTracking.e_gr] = SensorData[e_Sensor.DropIR_Rate_R70];
-                break;
-        }
-        return (SensorData[e_Sensor.DropIR_Rate_L70] + SensorData[e_Sensor.DropIR_Rate_R70] / 2);
-    }
-
-    public float initLineFollowerBridge(int color, float refIntensity, int avoidanceMode) {
-        return initLineFollower(color, refIntensity, avoidanceMode);
-    }
-
-    private float initLineFollower(int color, float refIntensity, int avoidanceMode) {
-        setTaskSpaceVel(0.0f, 0.25f, 0.005f, avoidanceMode);
-        long init_time = System.currentTimeMillis();
-        float time_out = 0.0f, error_sum = 0.0f, error_avg = 0.0f, error_std = 0.0f;
-        ArrayList<Float> array_error_p = new ArrayList<Float>();
-        array_error_p.clear();
-        ProximitySensor p_sensor = new ProximitySensor();
-        while ((array_error_p.size() < 120) && ( time_out < 8000.0f )){
-            p_sensor = getUpdatePValue(p_sensor);
-            if(p_sensor.changed){
-                ProximitySensor p_sensor_nor = normalizePValue(p_sensor);
-                array_error_p.add(p_sensor_nor.pr - p_sensor_nor.pl);
-                // Log.i(TAG+"initLineFollower", String.format("initLineFollower array_error_p size = %d",array_error_p.size()));
-            }
-            time_out = System.currentTimeMillis()-init_time;
-        }
-        setTaskSpaceVel(0.0f, 0.0f, 0.005f, avoidanceMode);
-        for(int i = 0; i < array_error_p.size(); i++) error_sum += array_error_p.get(i);
-        error_avg = error_sum / array_error_p.size();
-        for(int i = 0; i < array_error_p.size(); i++) error_std = error_std + (float) Math.pow( (array_error_p.get(i) - error_avg), 2);
-        error_std = (float) Math.pow( (error_std / array_error_p.size()), 0.5);
-        Log.i(TAG, "initLineFollower" + String.format("initLineFollower error_avg, error_std = %.3f, %.3f", error_avg, error_std));
-        sParamLineTracking.w_std = error_std;
-        return error_std;
     }
 
     private String ctrlNeckJoint(short[] targetPose) {
@@ -691,16 +643,245 @@ public class MotionAPI implements SensorListener {
      * @return
      */
     private int adjustTempo(float tempo) {
+        if (tempo < 0) {
+            Log.i(TAG, "Negative tempo setting fail...");
+            return e_rtn.TempoBound;
+        }
         TempoGain = tempo;
         Log.i(TAG, String.format("Tempo now is %.3f", TempoGain));
 
         return e_rtn.Pass;
     }
 
-    public int startLineFollowerBridge(float refDistance, float refIntensity, int avoidanceMode) {
-        return startLineFollower(refDistance, refIntensity, avoidanceMode);
+
+    TrackFollowUser mTrackFollowUser = new TrackFollowUser();
+    /**
+     * Track the user by rotating head/base without locomotion. The location of the user is calculated by vision system
+     *
+     * @param cvYawAngle   the angle of the user in yaw direction in the image (radian)
+     * @param cvPitchAngle the angle of the user in pitch direction in the image (radian)
+     * @return >0 Pass; <0 Fail
+     */
+    public int trackUserBridge(float cvYawAngle, float cvPitchAngle, boolean ACFlag) throws RemoteException {
+
+        Log.i(TAG, String.format("trackUser(cvYawAngle, cvPitchAngle, ACFlag) = (%.3f, %.3f, %b)", cvYawAngle, cvPitchAngle, ACFlag));
+        // clear over current, temperature, and load flag
+        clearProtection(true, true);
+
+        String cmdTrackUser = mTrackFollowUser.trackUser(cvYawAngle, cvPitchAngle, ACFlag, SensorData);
+        if ((cmdTrackUser) == null) {
+            return e_rtn.Pass;
+        } else {
+            return sendCommand(cmdTrackUser);
+        }
     }
 
+    private boolean followUserSafetyFlag = true;  // In case, this flag and safety-checking process should be done in TrackFollowUser.java
+
+    public int initFollowUserBridge() {
+
+        Stop(e_MotorNo.All, 0.1f);
+        mTrackFollowUser.initFollowUser(SensorData);
+
+        BumpingStatus = e_BumpingStatus.Nothing;
+        followUserSafetyFlag = true;
+        setAvoidanceMode(e_AvoidMode.ByPass);
+        clearProtection(true, true);    // Clear protection OCP, OLP and OTP flags of motors at both neck and base.
+        return e_rtn.Pass;
+    }
+
+    cvPose3D cvRawPose3D = new cvPose3D(0, 0, 0);
+
+    /**
+     * Follow a user by inputting the speed commands for joints at yaw, pitch and both wheels,
+     * in which the obstacle-avoidance algorithm based on APF is only relied on five ultrasonic sensors.
+     *
+     * @param cvRadius     the location of the user in Radius direction in image coordinate (m)
+     * @param cvYawAngle   the location of the user in Yaw direction in image coordinate (radian)
+     * @param cvPitchAngle the location of the user in Pitch direction in image coordinate (radian)
+     * @return >0 Pass; <0 Fail/Warning
+     */
+
+    public int followUserBridge(float cvYawAngle, float cvPitchAngle, float cvRadius, boolean PersonDetectFlag, boolean ACFlag) throws RemoteException {
+
+        cvRawPose3D.setcvPose3D(cvYawAngle, cvPitchAngle, cvRadius);
+        return followUser(cvRawPose3D, PersonDetectFlag, ACFlag);
+    }
+
+    private int followUser(cvPose3D cvRawPose3D, boolean PersonDetectFlag, boolean ACFlag) {
+        int result;
+
+        // Calculate joint speed at the neck and task-space speed at the base
+        try {
+            // Only execute while the SafetyFlag is true. If not, the coordinator should do something and execute initFollowUserBridge() first!
+            if (followUserSafetyFlag) {
+
+                result = e_rtn.Pass;    // TODO: result = mSafetyManager.checkSafety(mRobotSensorManager.mSensorInfo, e_SafetyManager.FOLLOW_USER);
+                if (result <= e_rtn.OT_Neck_Yaw && result >= e_rtn.OL_Wheel_R) {      // If OCP, OLP or OTP is triggered, the process should be terminated and stopped
+                    followUserSafetyFlag = false;
+                    setTaskSpaceVel(0, 0, 0.1f, e_AvoidMode.Normal);
+                } else if (result == e_rtn.Trapping || result == e_rtn.Bumping) {      // Try to recover from the bumping state
+                    followUserSafetyFlag = false;       // Block the incoming command firstly for finishing the recovery process (if the callback function is not ready.)
+                    result = recoverFromBumping(result);
+                } else {    // In following case, the robot can move or/and rotate
+                    String cmdFollowUser;
+                    if (result >= e_rtn.Initial) {
+                        cmdFollowUser = mTrackFollowUser.followUser(cvRawPose3D, PersonDetectFlag, 0x03, ACFlag, SensorData, StatusData);  // 0x03: both linear and rotational speed allowed
+
+                        if (cmdFollowUser != null && cmdFollowUser.substring(12).equals("00000000"))
+                            result = e_rtn.Pass;    // While the robot is close to the user, but stop in front of the user.
+                    } else {    // The linear speed is strictly limited = 0 while drop IR sensors are detected.
+                        cmdFollowUser = mTrackFollowUser.followUser(cvRawPose3D, PersonDetectFlag, 0x02, ACFlag, SensorData, StatusData);  // 0x02: only rotational speed allowed
+                    }
+
+                    // Only send the command which is different from previous one.  If the command is the same with the previous one (==null), then just skip it
+                    if (cmdFollowUser != null) {
+                        if (sendCommand(cmdFollowUser) < e_rtn.Initial) {
+                            result = e_rtn.FailSendCmdData;
+                        }
+                    }
+                }
+            } else {
+                result = e_rtn.FailFollowUser_Safety;
+            }
+        } catch (RemoteException e) {
+            e.printStackTrace();
+            result = e_rtn.RemoteException;
+        }
+
+        Log.i(TAG, String.format("followUser(%.3f, %.3f, %.3f, %b, %b), result = %d", cvRawPose3D.yaw, cvRawPose3D.pitch, cvRawPose3D.rho, PersonDetectFlag, ACFlag, result));
+        return result;
+    }
+
+
+
+    private boolean flag_FollowObject = true;
+
+    FollowObject mFollowObject = new FollowObject();
+    /**
+     * Follow an object by inputting the speed commands for joints at yaw, pitch and both wheels,
+     * in which the obstacle-avoidance algorithm based on APF is only relied on five ultrasonic sensors.
+     *
+     * @return >0 Pass; <0 Fail/Warning
+     */
+
+    public int initFollowObjectBridge() {
+        float Vmax = 0.3f, Amax = 0.2f;
+        Stop(e_MotorNo.All, 0.1f);
+        mFollowObject.initFollowObject(Vmax, Amax, SensorData);
+
+        BumpingStatus = e_BumpingStatus.Nothing;
+        setAvoidanceMode(e_AvoidMode.ByPass);
+        clearProtection(true, true);    // Clear protection OCP, OLP and OTP flags of motors at both neck and base.
+        return e_rtn.Pass;
+    }
+
+    public int followObjectBridge() throws RemoteException {
+        return followObject();
+    }
+
+    private int followObject() {
+        int result = e_rtn.Pass;
+        flag_FollowObject = true;
+        try {
+            while (flag_FollowObject) {
+                String cmdFollowUser;
+                cmdFollowUser = mFollowObject.followObject(SensorData);  // 0x03: both linear and rotational speed allowed
+
+                if (cmdFollowUser != null && cmdFollowUser.substring(12).equals("00000000"))
+                    result = e_rtn.Pass;    // While the robot is close to the user, but stop in front of the user.
+
+                // Only send the command which is different from previous one.  If the command is the same with the previous one (==null), then just skip it
+                if (cmdFollowUser != null) {
+                    if (sendCommand(cmdFollowUser) < e_rtn.Initial)
+                        result = e_rtn.FailSendCmdData;
+                }
+                Log.i(TAG, String.format("followObject, result = %d: ", result) + cmdFollowUser);
+                Thread.sleep(60);
+            }
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        setTaskSpaceVel(0, 0, 1.0f, e_AvoidMode.Normal);
+        return e_rtn.Pass;
+    }
+
+    public int stopFollowObjectBridge() throws RemoteException {
+        flag_FollowObject = false;
+        setAvoidanceMode(e_AvoidMode.Normal);
+        Log.i(TAG, "stopFollowObjectBridge()");
+        return e_rtn.Pass;
+    }
+
+    /**
+     * calLineFollower
+     *
+     * @param color
+     * @param refIntensity
+     * @param avoidanceMode
+     * @return
+     */
+
+    public float calLineFollowerBridge(int color, float refIntensity, int avoidanceMode) {
+        return calibrationLineFollower(color, refIntensity, avoidanceMode);
+    }
+
+    private float calibrationLineFollower(int color, float refIntensity, int avoidanceMode) {
+        switch (color){
+            case 0 :
+                //calibration black tape
+                sParamLineTracking.param_boundary[sParamLineTracking.e_bl] = SensorData[e_Sensor.DropIR_Rate_L70];
+                sParamLineTracking.param_boundary[sParamLineTracking.e_br] = SensorData[e_Sensor.DropIR_Rate_R70];
+                break;
+            case 1 :
+                //calibration white floor
+                sParamLineTracking.param_boundary[sParamLineTracking.e_gl] = SensorData[e_Sensor.DropIR_Rate_L70];
+                sParamLineTracking.param_boundary[sParamLineTracking.e_gr] = SensorData[e_Sensor.DropIR_Rate_R70];
+                break;
+        }
+        return (SensorData[e_Sensor.DropIR_Rate_L70] + SensorData[e_Sensor.DropIR_Rate_R70] / 2);
+    }
+
+
+    /**
+     * initLineFollower
+     *
+     * @param color
+     * @param refIntensity
+     * @param avoidanceMode
+     * @return
+     */
+
+    public float initLineFollowerBridge(int color, float refIntensity, int avoidanceMode) {
+        return initLineFollower(color, refIntensity, avoidanceMode);
+    }
+
+    private float initLineFollower(int color, float refIntensity, int avoidanceMode) {
+        setTaskSpaceVel(0.0f, 0.25f, 0.005f, avoidanceMode);
+        long init_time = System.currentTimeMillis();
+        float time_out = 0.0f, error_sum = 0.0f, error_avg = 0.0f, error_std = 0.0f;
+        ArrayList<Float> array_error_p = new ArrayList<Float>();
+        array_error_p.clear();
+        ProximitySensor p_sensor = new ProximitySensor();
+        while ((array_error_p.size() < 120) && ( time_out < 8000.0f )){
+            p_sensor = getUpdatePValue(p_sensor);
+            if(p_sensor.changed){
+                ProximitySensor p_sensor_nor = normalizePValue(p_sensor);
+                array_error_p.add(p_sensor_nor.pr - p_sensor_nor.pl);
+                // Log.i(TAG+"initLineFollower", String.format("initLineFollower array_error_p size = %d",array_error_p.size()));
+            }
+            time_out = System.currentTimeMillis()-init_time;
+        }
+        setTaskSpaceVel(0.0f, 0.0f, 0.005f, avoidanceMode);
+        for(int i = 0; i < array_error_p.size(); i++) error_sum += array_error_p.get(i);
+        error_avg = error_sum / array_error_p.size();
+        for(int i = 0; i < array_error_p.size(); i++) error_std = error_std + (float) Math.pow( (array_error_p.get(i) - error_avg), 2);
+        error_std = (float) Math.pow( (error_std / array_error_p.size()), 0.5);
+        Log.i(TAG, "initLineFollower" + String.format("initLineFollower error_avg, error_std = %.3f, %.3f", error_avg, error_std));
+        sParamLineTracking.w_std = error_std;
+        return error_std;
+    }
     /**
      * Given the black line, control robot to follow the line
      *
@@ -709,6 +890,11 @@ public class MotionAPI implements SensorListener {
      * @param avoidanceMode
      * @return
      */
+
+    public int startLineFollowerBridge(float refDistance, float refIntensity, int avoidanceMode) {
+        return startLineFollower(refDistance, refIntensity, avoidanceMode);
+    }
+
     private int startLineFollower(float refDistance, float refIntensity, int avoidanceMode) {
         //TODO LeoCY implement here
         Log.i(TAG, String.format("StartLineFollower"));
@@ -1140,6 +1326,23 @@ public class MotionAPI implements SensorListener {
         }
 
         return cmdHex;
+    }
+
+
+    /**
+     * @param AvoidanceMode
+     * @return
+     */
+    public int setAvoidanceModeBridge(int AvoidanceMode) {
+
+        return setAvoidanceMode(AvoidanceMode);
+    }
+
+    private int setAvoidanceMode(int AvoidanceMode) {
+
+        short[] CmdData = {01, (short) AvoidanceMode};   // AvoidanceMode = 0x01, 0x02
+        Log.i(TAG, String.format("setAvoidanceMode(%d)", AvoidanceMode));
+        return sendCommand(MotionUtil.cmdBytesToHex(e_CmdID.AvoidanceMode, CmdData));
     }
 
     public int createDummyCoordinateBridge(boolean DummyCoordinate) {

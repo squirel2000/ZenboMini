@@ -114,7 +114,7 @@ interface IMotionControl {
     int controlSpecificActionStop(in boolean CanStop);
 
     /**
-     * Ask RobotMotionService to Initialize line follower
+     * Ask RobotMotionService to Calibration line follower
      * @param avoidanceMode is enalbe/disable obstacle-avoidance
      */
     float calibrationLineFollower(in int color, in float refIntensity, in int avoidanceMode);
@@ -124,6 +124,46 @@ interface IMotionControl {
      * @param avoidanceMode is enalbe/disable obstacle-avoidance
      */
     float initLineFollower(in int color, in float refIntensity, in int avoidanceMode);
+    /**
+     * Ask RobotMotionService to track user(only facing to user)
+     * @param cvYawAngle the angle between user and center of screen in yaw direction
+     * @param cvPitchAngle the angle between user and center of screen in pitch direction(but not supported in Junior)
+     * @param ACFlag if true the wheel won't drive
+     *
+     * @return 1 if task is successful else fail due to unexpected condition
+     */
+    int trackUser(in float cvYawAngle, in float cvPitchAngle, in boolean ACFlag);
+
+    /**
+     * Ask RobotMotionService to initialize followUser API
+     * @param N/A
+     * @return 1 if task is successful else fail due to unexpected condition
+     */
+    int initFollowUser();
+
+    /**
+     * Ask RobotMotionService to follow user
+     * @param cvYawAngle the angle between user and center of screen in yaw direction
+     * @param cvPitchAngle the angle between user and center of screen in pitch direction(but not supported in Junior)
+     * @param cvRadius the distance between user and robot in facing direction
+     * @param PersonDetectFlag if true means that robot find the user
+     * @param ACFlag if true the wheel won't drive
+     *
+     * @return 1 if task is successful else fail due to unexpected condition
+     */
+    int followUser(float cvYawAngle, float cvPitchAngle, float cvRadius, boolean PersonDetectFlag, boolean ACFlag);
+
+    /**
+     * Ask RobotMotionService to initialize / execute / stop the object-following plugin
+     * @param N/A
+     *
+     * @return 1 if task is successful else fail due to unexpected condition
+     */
+    int initFollowObject();
+
+    int followObject();
+
+    int stopFollowObject();
 
     /**
      * Ask RobotMotionService to start line follower
