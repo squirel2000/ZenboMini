@@ -93,9 +93,11 @@ public class MotionAPI implements SensorListener {
      * @param context             scene of the app
      * @param robotControlManager communication interface to mcu in order to send command
      */
-    ///Leocy LineFollowing Flag & Parameter
+    /**
+     * LineFollowing Flag & Parameter
+     */
     private boolean lineFollowing_flag = true;
-    ParamLineTracking sParamLineTracking = new ParamLineTracking();
+    private ParamLineTracking sParamLineTracking = new ParamLineTracking();
     ////////////////////////////////////////////////////
 
     public MotionAPI(Context context, RobotControlManager robotControlManager) {
@@ -899,108 +901,137 @@ public class MotionAPI implements SensorListener {
         //TODO LeoCY implement here
         Log.i(TAG, String.format("StartLineFollower"));
         lineFollowing_flag = true;
+        final String LineFollowing = "LineFollowing", Right = "Right", Left = "Left", Stop = "Stop", UTurn = "UTurn";
+        boolean on_line_flag = true;
         float color_r_gain = 1.399f/0.652f, color_b_gain = 1.399f/1.021f;
         float[] rgb ,hsl;
-        ArrayList<String> RGB_temp = new ArrayList<String>();
-        String behavior = "LineFollowing", last_color ="", tmp ="";;
-        int color, no_color_count = 0;
+        long last_color_time =  System.currentTimeMillis(), last_color_time_interval= 0, last_on_line_time = System.currentTimeMillis();
+        int color, last_color = 0;
+        ArrayList<Integer> RGB_temp = new ArrayList<Integer>();
+        String behavior = "LineFollowing", color_tmp = "";
         // init ProximitySensor
         ProximitySensor p_sensor = new ProximitySensor();
+        ProximitySensor p_sensor_nor ;
         while (lineFollowing_flag) {
             ////////////////////////////////////////RGB Calibration & RGB to HSL & RecognizeColor//////////////////////////////////////////////
-            RGBSensor rgb_sensor = new RGBSensor();
-            getUpdatedRGBValue(rgb_sensor);
-            if(rgb_sensor.changed) {
+            RGBSensor rgb_center = new RGBSensor();
+            rgb_center.name = "Center";
+            getUpdatedRGBValue(rgb_center);
+            if(rgb_center.changed == true) {
                 float[] rgb_raw = {SensorData[e_Sensor.DropIR_Dist_R70] * 1000.f * color_r_gain, SensorData[e_Sensor.DropIR_Dist_L70] * 1000.f, SensorData[e_Sensor.DropIR_Dist_B60] * 1000.f * color_b_gain};
                 rgb = getRGB(rgb_raw);
                 hsl = getHSL(rgb);
                 color = recognizeColor(hsl);
+                /////////////////////////////////////////Safty Check/////////////////////////////////////////////
+                if (System.currentTimeMillis() - last_on_line_time > 3000){
+                    Log.i(TAG + " Linefollower", String.format("Timeout and stop because can not follow line 3sec" ));
+                    setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
+                    lineFollowing_flag =false;
+                    break;
+                }
                 /////////////////////////////////////////Decide Behavior/////////////////////////////////////////
-                if ((color == 1) && (RGB_temp.size() < 3)) {
-                    if (Objects.equals(last_color, "R")) {
-                    } else {
-                        RGB_temp.add("R");
-                        last_color = "R";
-                    }
-                } else if ((color == 2) && (RGB_temp.size() < 3)) {
-                    if (Objects.equals(last_color, "G")) {
-                    } else {
-                        RGB_temp.add("G");
-                        last_color = "G";
-                    }
-                } else if ((color == 3) && (RGB_temp.size() < 3)) {
-                    if (Objects.equals(last_color, "B")) {
-                    } else {
-                        RGB_temp.add("B");
-                        last_color = "B";
-                    }
-                } else {
-                    if ((RGB_temp.size() == 3) && (no_color_count > 40)) {
-                        for (int i = 0; i < RGB_temp.size(); i++) tmp = tmp + RGB_temp.get(i);
-                        Log.i(TAG, String.format("tmp = %s ", tmp));
-                        if (Objects.equals(tmp, "BGB")) behavior = "Left";
-                        if (Objects.equals(tmp, "GBG")) behavior = "Right";
-                        if (Objects.equals(tmp, "GRG")) behavior = "UTurn";
-                        if (Objects.equals(tmp, "BRB")) behavior = "UTurn";
-                        Log.i(TAG, String.format("behavior = %s", behavior));
+                if ((color!= 0) && (RGB_temp.size() < 3)) {
+                    last_on_line_time = System.currentTimeMillis();
+                    if(((System.currentTimeMillis() - last_color_time) > 300) && (RGB_temp.size()>0)){
                         RGB_temp.clear();
-                        last_color = "";
-                        tmp = "";
-                        no_color_count = 0;
-                    } else if (RGB_temp.size() == 3) {
-                        no_color_count++;
+                        last_color = 0;
+                        Log.i(TAG + " Linefollower", String.format("RGB_temp clear, last_color_time_interval = " + (System.currentTimeMillis() - last_color_time)));
                     }
+                    if(color == 4){
+                        Log.i(TAG + " Linefollower", String.format("I am following Black Line"));
+                    }else{
+                        last_color_time_interval = System.currentTimeMillis() - last_color_time;
+                        last_color_time = System.currentTimeMillis();
+                        if (color == last_color) {
+                            Log.i(TAG + " Linefollower", String.format("RGB_temp skip, color = %d, last_color_time_interval =" + last_color_time_interval, color));
+                        } else {
+                            RGB_temp.add(color);
+                            last_color = color;
+                            Log.i(TAG + " Linefollower", String.format("RGB_temp add, color = %d, last_color_time_interval =" + last_color_time_interval, color));
+                        }
+                    }
+                }
+                if (RGB_temp.size() == 3) {
+                    for (int i = 0; i < RGB_temp.size(); i++)
+                        color_tmp = color_tmp + RGB_temp.get(i);
+                    Log.i(TAG+" Linefollower", String.format("RGB_temp == 3, New behavior, color_tmp = %s ", color_tmp));
+                    if (Objects.equals(color_tmp, "323")) behavior = Stop;
+                    if (Objects.equals(color_tmp, "232")) behavior = UTurn;
+                    if (Objects.equals(color_tmp, "212")) behavior = Right;
+                    if (Objects.equals(color_tmp, "313")) behavior = Left;
+                    RGB_temp.clear();
+                    last_color = 0;
+                    color_tmp = "";
                 }
             }
             /////////////////////////////////////////////////Behavior Content/////////////////////////////////////
+            p_sensor = getUpdatePValue(p_sensor);
+            p_sensor_nor = normalizePValue(p_sensor);
+            Log.i(TAG+ " Linefollower", String.format("behavior = %s, pr, pl = %.3f, %.3f",behavior ,p_sensor_nor.pr, p_sensor_nor.pl));
             switch (behavior) {
-                case "LineFollowing":
-                    p_sensor = getUpdatePValue(p_sensor);
-                    if (p_sensor.changed == true) {
-                        ProximitySensor p_sensor_nor = normalizePValue(p_sensor);
-                        float error_pr_pl = p_sensor_nor.pr - p_sensor_nor.pl;
-                        float vx = sParamLineTracking.vel_vx[sParamLineTracking.e_max] * generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
-                        float vz = sParamLineTracking.vel_vz[sParamLineTracking.e_max] * generateVz(error_pr_pl, sParamLineTracking.w_std * 3.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
-                        setTaskSpaceVel(vx, vz, (0.005f+0.145f*Math.abs(error_pr_pl)), avoidanceMode);
+                case LineFollowing:
+                    lineFollower(p_sensor);
+                    break;
+                case Stop:
+                    setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
+                    waiting(900);
+                    behavior = LineFollowing;
+                    break;
+                case Left:
+                    if((p_sensor_nor.pr < 0.1f) && (p_sensor_nor.pl < 0.1f)){
+                        setTaskSpaceVel(0.02f, 1.57f, 0.005f , avoidanceMode);
+                        waiting(900);
+                        behavior = LineFollowing;
+                    }else{
+                       lineFollower(p_sensor);
                     }
                     break;
-                case "Left":
-                    Log.i(TAG, String.format("Go Left"));
-                    setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
-                    try {
-                        Thread.sleep(1000);
-                    } catch (InterruptedException e1) {
-                        e1.printStackTrace();
+                case Right:
+                    if((p_sensor_nor.pr < 0.1f) && (p_sensor_nor.pl < 0.1f)){
+                        setTaskSpaceVel(0.02f, -1.57f, 0.005f , avoidanceMode);
+                        waiting(900);
+                        behavior = LineFollowing;
+                    }else{
+                        lineFollower(p_sensor);
                     }
-                    behavior = "LineFollowing";
                     break;
-                case "Right":
-                    Log.i(TAG, String.format("Go Right"));
-                    setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
-                    try {
-                        Thread.sleep(1000);
-                    } catch (InterruptedException e1) {
-                        e1.printStackTrace();
+                case UTurn:
+                    if((p_sensor_nor.pr < 0.1f) && (p_sensor_nor.pl < 0.1f)){
+                        setTaskSpaceVel(0, 1.57f, 0.005f , avoidanceMode);
+                        waiting(1900);
+                        behavior = LineFollowing;
+                    }else{
+                        lineFollower(p_sensor);
                     }
-                    behavior = "LineFollowing";
-                    break;
-                case "UTurn":
-                    Log.i(TAG, String.format("U Turn"));
-                    setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
-                    try {
-                        Thread.sleep(1000);
-                    } catch (InterruptedException e1) {
-                        e1.printStackTrace();
-                    }
-                    behavior = "LineFollowing";
                     break;
             }
+            //////////////////////////////Finish//////////////////////////////////
             if(!lineFollowing_flag){
                 setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
                 break;
             }
+            waiting(20);
         }
         return e_rtn.Pass;
+    }
+
+    public void waiting(long msec){
+        try {
+            Thread.sleep(msec);
+        } catch (InterruptedException e1) {
+            e1.printStackTrace();
+        }
+    }
+
+    public void lineFollower(ProximitySensor p_sensor){
+        ProximitySensor p_sensor_nor = normalizePValue(p_sensor);
+        if (p_sensor.changed == true) {
+            float error_pr_pl = p_sensor_nor.pr - p_sensor_nor.pl;
+            float vx = sParamLineTracking.vel_vx[sParamLineTracking.e_max] * generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
+            float vz = sParamLineTracking.vel_vz[sParamLineTracking.e_max] * generateVz(error_pr_pl, sParamLineTracking.w_std * 3.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
+            setTaskSpaceVel(vx, vz, (0.005f+0.145f*Math.abs(error_pr_pl)), 0);
+            Log.i(TAG +" Linefollower", String.format("linefollowing : (vx, vz, pr, pl, error) = (%.3f, %.3f, %.3f, %.3f, %.3f)", vx, vz, p_sensor_nor.pr, p_sensor_nor.pl, error_pr_pl ));
+        }
     }
 
     public ProximitySensor normalizePValue(ProximitySensor p_sensor) {
@@ -1011,25 +1042,36 @@ public class MotionAPI implements SensorListener {
     }
 
     public ProximitySensor getUpdatePValue(ProximitySensor p) {
-        Log.i(TAG, "getUpdatePValue, input p = " + String.format("%.3f, %.3f", p.pl, p.pr));
+//        Log.i(TAG, "getUpdatePValue, input p = " + String.format("%.3f, %.3f", p.pl, p.pr));
         if (p.pl != SensorData[e_Sensor.DropIR_Rate_L70] || p.pr != SensorData[e_Sensor.DropIR_Rate_R70]) {
             p.changed = true;
             p.pl = SensorData[e_Sensor.DropIR_Rate_L70];
             p.pr = SensorData[e_Sensor.DropIR_Rate_R70];
         } else p.changed = false;
-        Log.i(TAG, "getUpdatePValue, output p = " + String.format("%b, %.3f, %.3f", p.changed, p.pl, p.pr));
+//        Log.i(TAG, "getUpdatePValue, output p = " + String.format("%b, %.3f, %.3f", p.changed, p.pl, p.pr));
         return p;
     }
 
     public RGBSensor getUpdatedRGBValue(RGBSensor rgb) {
-        Log.i(TAG, "getUpdatedRGBValue, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb.r, rgb.g, rgb.b));
-        if (rgb.r != SensorData[e_Sensor.DropIR_Dist_R70] || rgb.g != SensorData[e_Sensor.DropIR_Dist_L70] || rgb.b != SensorData[e_Sensor.DropIR_Dist_B60]) {
-            rgb.changed = true;
-            rgb.r = SensorData[e_Sensor.DropIR_Dist_R70];
-            rgb.g = SensorData[e_Sensor.DropIR_Dist_L70];
-            rgb.b = SensorData[e_Sensor.DropIR_Dist_B60];
-        } else rgb.changed = false;
-        Log.i(TAG, "getUpdatedRGBValue, output rgb = " + String.format("%b, %.3f, %.3f, %.3f", rgb.changed, rgb.r, rgb.g, rgb.b));
+        switch (rgb.name){
+            case "Center" :
+//                Log.i(TAG, "getUpdatedRGBValue, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb.r, rgb.g, rgb.b));
+                if (rgb.r != SensorData[e_Sensor.DropIR_Dist_R70] || rgb.g != SensorData[e_Sensor.DropIR_Dist_L70] || rgb.b != SensorData[e_Sensor.DropIR_Dist_B60]) {
+                    rgb.changed = true;
+                    rgb.r = SensorData[e_Sensor.DropIR_Dist_R70];
+                    rgb.g = SensorData[e_Sensor.DropIR_Dist_L70];
+                    rgb.b = SensorData[e_Sensor.DropIR_Dist_B60];
+                } else rgb.changed = false;
+//                Log.i(TAG, "getUpdatedRGBValue, output rgb = " + String.format("%b, %.3f, %.3f, %.3f", rgb.changed, rgb.r, rgb.g, rgb.b));
+                break;
+            case "Left" :
+                break;
+            case"Right" :
+                break;
+            case"Null" :
+                Log.i(TAG, String.format("rgb_name = %s", rgb.name ) + " Please Define it");
+                break;
+        }
         return rgb;
     }
 
@@ -1067,19 +1109,19 @@ public class MotionAPI implements SensorListener {
     }
 
     public float[] getRGB(float [] rgb_raw) {
-        Log.i(TAG, "getRGB, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb_raw[sParamLineTracking.e_r], rgb_raw[sParamLineTracking.e_g], rgb_raw[sParamLineTracking.e_b]));
+//        Log.i(TAG, "getRGB, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb_raw[sParamLineTracking.e_r], rgb_raw[sParamLineTracking.e_g], rgb_raw[sParamLineTracking.e_b]));
         float [] rgb = rgb_raw;
         float max_rgb = Math.max(Math.max(rgb_raw[sParamLineTracking.e_r], rgb_raw[sParamLineTracking.e_g]), rgb_raw[sParamLineTracking.e_b]);
         if (max_rgb > 255.0f) {
             for (int i = 0; i < 3; i++)
                 rgb[i] = 255.0f * rgb[i] / max_rgb;
         }
-        Log.i(TAG, "getRGB, output rgb = " + Arrays.toString(rgb));
+//        Log.i(TAG, "getRGB, output rgb = " + Arrays.toString(rgb));
         return rgb;
     }
 
     public float[] getHSL(float [] rgb) {
-        Log.i(TAG, "getHSL, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb[sParamLineTracking.e_r], rgb[sParamLineTracking.e_g], rgb[sParamLineTracking.e_b]));
+//        Log.i(TAG, "getHSL, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb[sParamLineTracking.e_r], rgb[sParamLineTracking.e_g], rgb[sParamLineTracking.e_b]));
         float[] hsl = {0.0f, 0.0f, 0.0f};
         rgb[sParamLineTracking.e_r] = rgb[sParamLineTracking.e_r] / 255.0f;
         rgb[sParamLineTracking.e_g] = rgb[sParamLineTracking.e_g] / 255.0f;
@@ -1106,13 +1148,20 @@ public class MotionAPI implements SensorListener {
             hsl[sParamLineTracking.e_s] = (max_rgb - min_rgb) / (max_rgb + min_rgb);
         else if (hsl[sParamLineTracking.e_l] > 0.5f)
             hsl[sParamLineTracking.e_s] = (max_rgb - min_rgb) / (2.0f - max_rgb - min_rgb);
-        Log.i(TAG, "getHSL, output hsl = " + Arrays.toString(hsl));
+//        Log.i(TAG, "getHSL, output hsl = " + Arrays.toString(hsl));
         return hsl;
+    }
+
+    public float getGray(float[] rgb){
+        float gray = 0;
+        for(int i = 0; i<3; i++) gray = gray+rgb[i];
+        gray = gray/3;
+        return gray;
     }
 
     public int recognizeColor(float [] hsl) {
         // r, g, b, k, other = 1, 2, 3, 4, 0
-        Log.i(TAG, "recognizeColor, input hsl = " + String.format("%.3f, %.3f, %.3f", hsl[sParamLineTracking.e_h], hsl[sParamLineTracking.e_s], hsl[sParamLineTracking.e_l]));
+//        Log.i(TAG, "recognizeColor, input hsl = " + String.format("%.3f, %.3f, %.3f", hsl[sParamLineTracking.e_h], hsl[sParamLineTracking.e_s], hsl[sParamLineTracking.e_l]));
         int color = sParamLineTracking.e_color_other;
         if (hsl[sParamLineTracking.e_h] > 0.0f && hsl[sParamLineTracking.e_h] < 20.0f && hsl[sParamLineTracking.e_s] > 0.20f && hsl[sParamLineTracking.e_l] > 0.30f && hsl[sParamLineTracking.e_l] < 0.80f)
             color = sParamLineTracking.e_color_r;
@@ -1124,7 +1173,7 @@ public class MotionAPI implements SensorListener {
             color = sParamLineTracking.e_color_b;
         else if (hsl[sParamLineTracking.e_l] < 0.5f)
             color = sParamLineTracking.e_color_k;
-        Log.i(TAG, "recognizeColor, output color = " + String.format("%d", color));
+//        Log.i(TAG, "recognizeColor, output color = " + String.format("%d", color));
         return color;
     }
 
@@ -1153,6 +1202,7 @@ public class MotionAPI implements SensorListener {
     }
 
     public class RGBSensor {
+        String name = "Null";// Center, Left, Right
         boolean changed = false;
         float r = 0.0f;
         float g = 0.0f;
@@ -1188,9 +1238,9 @@ public class MotionAPI implements SensorListener {
         float [] vel_vz = {0.15f, 1.00f};
         float [] vel_vx = {0.00f, 0.15f};
         // control parameters
-        float vz_xb = 0.67f;//rotation parameter
+        float vz_xb = 0.80f;//rotation parameter
         float vz_ya = vel_vz[0] / vel_vz[1];
-        float vx_xb = 0.67f;//rotation parameter
+        float vx_xb = 0.80f;//rotation parameter
         float vx_yb = vel_vx[0] / vel_vx[1];
         // boundary
         // BR = 3.70f, BL = 4.00f, GR = 6.00f, GL = 6.50f, G0 = 1.00f, B0 = 0.00f;  tape K1
