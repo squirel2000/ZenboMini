@@ -912,115 +912,113 @@ public class MotionAPI implements SensorListener {
         // init ProximitySensor
         ProximitySensor p_sensor = new ProximitySensor();
         ProximitySensor p_sensor_nor ;
-        while (lineFollowing_flag) {
-            ////////////////////////////////////////RGB Calibration & RGB to HSL & RecognizeColor//////////////////////////////////////////////
-            RGBSensor rgb_center = new RGBSensor();
-            rgb_center.name = "Center";
-            getUpdatedRGBValue(rgb_center);
-            if(rgb_center.changed == true) {
-                float[] rgb_raw = {SensorData[e_Sensor.DropIR_Dist_R70] * 1000.f * color_r_gain, SensorData[e_Sensor.DropIR_Dist_L70] * 1000.f, SensorData[e_Sensor.DropIR_Dist_B60] * 1000.f * color_b_gain};
-                rgb = getRGB(rgb_raw);
-                hsl = getHSL(rgb);
-                color = recognizeColor(hsl);
-                /////////////////////////////////////////Safty Check/////////////////////////////////////////////
-                if (System.currentTimeMillis() - last_on_line_time > 3000){
-                    Log.i(TAG + " Linefollower", String.format("Timeout and stop because can not follow line 3sec" ));
-                    setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
-                    lineFollowing_flag =false;
-                    break;
-                }
-                /////////////////////////////////////////Decide Behavior/////////////////////////////////////////
-                if ((color!= 0) && (RGB_temp.size() < 3)) {
-                    last_on_line_time = System.currentTimeMillis();
-                    if(((System.currentTimeMillis() - last_color_time) > 300) && (RGB_temp.size()>0)){
-                        RGB_temp.clear();
-                        last_color = 0;
-                        Log.i(TAG + " Linefollower", String.format("RGB_temp clear, last_color_time_interval = " + (System.currentTimeMillis() - last_color_time)));
+        try {
+            while (lineFollowing_flag) {
+                ////////////////////////////////////////RGB Calibration & RGB to HSL & RecognizeColor//////////////////////////////////////////////
+                RGBSensor rgb_center = new RGBSensor();
+                rgb_center.name = "Center";
+                getUpdatedRGBValue(rgb_center);
+                if(rgb_center.changed == true) {
+                    float[] rgb_raw = {SensorData[e_Sensor.DropIR_Dist_R70] * 1000.f * color_r_gain, SensorData[e_Sensor.DropIR_Dist_L70] * 1000.f, SensorData[e_Sensor.DropIR_Dist_B60] * 1000.f * color_b_gain};
+                    rgb = getRGB(rgb_raw);
+                    hsl = getHSL(rgb);
+                    color = recognizeColor(hsl);
+                    /////////////////////////////////////////Safty Check/////////////////////////////////////////////
+                    if (System.currentTimeMillis() - last_on_line_time > 3000){
+                        Log.i(TAG + " Linefollower", String.format("Time out and stop because can not follow line 3 secs" ));
+                        lineFollowing_flag =false;
+                        break;
                     }
-                    if(color == 4){
-                        Log.i(TAG + " Linefollower", String.format("I am following Black Line"));
-                    }else{
-                        last_color_time_interval = System.currentTimeMillis() - last_color_time;
-                        last_color_time = System.currentTimeMillis();
-                        if (color == last_color) {
-                            Log.i(TAG + " Linefollower", String.format("RGB_temp skip, color = %d, last_color_time_interval =" + last_color_time_interval, color));
-                        } else {
-                            RGB_temp.add(color);
-                            last_color = color;
-                            Log.i(TAG + " Linefollower", String.format("RGB_temp add, color = %d, last_color_time_interval =" + last_color_time_interval, color));
+                    /////////////////////////////////////////Decide Behavior/////////////////////////////////////////
+                    if ((color!= 0) && (RGB_temp.size() < 3)) {
+                        last_on_line_time = System.currentTimeMillis();
+                        if(((System.currentTimeMillis() - last_color_time) > 300) && (RGB_temp.size()>0)){
+                            RGB_temp.clear();
+                            last_color = 0;
+                            Log.i(TAG + " Linefollower", String.format("RGB_temp clear, color = %d, last_color_time_interval = " + (System.currentTimeMillis() - last_color_time), color));
+                        }
+                        if(color == 4){
+                            Log.i(TAG + " Linefollower", String.format("Following Black Line"));
+                        }else{
+                            last_color_time_interval = System.currentTimeMillis() - last_color_time;
+                            last_color_time = System.currentTimeMillis();
+                            if (color == last_color) {
+                                Log.i(TAG + " Linefollower", String.format("RGB_temp skip, color = %d, last_color_time_interval =" + last_color_time_interval, color));
+                            } else {
+                                RGB_temp.add(color);
+                                last_color = color;
+                                Log.i(TAG + " Linefollower", String.format("RGB_temp add, color = %d, last_color_time_interval =" + last_color_time_interval, color));
+                            }
                         }
                     }
-                }
-                if (RGB_temp.size() == 3) {
-                    for (int i = 0; i < RGB_temp.size(); i++)
-                        color_tmp = color_tmp + RGB_temp.get(i);
-                    Log.i(TAG+" Linefollower", String.format("RGB_temp == 3, New behavior, color_tmp = %s ", color_tmp));
-                    if (Objects.equals(color_tmp, "323")) behavior = Stop;
-                    if (Objects.equals(color_tmp, "232")) behavior = UTurn;
-                    if (Objects.equals(color_tmp, "212")) behavior = Right;
-                    if (Objects.equals(color_tmp, "313")) behavior = Left;
-                    RGB_temp.clear();
-                    last_color = 0;
-                    color_tmp = "";
-                }
-            }
-            /////////////////////////////////////////////////Behavior Content/////////////////////////////////////
-            p_sensor = getUpdatePValue(p_sensor);
-            p_sensor_nor = normalizePValue(p_sensor);
-            Log.i(TAG+ " Linefollower", String.format("behavior = %s, pr, pl = %.3f, %.3f",behavior ,p_sensor_nor.pr, p_sensor_nor.pl));
-            switch (behavior) {
-                case LineFollowing:
-                    lineFollower(p_sensor);
-                    break;
-                case Stop:
-                    setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
-                    waiting(900);
-                    behavior = LineFollowing;
-                    break;
-                case Left:
-                    if((p_sensor_nor.pr < 0.1f) && (p_sensor_nor.pl < 0.1f)){
-                        setTaskSpaceVel(0.02f, 1.57f, 0.005f , avoidanceMode);
-                        waiting(900);
-                        behavior = LineFollowing;
-                    }else{
-                       lineFollower(p_sensor);
-                    }
-                    break;
-                case Right:
-                    if((p_sensor_nor.pr < 0.1f) && (p_sensor_nor.pl < 0.1f)){
-                        setTaskSpaceVel(0.02f, -1.57f, 0.005f , avoidanceMode);
-                        waiting(900);
-                        behavior = LineFollowing;
-                    }else{
-                        lineFollower(p_sensor);
-                    }
-                    break;
-                case UTurn:
-                    if((p_sensor_nor.pr < 0.1f) && (p_sensor_nor.pl < 0.1f)){
-                        setTaskSpaceVel(0, 1.57f, 0.005f , avoidanceMode);
-                        waiting(1900);
-                        behavior = LineFollowing;
-                    }else{
-                        lineFollower(p_sensor);
-                    }
-                    break;
-            }
-            //////////////////////////////Finish//////////////////////////////////
-            if(!lineFollowing_flag){
-                setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
-                break;
-            }
-            waiting(20);
-        }
-        return e_rtn.Pass;
-    }
 
-    public void waiting(long msec){
-        try {
-            Thread.sleep(msec);
-        } catch (InterruptedException e1) {
-            e1.printStackTrace();
+                    if (RGB_temp.size() == 3) {
+                        for (int i = 0; i < RGB_temp.size(); i++)
+                            color_tmp = color_tmp + RGB_temp.get(i);
+                        Log.i(TAG+" Linefollower", String.format("RGB_temp == 3, New behavior, color_tmp = %s ", color_tmp));
+                        switch (color_tmp){
+                            case "323": behavior = Stop; break;
+                            case "232": behavior = UTurn; break;
+                            case "212": behavior = Right; break;
+                            case "313": behavior = Left; break;
+                        }
+                        RGB_temp.clear();
+                        last_color = 0;
+                        color_tmp = "";
+                    }
+                }
+                /////////////////////////////////////////////////Behavior Content/////////////////////////////////////
+                p_sensor = getUpdatePValue(p_sensor);
+                p_sensor_nor = normalizePValue(p_sensor);
+                Log.i(TAG+ " Linefollower", String.format("behavior = %s, pr, pl = %.3f, %.3f",behavior ,p_sensor_nor.pr, p_sensor_nor.pl));
+                switch (behavior) {
+                    case LineFollowing:
+                        lineFollower(p_sensor);
+                        break;
+                    case Stop:
+                        setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
+                        Thread.sleep(900);
+                        behavior = LineFollowing;
+                        break;
+                    case Left:
+                        if((p_sensor_nor.pr < 0.1f) && (p_sensor_nor.pl < 0.1f)){
+                            setTaskSpaceVel(0.02f, 1.57f, 0.005f , avoidanceMode);
+                            Thread.sleep(900);
+                            behavior = LineFollowing;
+                        }else{
+                           lineFollower(p_sensor);
+                        }
+                        break;
+                    case Right:
+                        if((p_sensor_nor.pr < 0.1f) && (p_sensor_nor.pl < 0.1f)){
+                            setTaskSpaceVel(0.02f, -1.57f, 0.005f , avoidanceMode);
+                            Thread.sleep(900);
+                            behavior = LineFollowing;
+                        }else{
+                            lineFollower(p_sensor);
+                        }
+                        break;
+                    case UTurn:
+                        if((p_sensor_nor.pr < 0.1f) && (p_sensor_nor.pl < 0.1f)){
+                            setTaskSpaceVel(0, 1.57f, 0.005f , avoidanceMode);
+                            Thread.sleep(1900);
+                            behavior = LineFollowing;
+                        }else{
+                            lineFollower(p_sensor);
+                        }
+                        break;
+                }
+                //////////////////////////////Finish//////////////////////////////////
+                if(!lineFollowing_flag){
+                    break;
+                }
+                Thread.sleep(20);
+            }
+        } catch (InterruptedException e) {
+            e.printStackTrace();
         }
+        setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
+        return e_rtn.Pass;
     }
 
     public void lineFollower(ProximitySensor p_sensor){
