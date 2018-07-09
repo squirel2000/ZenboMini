@@ -34,7 +34,9 @@ public class StatusParser {
 
     private final static int CALIBRATION_VALUE_SIZE = 5;
 
-    private final static int COLOR_RAWDATA_SIZE = 9;
+    private final static int COLOR_CALIBRATED_DATA_SIZE = 9;
+
+    private final static int COLOR_RAW_DATA_SIZE = 9;
 
     /**
      * the ID of status from MCU
@@ -53,11 +55,13 @@ public class StatusParser {
 
     private final static int CALIBRATION_VALUE = 0x18;
 
-    private final static int COLOR_RAWDATA = 0x24;
+    private final static int COLOR_CALIBRATED_DATA = 0x24;
+
+    private final static int COLOR_RAW_DATA = 0x25;
 
     private static final int receivedSensorDataSize = 50;
 
-    private static final int receivedSensorDataSizeTemp = 59;
+    private static final int receivedSensorDataSizeTemp = 68;
 
     private static int[] StatusData = new int[receivedSensorDataSize];
 
@@ -163,14 +167,24 @@ public class StatusParser {
 //                        index = iRawData;
 ////                    Log.i(TAG,String.format("CALIBRATION_VALUE DONE..."));
 //                        break;
-                case COLOR_RAWDATA:
+                case COLOR_CALIBRATED_DATA:
                     iRawData = index + 2;
                     segPacketSize = 1;
-                    for(int i = 0; i < COLOR_RAWDATA_SIZE; i++){
+                    for(int i = 0; i < COLOR_CALIBRATED_DATA_SIZE; i++){
                             FirmwareInfo[e_MCUIndex.Color_Center_Red + i] = statusParser(mBuffer, segPacketSize, iRawData);
                             iRawData += segPacketSize;
                         }
                         index = iRawData;
+                    break;
+
+                case COLOR_RAW_DATA:
+                    iRawData = index + 2;
+                    segPacketSize = 4;
+                    for(int i = 0; i < COLOR_RAW_DATA_SIZE; i++){
+                        FirmwareInfo[e_MCUIndex.Color_Center_Raw_Red + i] = statusParser(mBuffer, segPacketSize, iRawData);
+                        iRawData += segPacketSize;
+                    }
+                    index = iRawData;
                     break;
                 default:
                     if (index < mBuffer.length - 1) {
