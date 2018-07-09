@@ -94,19 +94,13 @@ public class MotionAPI implements SensorListener {
      */
     private float DummyOdometryX = 0, DummyOdometryY = 0, DummyOdometryTheta = 0;
 
+
     /**
      * Creates a MotionAPI with the arguments
      *
      * @param context             scene of the app
      * @param robotControlManager communication interface to mcu in order to send command
      */
-    /**
-     * LineFollowing Flag & Parameter
-     */
-    private boolean lineFollowing_flag = true;
-    private ParamLineTracking sParamLineTracking = new ParamLineTracking();
-    ////////////////////////////////////////////////////
-
     public MotionAPI(Context context, RobotControlManager robotControlManager) {
         this.mContext = context;
         this.mRobotControlManager = robotControlManager;
@@ -325,7 +319,7 @@ public class MotionAPI implements SensorListener {
             safetyStatus = ctrlBaseVelRearSafety;
 
         if (safetyStatus) {
-            result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.REMOTE_CTRL_BASE);
+            result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL);
             if (AvoidMode == e_AvoidMode.ByPass && result == e_rtn.Avoidance)
                 result = e_rtn.Pass; // Filter Normal-avoid mode caused by Stop function called from coordinator
 
@@ -893,6 +887,14 @@ public class MotionAPI implements SensorListener {
         return e_rtn.Pass;
     }
 
+
+
+    /**
+     * LineFollowing Flag & Parameter
+     */
+    private boolean lineFollowing_flag = true;
+    private ParamLineTracking sParamLineTracking = new ParamLineTracking();
+
     /**
      * calLineFollower
      *
@@ -975,8 +977,8 @@ public class MotionAPI implements SensorListener {
     }
 
     private int startLineFollower(float refDistance, float refIntensity, int avoidanceMode) {
-        //TODO LeoCY implement here
         Log.i(TAG, String.format("StartLineFollower"));
+        int result = e_rtn.Pass;
         lineFollowing_flag = true;
         final String LineFollowing = "LineFollowing", Right = "Right", Left = "Left", Stop = "Stop", UTurn = "UTurn";
         boolean on_line_flag = true;
@@ -1000,10 +1002,11 @@ public class MotionAPI implements SensorListener {
                     rgb = getRGB(rgb_raw);
                     hsl = getHSL(rgb);
                     color = recognizeColor(hsl);
-                    /////////////////////////////////////////Safty Check/////////////////////////////////////////////
+                    /////////////////////////////////////////Check timeout/////////////////////////////////////////////
                     if (System.currentTimeMillis() - last_on_line_time > 3000){
                         Log.i(TAG + " Linefollower", String.format("Time out and stop because can not follow line 3 secs" ));
                         lineFollowing_flag =false;
+                        result = e_rtn.FailTrackLineTimeOut;
                         break;
                     }
                     /////////////////////////////////////////Decide Behavior/////////////////////////////////////////
@@ -1048,9 +1051,15 @@ public class MotionAPI implements SensorListener {
                 p_sensor = getUpdatePValue(p_sensor);
                 p_sensor_nor = normalizePValue(p_sensor);
                 Log.i(TAG+ " Linefollower", String.format("behavior = %s, pr, pl = %.3f, %.3f",behavior ,p_sensor_nor.pr, p_sensor_nor.pl));
+                float vx = 0.0f, vz = 0.0f, error_pr_pl = 0.0f;
                 switch (behavior) {
                     case LineFollowing:
-                        lineFollower(p_sensor);
+                        if (p_sensor.changed == true) {
+                            error_pr_pl = p_sensor_nor.pr - p_sensor_nor.pl;
+                            vx = sParamLineTracking.vel_vx[sParamLineTracking.e_max] * generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
+                            vz = sParamLineTracking.vel_vz[sParamLineTracking.e_max] * generateVz(error_pr_pl, sParamLineTracking.w_std * 3.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
+                            Log.i(TAG +" Linefollower", String.format("linefollowing : (vx, vz, pr, pl, error) = (%.3f, %.3f, %.3f, %.3f, %.3f)", vx, vz, p_sensor_nor.pr, p_sensor_nor.pl, error_pr_pl ));
+                        }
                         break;
                     case Stop:
                         setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
@@ -1063,7 +1072,12 @@ public class MotionAPI implements SensorListener {
                             Thread.sleep(900);
                             behavior = LineFollowing;
                         }else{
-                           lineFollower(p_sensor);
+                            if (p_sensor.changed == true) {
+                                error_pr_pl = p_sensor_nor.pr - p_sensor_nor.pl;
+                                vx = sParamLineTracking.vel_vx[sParamLineTracking.e_max] * generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
+                                vz = sParamLineTracking.vel_vz[sParamLineTracking.e_max] * generateVz(error_pr_pl, sParamLineTracking.w_std * 3.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
+                                Log.i(TAG +" Linefollower", String.format("linefollowing : (vx, vz, pr, pl, error) = (%.3f, %.3f, %.3f, %.3f, %.3f)", vx, vz, p_sensor_nor.pr, p_sensor_nor.pl, error_pr_pl ));
+                            }
                         }
                         break;
                     case Right:
@@ -1072,7 +1086,12 @@ public class MotionAPI implements SensorListener {
                             Thread.sleep(900);
                             behavior = LineFollowing;
                         }else{
-                            lineFollower(p_sensor);
+                            if (p_sensor.changed == true) {
+                                error_pr_pl = p_sensor_nor.pr - p_sensor_nor.pl;
+                                vx = sParamLineTracking.vel_vx[sParamLineTracking.e_max] * generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
+                                vz = sParamLineTracking.vel_vz[sParamLineTracking.e_max] * generateVz(error_pr_pl, sParamLineTracking.w_std * 3.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
+                                Log.i(TAG +" Linefollower", String.format("linefollowing : (vx, vz, pr, pl, error) = (%.3f, %.3f, %.3f, %.3f, %.3f)", vx, vz, p_sensor_nor.pr, p_sensor_nor.pl, error_pr_pl ));
+                            }
                         }
                         break;
                     case UTurn:
@@ -1081,10 +1100,23 @@ public class MotionAPI implements SensorListener {
                             Thread.sleep(1900);
                             behavior = LineFollowing;
                         }else{
-                            lineFollower(p_sensor);
+                            if (p_sensor.changed == true) {
+                                error_pr_pl = p_sensor_nor.pr - p_sensor_nor.pl;
+                                vx = sParamLineTracking.vel_vx[sParamLineTracking.e_max] * generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
+                                vz = sParamLineTracking.vel_vz[sParamLineTracking.e_max] * generateVz(error_pr_pl, sParamLineTracking.w_std * 3.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
+                                Log.i(TAG +" Linefollower", String.format("linefollowing : (vx, vz, pr, pl, error) = (%.3f, %.3f, %.3f, %.3f, %.3f)", vx, vz, p_sensor_nor.pr, p_sensor_nor.pl, error_pr_pl ));
+                            }
                         }
                         break;
                 }
+
+                ///////////////////////////////////////// setTaskSpaceVel safty Check /////////////////////////////////////////////
+                result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL);
+                if (result < e_rtn.Initial)
+                    break;
+                else
+                    setTaskSpaceVel(vx, vz, (0.005f+0.145f*Math.abs(error_pr_pl)), 0);
+
                 //////////////////////////////Finish//////////////////////////////////
                 if(!lineFollowing_flag){
                     break;
@@ -1095,20 +1127,27 @@ public class MotionAPI implements SensorListener {
             e.printStackTrace();
         }
         setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
+        return result;
+    }
+
+    public int stopLineFollowerBridge() {
+        return stopLineFollower();
+    }
+
+    /**
+     * Stop robot following line
+     *
+     * @return
+     */
+    private int stopLineFollower() {
+        lineFollowing_flag = false;
+        Log.i(TAG, String.format("StopLineFollower"));
+        setTaskSpaceVel(0.0f, 0.0f, 0.0f, 1);
         return e_rtn.Pass;
     }
 
-    public void lineFollower(ProximitySensor p_sensor){
-        ProximitySensor p_sensor_nor = normalizePValue(p_sensor);
-        if (p_sensor.changed == true) {
-            float error_pr_pl = p_sensor_nor.pr - p_sensor_nor.pl;
-            float vx = sParamLineTracking.vel_vx[sParamLineTracking.e_max] * generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
-            float vz = sParamLineTracking.vel_vz[sParamLineTracking.e_max] * generateVz(error_pr_pl, sParamLineTracking.w_std * 3.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
-            setTaskSpaceVel(vx, vz, (0.005f+0.145f*Math.abs(error_pr_pl)), 0);
-            Log.i(TAG +" Linefollower", String.format("linefollowing : (vx, vz, pr, pl, error) = (%.3f, %.3f, %.3f, %.3f, %.3f)", vx, vz, p_sensor_nor.pr, p_sensor_nor.pl, error_pr_pl ));
-        }
-    }
 
+    //TODO: LeoCY need to refine ***************************************
     public ProximitySensor normalizePValue(ProximitySensor p_sensor) {
         ProximitySensor p_sensor_nor = new ProximitySensor();
         p_sensor_nor.pr = (p_sensor.pr - sParamLineTracking.param_boundary[sParamLineTracking.e_br]) * ((sParamLineTracking.param_boundary[sParamLineTracking.e_g0] - sParamLineTracking.param_boundary[sParamLineTracking.e_b0]) / (sParamLineTracking.param_boundary[sParamLineTracking.e_gr] - sParamLineTracking.param_boundary[sParamLineTracking.e_br]));
@@ -1252,24 +1291,6 @@ public class MotionAPI implements SensorListener {
         return color;
     }
 
-    public int stopLineFollowerBridge() {
-        return stopLineFollower();
-    }
-
-    /**
-     * Stop robot following line
-     *
-     * @return
-     */
-    private int stopLineFollower() {
-
-        //TODO LeoCY implement here
-        lineFollowing_flag = false;
-        Log.i(TAG, String.format("StopLineFollower"));
-        setTaskSpaceVel(0.0f, 0.0f, 0.0f, 1);
-        return e_rtn.Pass;
-    }
-
     public class ProximitySensor {
         boolean changed = false;
         float pl = 0.0f;
@@ -1324,6 +1345,9 @@ public class MotionAPI implements SensorListener {
         float [] param_boundary = {0.70f, 0.72f, 6.00f, 6.50f, 1.00f, 0.00f};
 
     }
+    //TODO: LeoCY need to refine ***************************************
+
+
 
     /**
      * Parameter setting or key-in commands w/o defined APIs

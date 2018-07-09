@@ -86,6 +86,9 @@ public class e_rtn {
     public static final int FailFollowUser_Safety = -202;
 
     // Follow Line
+    public static final int FailTrackLineTimeOut = -301;
+    public static final int FailLineDifference = -302;
+    public static final int FailNotCalibration = -303;
 
     // CtrlBaseVel
     public static final int FailCtrlBaseVel_Safety = -401;
