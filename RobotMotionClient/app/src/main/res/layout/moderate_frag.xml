@@ -29,7 +29,6 @@
             android:textSize="20dp"
             android:hint="Command Info."
             android:gravity="center_horizontal"/>
-
         <TableRow
             android:layout_width="match_parent"
             android:layout_height="match_parent"

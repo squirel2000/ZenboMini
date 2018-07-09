@@ -1,7 +1,9 @@
 package com.asus.robotmotionclient;
 
+
 import android.content.DialogInterface;
 import android.os.Bundle;
+
 import android.os.RemoteException;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.AlertDialog;
@@ -16,6 +18,7 @@ import android.widget.TextView;
 
 import com.asus.robotmotionclient.listener.ServiceConnectListener;
 import com.asus.robotmotionservicebeta.IMotionControl;
+
 
 /**
  * Created by Justin_Liang on 2018/5/10.
