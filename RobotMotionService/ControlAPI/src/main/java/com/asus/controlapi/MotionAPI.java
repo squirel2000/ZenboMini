@@ -223,7 +223,7 @@ public class MotionAPI implements SensorListener {
      * @param AvoidMode
      * @return
      */
-    private int setTaskSpaceVel(float Vel, float Omega, float time, int AvoidMode) {
+    public int setTaskSpaceVel(float Vel, float Omega, float time, int AvoidMode) {
         short CmdID = e_CmdID.TaskSpaceVelCtrl;
         if (time < 0.005) time = 0.005f;   // If time = 0.0f, the robot may not stop 2017/03/21
         short[] targetPose = new short[]{(short) (Vel * MCU_UNIT_M), (short) (Math.toDegrees(Omega) * MCU_UNIT_DEG), (short) (time * MCU_UNIT_MSEC), (short) AvoidMode};
@@ -830,19 +830,51 @@ public class MotionAPI implements SensorListener {
     }
 
     private float calibrationLineFollower(int color, float refIntensity, int avoidanceMode) {
-        switch (color){
-            case 0 :
-                //calibration black tape
-                sParamLineTracking.param_boundary[sParamLineTracking.e_bl] = SensorData[e_Sensor.DropIR_Rate_L70];
-                sParamLineTracking.param_boundary[sParamLineTracking.e_br] = SensorData[e_Sensor.DropIR_Rate_R70];
-                break;
-            case 1 :
-                //calibration white floor
-                sParamLineTracking.param_boundary[sParamLineTracking.e_gl] = SensorData[e_Sensor.DropIR_Rate_L70];
-                sParamLineTracking.param_boundary[sParamLineTracking.e_gr] = SensorData[e_Sensor.DropIR_Rate_R70];
-                break;
+        byte[] iCmdWhiteData0 =  {0x14, 0x00, (byte) 0xD4, 0x03};//980
+        byte[] iCmdWhiteData1 =  {0x14, 0x01, (byte) 0xD4, 0x03};
+        byte[] iCmdWhiteData2 =  {0x14, 0x02, (byte) 0xD4, 0x03};
+        byte[] iCmdBlackData0 =  {0x16, 0x00, 0x22, 0x00};//34
+        byte[] iCmdBlackData1 =  {0x16, 0x01, 0x22, 0x00};
+        byte[] iCmdBlackData2 =  {0x16, 0x02, 0x22, 0x00};
+        try {
+            switch (color){
+                case 0:
+                    sendRawDataBridge(0x40, iCmdWhiteData0);
+                    Thread.sleep(20);
+                    sendRawDataBridge(0x40, iCmdWhiteData1);
+                    Thread.sleep(20);
+                    sendRawDataBridge(0x40, iCmdWhiteData2);
+                    Thread.sleep(20);
+
+                    Log.i(TAG+" calLineFollowing", "WhiteData");
+                    break;
+                case 1:
+                    sendRawDataBridge(0x40, iCmdBlackData0);
+                    Thread.sleep(20);
+                    sendRawDataBridge(0x40, iCmdBlackData1);
+                    Thread.sleep(20);
+                    sendRawDataBridge(0x40, iCmdBlackData2);
+                    Thread.sleep(20);
+                    Log.i(TAG+" calLineFollowing", "BlackData");
+                    break;
+            }
+        } catch (RemoteException | InterruptedException e) {
+                e.printStackTrace();
         }
-        return (SensorData[e_Sensor.DropIR_Rate_L70] + SensorData[e_Sensor.DropIR_Rate_R70] / 2);
+        return 1;
+//        switch (color){
+//            case 0 :
+//                //calibration black tape
+//                sParamLineTracking.param_boundary[sParamLineTracking.e_bl] = SensorData[e_Sensor.DropIR_Rate_L70];
+//                sParamLineTracking.param_boundary[sParamLineTracking.e_br] = SensorData[e_Sensor.DropIR_Rate_R70];
+//                break;
+//            case 1 :
+//                //calibration white floor
+//                sParamLineTracking.param_boundary[sParamLineTracking.e_gl] = SensorData[e_Sensor.DropIR_Rate_L70];
+//                sParamLineTracking.param_boundary[sParamLineTracking.e_gr] = SensorData[e_Sensor.DropIR_Rate_R70];
+//                break;
+//        }
+//        return (SensorData[e_Sensor.DropIR_Rate_L70] + SensorData[e_Sensor.DropIR_Rate_R70] / 2);
     }
 
 
@@ -892,6 +924,7 @@ public class MotionAPI implements SensorListener {
      * @param avoidanceMode
      * @return
      */
+    LineFollower mLineFollower = new LineFollower();
 
     public int startLineFollowerBridge(float refDistance, float refIntensity, int avoidanceMode) {
         return startLineFollower(refDistance, refIntensity, avoidanceMode);
@@ -911,7 +944,7 @@ public class MotionAPI implements SensorListener {
         String behavior = "LineFollowing", color_tmp = "";
         // init ProximitySensor
         ProximitySensor p_sensor = new ProximitySensor();
-        ProximitySensor p_sensor_nor ;
+        ProximitySensor p_sensor_nor = new ProximitySensor();
         try {
             while (lineFollowing_flag) {
                 ////////////////////////////////////////RGB Calibration & RGB to HSL & RecognizeColor//////////////////////////////////////////////
@@ -1175,31 +1208,13 @@ public class MotionAPI implements SensorListener {
         return color;
     }
 
-    public int stopLineFollowerBridge() {
-        return stopLineFollower();
-    }
-
-    /**
-     * Stop robot following line
-     *
-     * @return
-     */
-    private int stopLineFollower() {
-
-        //TODO LeoCY implement here
-        lineFollowing_flag = false;
-        Log.i(TAG, String.format("StopLineFollower"));
-        setTaskSpaceVel(0.0f, 0.0f, 0.0f, 1);
-        return e_rtn.Pass;
-    }
-
     public class ProximitySensor {
         boolean changed = false;
         float pl = 0.0f;
         float pr = 0.0f;
     }
 
-    public class RGBSensor {
+    public static class RGBSensor {
         String name = "Null";// Center, Left, Right
         boolean changed = false;
         float r = 0.0f;
@@ -1245,7 +1260,23 @@ public class MotionAPI implements SensorListener {
         // BR = 0.70f, BL = 0.72f, GR = 6.00f, GL = 6.50f, G0 = 1.00f, B0 = 0.00f;  tape K2
         // BR = 0.90f, BL = 0.90f, GR = 10.00f, GL = 10.70f, G0 = 1.00f, B0 = 0.00f; paper
         float [] param_boundary = {0.70f, 0.72f, 6.00f, 6.50f, 1.00f, 0.00f};
+    }
+    public int stopLineFollowerBridge() {
+        return stopLineFollower();
+    }
 
+    /**
+     * Stop robot following line
+     *
+     * @return
+     */
+    private int stopLineFollower() {
+
+        //TODO LeoCY implement here
+        lineFollowing_flag = false;
+        Log.i(TAG, String.format("StopLineFollower"));
+        setTaskSpaceVel(0.0f, 0.0f, 0.0f, 1);
+        return e_rtn.Pass;
     }
 
     /**

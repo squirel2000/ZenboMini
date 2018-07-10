@@ -65,7 +65,7 @@ public class e_MCUIndex {
     public static final int Color_Left_Blue = 55;
     public static final int Color_Right_Red = 56;
     public static final int Color_Right_Green = 57;
-    public static final int Color_Rightr_Blue = 58;
+    public static final int Color_Right_Blue = 58;
 
     /* The following items are for color sensor raw data check temporarily */
     public static final int Color_Center_Raw_Red = 59;
@@ -76,6 +76,6 @@ public class e_MCUIndex {
     public static final int Color_Left_Raw_Blue = 64;
     public static final int Color_Right_Raw_Red = 65;
     public static final int Color_Right_Raw_Green = 66;
-    public static final int Color_Rightr_Raw_Blue = 67;
+    public static final int Color_Right_Raw_Blue = 67;
 
 }

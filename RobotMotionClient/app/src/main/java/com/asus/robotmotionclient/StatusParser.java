@@ -139,34 +139,34 @@ public class StatusParser {
 //                        index = iRawData;
 ////                    Log.i(TAG,String.format("CONTROLLER_PID DONE..."));
 //                        break;
-//                    case CALIBRATION_VALUE:
-//                        iRawData = index + 2;
-//                        segPacketSize = 1;
-//                        for(int i = 0; i < (CALIBRATION_VALUE_SIZE - 1); i++){
-//                            if(i < 3){
-//                                FirmwareInfo[e_MCUIndex.CalibrationType + i] = statusParser(mBuffer, segPacketSize, iRawData);
-//                                iRawData += segPacketSize;
-//                            }else{
-//                                int dataLowPart = statusParser(mBuffer, segPacketSize, iRawData);
-//                                int dataHighPart = statusParser(mBuffer, segPacketSize, iRawData + 1);
-//                                if(dataLowPart < 0) {
-//                                    if (dataHighPart < 0)
-//                                        FirmwareInfo[e_MCUIndex.CalibrationType + i] = (dataLowPart + 256) + (dataHighPart + 256) * 256;
-//                                    else
-//                                        FirmwareInfo[e_MCUIndex.CalibrationType + i] = (dataLowPart + 256) + dataHighPart * 256;
-//                                }
-//                                else {
-//                                    if (dataHighPart < 0)
-//                                        FirmwareInfo[e_MCUIndex.CalibrationType + i] = dataLowPart + (dataHighPart + 256) * 256;
-//                                    else
-//                                        FirmwareInfo[e_MCUIndex.CalibrationType + i] = dataLowPart + dataHighPart * 256;
-//                                }
-//                                iRawData += segPacketSize * 2;
-//                            }
-//                        }
-//                        index = iRawData;
-////                    Log.i(TAG,String.format("CALIBRATION_VALUE DONE..."));
-//                        break;
+                    case CALIBRATION_VALUE:
+                        iRawData = index + 2;
+                        segPacketSize = 1;
+                        for(int i = 0; i < (CALIBRATION_VALUE_SIZE - 1); i++){
+                            if(i < 3){
+                                FirmwareInfo[e_MCUIndex.CalibrationType + i] = statusParser(mBuffer, segPacketSize, iRawData);
+                                iRawData += segPacketSize;
+                            }else{
+                                int dataLowPart = statusParser(mBuffer, segPacketSize, iRawData);
+                                int dataHighPart = statusParser(mBuffer, segPacketSize, iRawData + 1);
+                                if(dataLowPart < 0) {
+                                    if (dataHighPart < 0)
+                                        FirmwareInfo[e_MCUIndex.CalibrationType + i] = (dataLowPart + 256) + (dataHighPart + 256) * 256;
+                                    else
+                                        FirmwareInfo[e_MCUIndex.CalibrationType + i] = (dataLowPart + 256) + dataHighPart * 256;
+                                }
+                                else {
+                                    if (dataHighPart < 0)
+                                        FirmwareInfo[e_MCUIndex.CalibrationType + i] = dataLowPart + (dataHighPart + 256) * 256;
+                                    else
+                                        FirmwareInfo[e_MCUIndex.CalibrationType + i] = dataLowPart + dataHighPart * 256;
+                                }
+                                iRawData += segPacketSize * 2;
+                            }
+                        }
+                        index = iRawData;
+//                    Log.i(TAG,String.format("CALIBRATION_VALUE DONE..."));
+                        break;
                 case COLOR_CALIBRATED_DATA:
                     iRawData = index + 2;
                     segPacketSize = 1;
