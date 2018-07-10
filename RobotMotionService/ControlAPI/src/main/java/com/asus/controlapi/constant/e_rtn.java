@@ -66,6 +66,14 @@ public class e_rtn {
     public static final int FailDropIR_RecoverFail = -117;
     public static final int FailDropIR_LR45 = -118;
 
+    public static final int FailDropIR_FR = -120;
+    public static final int FailDropIR_FL = -121;
+    public static final int FailDropIR_FC = -122;
+    public static final int FailDropIR_FRC = -123;
+    public static final int FailDropIR_FLC = -124;
+    public static final int FailDropIR_FRL = -125;
+    public static final int FailDropIR_FRLC = -126;    // FR, FL and FC are detected at the same time
+
     // Docking error code
     public static final int FailDocking_3Times = -150;
     public static final int FailDocking_Timeout = -151;
@@ -76,6 +84,14 @@ public class e_rtn {
     // Follow User
     public static final int WarnFollowUser_Obstacle = -201; // It's only a warning hint instead of a fail case.
     public static final int FailFollowUser_Safety = -202;
+
+    // Follow Line
+    public static final int FailTrackLineTimeOut = -301;
+    public static final int FailLineDifference = -302;
+    public static final int FailNotCalibration = -303;
+
+    // CtrlBaseVel
+    public static final int FailCtrlBaseVel_Safety = -401;
 
     // Over Temperature (OT)
     public static final int OT_Neck_Yaw = -501;

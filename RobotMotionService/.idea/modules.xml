@@ -4,6 +4,7 @@
     <modules>
       <module fileurl="file://$PROJECT_DIR$/ControlAPI/ControlAPI.iml" filepath="$PROJECT_DIR$/ControlAPI/ControlAPI.iml" />
       <module fileurl="file://$PROJECT_DIR$/RobotAPI/RobotAPI.iml" filepath="$PROJECT_DIR$/RobotAPI/RobotAPI.iml" />
+      <module fileurl="file://D:\Zenbo\ZenboMini\RobotMotionService\RobotAPI\RobotAPI.iml" filepath="D:\Zenbo\ZenboMini\RobotMotionService\RobotAPI\RobotAPI.iml" />
       <module fileurl="file://$PROJECT_DIR$/RobotMotionService.iml" filepath="$PROJECT_DIR$/RobotMotionService.iml" />
       <module fileurl="file://$PROJECT_DIR$/app/app.iml" filepath="$PROJECT_DIR$/app/app.iml" />
     </modules>

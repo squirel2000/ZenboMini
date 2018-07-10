@@ -23,6 +23,7 @@ public class TrackFollowUser {
     MotionUtil mMotionUtil = new MotionUtil();
     private float[] SensorData;
 
+    public final static float[] SonarUpperBound = {0.45f, 0.45f, 0.45f};
     private final static float DIST_DRIVE = 1.0f, DIST_STOP = 0.85f;    // = Dist_Threshold
     private final static int e_Yaw = 0, e_Pitch = 1, e_Wheel_L = 0, e_Wheel_R = 1, e_Task_Vel = 0, e_Task_Omega = 1;
 

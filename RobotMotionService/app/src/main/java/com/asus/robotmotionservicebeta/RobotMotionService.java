@@ -83,8 +83,8 @@ public class RobotMotionService extends Service implements SensorEventListener {
         }
 
         @Override
-        public int ctrlNeckJoint(float yawAngle, float yawTime, float pitchAngle, float pitchTime) throws RemoteException {
-            return mMotionAPI.ctrlNeckJointBridge(yawAngle, yawTime, pitchAngle, pitchTime);
+        public int ctrlNeckJoint(float pitchAngle, float pitchTime) throws RemoteException {
+            return mMotionAPI.ctrlNeckJointBridge(pitchAngle, pitchTime);
         }
 
         @Override
@@ -99,12 +99,12 @@ public class RobotMotionService extends Service implements SensorEventListener {
 
         @Override
         public int remoteCtrlBase(int dir, int avoidanceMode) throws RemoteException {
-            return 0;
+            return mMotionAPI.remoteCtrlBaseBridge(dir, avoidanceMode);
         }
 
         @Override
-        public int ctrlNeckVel(float yawVel, float pitchVel) throws RemoteException {
-            return mMotionAPI.ctrlNeckVelBridge(yawVel, pitchVel);
+        public int ctrlNeckVel(float pitchVel) throws RemoteException {
+            return mMotionAPI.ctrlNeckVelBridge(pitchVel);
         }
 
         @Override
@@ -120,16 +120,10 @@ public class RobotMotionService extends Service implements SensorEventListener {
                 case DOWN:
                     pitchVel = -stepPitchVel;
                     break;
-                case LEFT:
-                    yawVel = stepYawVel;
-                    break;
-                case RIGHT:
-                    yawVel = -stepYawVel;
-                    break;
                 default:
                     break;
             }
-            return mMotionAPI.ctrlNeckVelBridge(yawVel, pitchVel);
+            return mMotionAPI.ctrlNeckVelBridge(pitchVel);
         }
 
         @Override
@@ -162,17 +156,6 @@ public class RobotMotionService extends Service implements SensorEventListener {
         @Override
         public int controlSpecificActionStop(boolean CanStop) throws RemoteException {
             return mMotionAPI.controlSpecificActionStopBridge(CanStop);
-        }
-
-        @Override
-
-        public float calibrationLineFollower(int color, float refIntensity, int avoidanceMode) throws RemoteException {
-            return mMotionAPI.calLineFollowerBridge(color, refIntensity, avoidanceMode);
-        }
-
-        @Override
-        public float initLineFollower(int color, float refIntensity, int avoidanceMode) throws RemoteException {
-            return mMotionAPI.initLineFollowerBridge(color, refIntensity, avoidanceMode);
         }
 
         public int trackUser(float cvYawAngle, float cvPitchAngle, boolean ACFlag) throws RemoteException {
@@ -269,6 +252,11 @@ public class RobotMotionService extends Service implements SensorEventListener {
         }
 
         @Override
+        public float initLineFollower(int color, float refIntensity, int avoidanceMode) throws RemoteException {
+            return mMotionAPI.initLineFollowerBridge(color, refIntensity, avoidanceMode);
+        }
+
+        @Override
         public int startLineFollower(float refDistance, float refIntensity, int avoidanceMode) throws RemoteException {
             return mMotionAPI.startLineFollowerBridge(refDistance, refIntensity, avoidanceMode);
         }
@@ -276,6 +264,11 @@ public class RobotMotionService extends Service implements SensorEventListener {
         @Override
         public int stopLineFollower() throws RemoteException {
             return mMotionAPI.stopLineFollowerBridge();
+        }
+
+        @Override
+        public float calibrationLineFollower(int color, float refIntensity, int avoidanceMode) throws RemoteException {
+            return mMotionAPI.calLineFollowerBridge(color, refIntensity, avoidanceMode);
         }
 
         @Override
