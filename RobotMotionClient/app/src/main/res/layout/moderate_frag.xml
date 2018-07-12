@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
               xmlns:tools="http://schemas.android.com/tools"
               android:orientation="vertical"
               android:layout_width="match_parent"
               android:layout_height="match_parent">
 
     <LinearLayout
-        android:layout_width="1264dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingTop="20dp"
@@ -18,7 +18,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:id="@+id/txtStatusUpdate"
-            android:textSize="20dp"
+            android:textSize="@dimen/text_size"
             android:hint="Status Update"
             android:gravity="center_horizontal"/>
 
@@ -26,19 +26,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:id="@+id/txtCommandInfo"
-            android:textSize="20dp"
+            android:textSize="@dimen/text_size"
             android:hint="Command Info."
             android:gravity="center_horizontal"/>
+
         <TableRow
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:paddingBottom="10dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="CtrlNeckJoints: "
-                android:textSize="20dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <EditText
                 android:id="@+id/edtYawAngle"
@@ -84,6 +85,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Neck(yaw,t,Pitch,t)"
+                android:textSize="@dimen/text_size"
                 android:id="@+id/btnNeckCtrl"
                 android:layout_weight="1"/>
 
@@ -98,13 +100,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="relMoveTo: "
-                android:textSize="20dp"
+                android:textSize="@dimen/text_size"
                 android:layout_gravity="center_vertical"/>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="20dp"
+                android:textSize="@dimen/text_size"
                 android:text="AvoidMode: "
                 android:layout_gravity="center_vertical"/>
 
@@ -121,22 +123,22 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Cycle(s)"
-                android:textSize="20dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <EditText
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:id="@+id/edt_relCycles"
                 android:inputType="numberDecimal"
+                android:layout_weight="1"
                 android:text="1"
-                android:textAlignment="center"
-                android:layout_weight="1"/>
+                android:textAlignment="center"/>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="(x, y, theta, time)"
-                android:textSize="20dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <EditText
                 android:layout_width="wrap_content"
@@ -144,9 +146,9 @@
                 android:id="@+id/edt_relX"
                 android:inputType="numberDecimal|numberSigned"
                 android:text="1.00"
+                android:layout_weight="1"
                 android:singleLine="true"
-                android:textAlignment="center"
-                android:layout_weight="1"/>
+                android:textAlignment="center"/>
 
             <EditText
                 android:layout_width="wrap_content"
@@ -154,9 +156,9 @@
                 android:id="@+id/edt_relY"
                 android:inputType="numberDecimal|numberSigned"
                 android:text="1.00"
+                android:layout_weight="1"
                 android:singleLine="true"
-                android:textAlignment="center"
-                android:layout_weight="1"/>
+                android:textAlignment="center"/>
 
             <EditText
                 android:layout_width="wrap_content"
@@ -164,9 +166,9 @@
                 android:id="@+id/edt_relTheta"
                 android:inputType="numberDecimal|numberSigned"
                 android:text="0.00"
+                android:layout_weight="1"
                 android:singleLine="true"
-                android:textAlignment="center"
-                android:layout_weight="1"/>
+                android:textAlignment="center"/>
 
             <EditText
                 android:layout_width="wrap_content"
@@ -174,42 +176,46 @@
                 android:id="@+id/edt_relTime"
                 android:inputType="numberDecimal|numberSigned"
                 android:text="0.00"
+                android:layout_weight="1"
                 android:singleLine="true"
-                android:textAlignment="center"
-                android:layout_weight="1"/>
+                android:textAlignment="center"/>
 
             <Button
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="MoveTo"
+                android:textSize="@dimen/text_size"
+                android:layout_weight="1"
                 android:id="@+id/btnRelMoveTo"/>
 
             <Button
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="MoveStop"
+                android:textSize="@dimen/text_size"
+                android:layout_weight="1"
                 android:id="@+id/btnRelMoveStop"/>
 
         </TableRow>
 
         <TableRow
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:paddingBottom="10dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Set Base Velocity: "
-                android:textSize="20dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <EditText
                 android:id="@+id/edtVx"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:inputType="numberDecimal|numberSigned"
                 android:singleLine="true"
+                android:layout_weight="1"
                 android:text="0.1"
                 android:textAlignment="center"/>
 
@@ -220,8 +226,8 @@
                 android:inputType="numberDecimal|numberSigned"
                 android:text="0.1"
                 android:singleLine="true"
-                android:textAlignment="center"
-                android:layout_weight="1"/>
+                android:layout_weight="1"
+                android:textAlignment="center"/>
 
             <EditText
                 android:layout_width="wrap_content"
@@ -230,22 +236,24 @@
                 android:inputType="numberDecimal"
                 android:text="0.5"
                 android:singleLine="true"
-                android:textAlignment="center"
-                android:layout_weight="1"/>
+                android:layout_weight="1"
+                android:textAlignment="center"/>
 
             <Button
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Set(vx,wz,time)"
-                android:id="@+id/btnSetBaseVel"
-                android:layout_weight="1"/>
+                android:textSize="@dimen/text_size"
+                android:layout_weight="1"
+                android:id="@+id/btnSetBaseVel"/>
 
             <Button
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="STOP"
-                android:id="@+id/btnStopBase"
-                android:layout_weight="1"/>
+                android:textSize="@dimen/text_size"
+                android:layout_weight="1"
+                android:id="@+id/btnStopBase"/>
 
         </TableRow>
 
@@ -258,22 +266,25 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Follow Obj: "
-                android:textSize="20dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <Button
                 android:layout_width="wrap_content"
-                android:layout_height="60dp"
+                android:layout_height="wrap_content"
                 android:text="Init"
+                android:textSize="@dimen/text_size"
                 android:id="@+id/btnInitFollowObject" />
             <Button
                 android:layout_width="wrap_content"
-                android:layout_height="60dp"
+                android:layout_height="wrap_content"
                 android:text="Follow"
+                android:textSize="@dimen/text_size"
                 android:id="@+id/btnFollowObject" />
             <Button
                 android:layout_width="wrap_content"
-                android:layout_height="60dp"
+                android:layout_height="wrap_content"
                 android:text="Stop"
+                android:textSize="@dimen/text_size"
                 android:id="@+id/btnStopFollowObject" />
         </TableRow>
 
@@ -281,7 +292,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:id="@+id/txtSensorInfo"
-            android:textSize="20dp"
+            android:textSize="@dimen/text_size"
             android:text="Sensor Information"
             android:paddingLeft="10dp"
             android:paddingRight="10dp"
@@ -294,8 +305,8 @@
             <ProgressBar
                 android:id="@+id/progressBar_SonarRight"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="fill_parent"
-                android:layout_height="match_parent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:max="90"
                 android:paddingRight="5dp"/>
@@ -303,7 +314,7 @@
             <ProgressBar
                 android:id="@+id/progressBar_SonarFR"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:max="90"
@@ -312,7 +323,7 @@
             <ProgressBar
                 android:id="@+id/progressBar_SonarFC"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:max="90"
@@ -321,7 +332,7 @@
             <ProgressBar
                 android:id="@+id/progressBar_SonarFL"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:max="90"
@@ -330,7 +341,7 @@
             <ProgressBar
                 android:id="@+id/progressBar_SonarLeft"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:max="90"
@@ -339,7 +350,7 @@
             <ProgressBar
                 android:id="@+id/progressBar_SonarRear"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:max="90"/>
@@ -351,51 +362,51 @@
 
             <TextView
                 android:id="@+id/txtSonarRight"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:paddingLeft="60dp"
-                android:textSize="30dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <TextView
                 android:id="@+id/txtSonarFR"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:paddingLeft="60dp"
-                android:textSize="30dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <TextView
                 android:id="@+id/txtSonarFC"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:paddingLeft="60dp"
-                android:textSize="30dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <TextView
                 android:id="@+id/txtSonarFL"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:paddingLeft="60dp"
-                android:textSize="30dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <TextView
                 android:id="@+id/txtSonarLeft"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:paddingLeft="60dp"
-                android:textSize="30dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <TextView
                 android:id="@+id/txtSonarRear"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:paddingLeft="60dp"
-                android:textSize="30dp"/>
+                android:textSize="@dimen/text_size"/>
         </TableRow>
 
         <TableRow
@@ -460,37 +471,42 @@
             android:layout_height="wrap_content">
 
             <TextView
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="L45"
+                android:textSize="@dimen/text_size"
                 android:gravity="center_horizontal"
                 android:layout_weight="1"/>
 
             <TextView
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="L70"
+                android:textSize="@dimen/text_size"
                 android:gravity="center_horizontal"
                 android:layout_weight="1"/>
 
             <TextView
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="R45"
+                android:textSize="@dimen/text_size"
                 android:gravity="center_horizontal"
                 android:layout_weight="1"/>
 
             <TextView
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="R70"
+                android:textSize="@dimen/text_size"
                 android:gravity="center_horizontal"
                 android:layout_weight="1"/>
 
             <TextView
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="B60"
+                android:textSize="@dimen/text_size"
                 android:gravity="center_horizontal"
                 android:layout_weight="1"/>
 
@@ -498,4 +514,4 @@
 
     </LinearLayout>
 
-</LinearLayout>
+</ScrollView>

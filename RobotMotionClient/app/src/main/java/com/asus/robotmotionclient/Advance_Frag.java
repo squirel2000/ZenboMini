@@ -199,7 +199,7 @@ public class Advance_Frag extends Fragment {
 
     private void findView() {
         // Sensor information, callback result and command information
-        mTxtStatusUpdate = (TextView) mAdvanceView.findViewById(R.id.txtAdvance_StatusUpdate);
+        mTxtStatusUpdate = (TextView) mAdvanceView.findViewById(R.id.txtStatusUpdate);
         mTxtCommandInfo = (TextView) mAdvanceView.findViewById(R.id.txtCommandInfo);
         // Specific Action
         mBtnSpecificAction = (Button) mAdvanceView.findViewById(R.id.btnSpecificAction);

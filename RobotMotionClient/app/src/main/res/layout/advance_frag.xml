@@ -1,29 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:orientation="vertical"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent">
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingBottom="20dp"
         android:paddingTop="20dp">
 
         <TextView
-            android:id="@+id/txtAdvance_StatusUpdate"
+            android:id="@+id/txtStatusUpdate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:hint="Status Update"
-            android:textSize="20dp"/>
+            android:textSize="@dimen/text_size"/>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:id="@+id/txtCommandInfo"
-            android:textSize="20dp"
+            android:textSize="@dimen/text_size"
             android:hint="Command Info."
             android:gravity="center_horizontal"/>
 
@@ -38,7 +38,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="SpecificAction: #"
-                android:textSize="20dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <EditText
                 android:id="@+id/edtSpecificItemNo"
@@ -54,7 +54,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="ChargingStatus"
-                android:textSize="20dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <CheckBox
                 android:layout_width="wrap_content"
@@ -70,6 +70,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="60dp"
                 android:layout_weight="1"
+                android:textSize="@dimen/text_size"
                 android:text="Specific Action(No.)"/>
 
             <EditText
@@ -89,6 +90,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="60dp"
                 android:layout_weight="1"
+                android:textSize="@dimen/text_size"
                 android:text="Tempo"/>
 
             <Button
@@ -96,9 +98,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="60dp"
                 android:layout_weight="1"
+                android:textSize="@dimen/text_size"
                 android:text="CAN STOP"/>
         </TableRow>
 
     </LinearLayout>
 
-</LinearLayout>
+</ScrollView>
