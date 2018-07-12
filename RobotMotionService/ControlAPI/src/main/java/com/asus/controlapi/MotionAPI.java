@@ -170,21 +170,23 @@ public class MotionAPI implements SensorListener {
         return result;
     }
 
-    public int ctrlNeckJointBridge(float pitchAngle, float pitchTime) {
-        Log.i(TAG, String.format("Neck before action(%.3f)", Math.toDegrees(SensorData[e_Sensor.NeckPitchEnc])));
-        Log.i(TAG, String.format("ctrlNeckJoint(pitch, pitchTime) = (%3.3f, %3.3f)", Math.toDegrees(pitchAngle), pitchTime));
+    public int ctrlNeckJointBridge(float yawAngle, float yawTime, float pitchAngle, float pitchTime) {
+        Log.i(TAG, String.format("Neck before action(%.3f, %.3f)", Math.toDegrees(SensorData[e_Sensor.NeckYawEnc]), Math.toDegrees(SensorData[e_Sensor.NeckPitchEnc])));
+        Log.i(TAG, String.format("ctrlNeckJoint(yaw, pitch, yawTime, pitchTime) = (%3.3f, %3.3f, %3.3f, %3.3f)", Math.toDegrees(yawAngle), yawTime, Math.toDegrees(pitchAngle), pitchTime));
         long startTimeStamp1 = System.currentTimeMillis();
-        int result = sendCommand(ctrlNeckJoint(pitchAngle, pitchTime));
+        // clear over current, temperature, and load flag
+        clearProtection(true, false);
+        int result = sendCommand(ctrlNeckJoint(yawAngle, yawTime, pitchAngle, pitchTime));
         if (result >= e_rtn.Pass) {
-            int executedTime = (int) (pitchTime * MCU_UNIT_MSEC);
+            int executedTime = (int) (Math.max(yawTime, pitchTime) * MCU_UNIT_MSEC);
             result = checkNeckStatus(result, executedTime);
             long startTimeStamp2 = System.currentTimeMillis();
             if (result > e_rtn.Initial) {
-                curNeckJointAngle = new float[]{pitchAngle};
+                curNeckJointAngle = new float[]{yawAngle, pitchAngle};
             } else {
-                curNeckJointAngle = new float[]{SensorData[e_Sensor.NeckPitchEnc]};
+                curNeckJointAngle = new float[]{SensorData[e_Sensor.NeckYawEnc], SensorData[e_Sensor.NeckPitchEnc]};
             }
-            Log.i(TAG, String.format("Neck after action(%.3f) and Time(%d, %d) and result: %d", Math.toDegrees(SensorData[e_Sensor.NeckPitchEnc]), (System.currentTimeMillis() - startTimeStamp1), (System.currentTimeMillis() - startTimeStamp2), result));
+            Log.i(TAG, String.format("Neck after action(%.3f, %.3f) and Time(%d, %d) and result: %d", Math.toDegrees(SensorData[e_Sensor.NeckYawEnc]), Math.toDegrees(SensorData[e_Sensor.NeckPitchEnc]), (System.currentTimeMillis() - startTimeStamp1), (System.currentTimeMillis() - startTimeStamp2), result));
         }
 
         return result;
@@ -193,13 +195,14 @@ public class MotionAPI implements SensorListener {
     /**
      * Control robot neck to assigned two absolute angles
      *
+     * @param yawAngle absolute angle in pitch direction, unit: rad
+     * @param yawTime  duration time, unit: sec
      * @param pitchAngle absolute angle in pitch direction, unit: rad
      * @param pitchTime  duration time, unit: sec
      * @return if > 0 Pass, else fail due to some unexpected condition
      */
-    private String ctrlNeckJoint(float pitchAngle, float pitchTime) {
-        short targetPose[] = {(short) (Math.toDegrees(pitchAngle) * MCU_UNIT_DEG), (short) (pitchTime * MCU_UNIT_MSEC)};  // Convert to 0.1 deg and msec
-
+    private String ctrlNeckJoint(float yawAngle, float yawTime, float pitchAngle, float pitchTime) {
+        short targetPose[] = {(short) (Math.toDegrees(yawAngle) * MCU_UNIT_DEG), (short) (Math.toDegrees(pitchAngle) * MCU_UNIT_DEG), (short) (yawTime * MCU_UNIT_MSEC), (short) (pitchTime * MCU_UNIT_MSEC)};  // Convert to 0.1 deg and msec
         return MotionUtil.cmdBytesToHex(e_CmdID.NeckJointCtrl, targetPose);
     }
 
@@ -354,13 +357,14 @@ public class MotionAPI implements SensorListener {
      * The vx is linear_velocity in (m/s), wz is angular_velocity (rad/s)
      * max. velocity is limited by 0.40 m/sec, and the max. rotational speed is limited by 3.14 rad/sec
      *
+     * @param yawVel Velocity in yaw
      * @param pitchVel Velocity in pitch
      * @return true/false
      */
-    public int ctrlNeckVelBridge(float pitchVel) throws RemoteException {
+    public int ctrlNeckVelBridge(float yawVel, float pitchVel) throws RemoteException {
         float AccTime = 0.5f;     // Add the argument of acceleration interval, if want to use default, fill 0.2 sec.
 
-        int result = sendCommand(ctrlNeckVel(pitchVel, AccTime));
+        int result = sendCommand(ctrlNeckVel(yawVel, AccTime, pitchVel, AccTime));
         if (result >= e_rtn.Pass) {
             mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CONTRL_NECK);
 
@@ -372,9 +376,15 @@ public class MotionAPI implements SensorListener {
         return result;
     }
 
-    private String ctrlNeckVel(float mPitchVel, float mPitchTime) {
+    private String ctrlNeckVel(float mYawVel, float mYawTime, float mPitchVel, float mPitchTime) {
 
         // Stop if the angle in yaw or pitch is out of the mechanical limitation. Note that due to control accuracy, 0.5 degree is added
+        if ((SensorData[e_Sensor.NeckYawEnc] >= (RobotSpec.maxYawAngle - Math.toRadians(0.5f)) && mYawVel > 0) || (SensorData[e_Sensor.NeckYawEnc] <= (RobotSpec.minYawAngle + Math.toRadians(0.5f)) && mYawVel < 0)) {
+            VelYaw = 0;     // if ( YawAngle>= RobotSpec.maxYawAngle ) but mYawVel <0, the neck should be rotated
+            Log.i(TAG, String.format("ctrlNeckVel unreasonable: mYawVel(%.3f), VelYaw(%.3f), NeckYawEnc(%.3f), maxYawAngle(%.3f)", mYawVel, VelYaw, SensorData[e_Sensor.NeckYawEnc], RobotSpec.maxYawAngle));
+        } else
+            VelYaw = MotionUtil.Bound(mYawVel, -RobotSpec.maxYawVel, RobotSpec.maxYawVel);
+
         if ((SensorData[e_Sensor.NeckPitchEnc] >= (RobotSpec.maxPitchAngle - Math.toRadians(0.5f)) && mPitchVel > 0) || (SensorData[e_Sensor.NeckPitchEnc] <= (RobotSpec.minPitchAngle + Math.toRadians(0.5f)) && mPitchVel < 0)) {
             VelPitch = 0;
             Log.i(TAG, String.format("ctrlNeckVel unreasonable: mPitchVel(%.3f), VelPitch(%.3f), NeckPitchEnc(%.3f), maxPitchAngle(%.3f)", mPitchVel, VelPitch, SensorData[e_Sensor.NeckPitchEnc], RobotSpec.maxPitchAngle));
@@ -382,11 +392,11 @@ public class MotionAPI implements SensorListener {
             VelPitch = MotionUtil.Bound(mPitchVel, -RobotSpec.maxPitchVel, RobotSpec.maxPitchVel);
 
 
-        Log.i(TAG, String.format("ctrlNeckVel: mPitchVel = %.3f, VelPitch = %.3f, Enc = %.3f, Time = %.3f", mPitchVel, VelPitch, SensorData[e_Sensor.NeckPitchEnc], mPitchTime));
+        Log.i(TAG, String.format("ctrlNeckVel (mYawVel, mPitchVel) = (%.3f, %.3f) ; (VelYaw, VelPitch) = (%.3f, %.3f); Enc = (%.3f, %.3f), Time = (%.3f, %.3f)", mYawVel, mPitchVel, VelYaw, VelPitch, SensorData[e_Sensor.NeckYawEnc], SensorData[e_Sensor.NeckPitchEnc], mYawTime, mPitchTime));
 
         // CMD_Yaw_Velocity, CMD_Pitch_Velocity, CMD_Yaw_Time and CMD_Pitch_Time (0.1 deg/sec , msec)
-        short[] CmdData = {(short) (Math.toDegrees(VelPitch) * MCU_UNIT_DEG), (short) (mPitchTime * MCU_UNIT_MSEC)};
-        Log.i(TAG, String.format("ctrlNeckVel (VelPitch, PitchTime) = %d, %d (0.1deg/sec, msec)", CmdData[0], CmdData[1]));
+        short[] CmdData = {(short) (Math.toDegrees(VelYaw) * MCU_UNIT_DEG), (short) (Math.toDegrees(VelPitch) * MCU_UNIT_DEG), (short) (mYawTime * MCU_UNIT_MSEC), (short) (mPitchTime * MCU_UNIT_MSEC)};
+        Log.i(TAG, String.format("ctrlNeckVel (VelYaw, VelPitch, YawTime, PitchTime) = %d, %d, %d, %d (0.1deg/sec, msec)", CmdData[0], CmdData[1], CmdData[2], CmdData[3]));
 
         return MotionUtil.cmdBytesToHex(e_CmdID.NeckVelCtrl, CmdData);
     }

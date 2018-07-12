@@ -23,7 +23,7 @@ interface IMotionControl {
      *
      * @return 1 if task is successful else fail due to unexpected condition
      */
-    int ctrlNeckJoint(in float pitchAngle, in float pitchTime);
+    int ctrlNeckJoint(in float yawAngle, in float yawTime, in float pitchAngle, in float pitchTime);
 
     /**
      * Ask RobotMotionService to move base at assigned linear and angular velocity within time
@@ -63,7 +63,7 @@ interface IMotionControl {
      *
      * @return 1 if task is successful else fail due to unexpected condition
      */
-    int ctrlNeckVel(in float pitchVel);
+    int ctrlNeckVel(in float yawVel, in float pitchVel);
 
     /**
      * Ask RobotMotionService to move neck in assigned direction

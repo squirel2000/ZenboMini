@@ -83,8 +83,8 @@ public class RobotMotionService extends Service implements SensorEventListener {
         }
 
         @Override
-        public int ctrlNeckJoint(float pitchAngle, float pitchTime) throws RemoteException {
-            return mMotionAPI.ctrlNeckJointBridge(pitchAngle, pitchTime);
+        public int ctrlNeckJoint(float yawAngle, float yawTime, float pitchAngle, float pitchTime) throws RemoteException {
+            return mMotionAPI.ctrlNeckJointBridge(yawAngle, yawTime, pitchAngle, pitchTime);
         }
 
         @Override
@@ -103,8 +103,8 @@ public class RobotMotionService extends Service implements SensorEventListener {
         }
 
         @Override
-        public int ctrlNeckVel(float pitchVel) throws RemoteException {
-            return mMotionAPI.ctrlNeckVelBridge(pitchVel);
+        public int ctrlNeckVel(float yawVel, float pitchVel) throws RemoteException {
+            return mMotionAPI.ctrlNeckVelBridge(yawVel, pitchVel);
         }
 
         @Override
@@ -120,10 +120,16 @@ public class RobotMotionService extends Service implements SensorEventListener {
                 case DOWN:
                     pitchVel = -stepPitchVel;
                     break;
+                case LEFT:
+                    yawVel = stepYawVel;
+                    break;
+                case RIGHT:
+                    yawVel = -stepYawVel;
+                    break;
                 default:
                     break;
             }
-            return mMotionAPI.ctrlNeckVelBridge(pitchVel);
+            return mMotionAPI.ctrlNeckVelBridge(yawVel, pitchVel);
         }
 
         @Override
