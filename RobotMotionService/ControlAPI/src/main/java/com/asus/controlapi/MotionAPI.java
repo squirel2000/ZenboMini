@@ -553,23 +553,23 @@ public class MotionAPI implements SensorListener {
                         targetPose_N = new short[]{(short) ((Math.toDegrees(curNeckJointAngle[e_Encoder.Yaw]) + ActionArray_N[index_N + e_SpecificAction.Yaw]) * 10), (short) ((Math.toDegrees(curNeckJointAngle[e_Encoder.Pitch]) + ActionArray_N[index_N + e_SpecificAction.Pitch]) * 10), duration_N, duration_N};
                     }
                     if (ActionArray_N[index_N + e_SpecificAction.Acceleration_Yaw] != -1) {
-                        CmdData = new float[]{(float) Math.toRadians(ActionArray_N[index_N + e_SpecificAction.Acceleration_Yaw]), (float) Math.toRadians(ActionArray_N[index_N + e_SpecificAction.Acceleration_Yaw])};
+                        CmdData = new float[]{(float) Math.toRadians(ActionArray_N[index_N + e_SpecificAction.Acceleration_Yaw]), (float) -Math.toRadians(ActionArray_N[index_N + e_SpecificAction.Acceleration_Yaw])};
                         result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, (short) e_MotorNo.NeckYaw, e_MCUPara.Acceleration, CmdData));
                         Acce_Yaw = true;
                         Log.i(TAG, String.format("setMCUPara Neck Yaw Acceleration: %3.3f", CmdData[0]));
                     } else if (Acce_Yaw) {
-                        CmdData = new float[]{(float) Math.toRadians(250), (float) Math.toRadians(250)};
+                        CmdData = new float[]{(float) Math.toRadians(250), (float) -Math.toRadians(250)};
                         result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, (short) e_MotorNo.NeckYaw, e_MCUPara.Acceleration, CmdData));
                         Acce_Yaw = false;
                         Log.i(TAG, String.format("setMCUPara Neck Yaw Acceleration: %3.3f", CmdData[0]));
                     }
                     if (ActionArray_N[index_N + e_SpecificAction.Acceleration_Pitch] != -1) {
-                        CmdData = new float[]{(float) Math.toRadians(ActionArray_N[index_N + e_SpecificAction.Acceleration_Pitch]), (float) Math.toRadians(ActionArray_N[index_N + e_SpecificAction.Acceleration_Pitch])};
+                        CmdData = new float[]{(float) Math.toRadians(ActionArray_N[index_N + e_SpecificAction.Acceleration_Pitch]), (float) -Math.toRadians(ActionArray_N[index_N + e_SpecificAction.Acceleration_Pitch])};
                         result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, (short) e_MotorNo.NeckPitch, e_MCUPara.Acceleration, CmdData));
                         Acce_Pitch = true;
                         Log.i(TAG, String.format("setMCUPara Neck Pitch Acceleration: %3.3f", CmdData[0]));
                     } else if (Acce_Pitch) {
-                        CmdData = new float[]{(float) Math.toRadians(280), (float) Math.toRadians(280)};
+                        CmdData = new float[]{(float) Math.toRadians(280), (float) -Math.toRadians(280)};
                         result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, (short) e_MotorNo.NeckPitch, e_MCUPara.Acceleration, CmdData));
                         Acce_Pitch = false;
                         Log.i(TAG, String.format("setMCUPara Neck Pitch Acceleration: %3.3f", CmdData[0]));
@@ -599,13 +599,13 @@ public class MotionAPI implements SensorListener {
                         targetPose_B = new short[]{(short) ActionArray_B[index_B + e_SpecificAction.X_Base], (short) ActionArray_B[index_B + e_SpecificAction.Y_Base], (short) (ActionArray_B[index_B + e_SpecificAction.Theta_Base] * 10), duration_B, e_AvoidMode.ByPass};
                     }
                     if (ActionArray_B[index_B + e_SpecificAction.Acceleration_Base] != -1) {
-                        CmdData = new float[]{ActionArray_B[index_B + e_SpecificAction.Acceleration_Base] / 1000, ActionArray_B[index_B + e_SpecificAction.Acceleration_Base] / 1000};
+                        CmdData = new float[]{ActionArray_B[index_B + e_SpecificAction.Acceleration_Base] / 1000, -ActionArray_B[index_B + e_SpecificAction.Acceleration_Base] / 1000};
                         result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, e_MotorNo.Wheel_L, e_MCUPara.Acceleration, CmdData));
                         result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, e_MotorNo.Wheel_R, e_MCUPara.Acceleration, CmdData));
                         Acce_Base = true;
                         Log.i(TAG, String.format("setMCUPara Base Acceleration: %3.3f", CmdData[0]));
                     } else if (Acce_Base) {
-                        CmdData = new float[]{0.5f, 0.5f};
+                        CmdData = new float[]{0.5f, -0.5f};
                         result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, e_MotorNo.Wheel_L, e_MCUPara.Acceleration, CmdData));
                         result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, e_MotorNo.Wheel_R, e_MCUPara.Acceleration, CmdData));
                         Acce_Base = false;
@@ -672,12 +672,12 @@ public class MotionAPI implements SensorListener {
             }
             // reset acceleration to default
             Log.i(TAG, String.format("Reset default acceleration of neck"));
-            CmdData = new float[]{(float) Math.toRadians(250), (float) Math.toRadians(250)};
+            CmdData = new float[]{(float) Math.toRadians(250), (float) -Math.toRadians(250)};
             result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, (short) e_MotorNo.NeckYaw, e_MCUPara.Acceleration, CmdData));
-            CmdData = new float[]{(float) Math.toRadians(280), (float) Math.toRadians(280)};
+            CmdData = new float[]{(float) Math.toRadians(280), (float) -Math.toRadians(280)};
             result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, (short) e_MotorNo.NeckPitch, e_MCUPara.Acceleration, CmdData));
             Log.i(TAG, String.format("Reset default acceleration of Base"));
-            CmdData = new float[]{0.5f, 0.5f};
+            CmdData = new float[]{0.5f, -0.5f};
             result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, e_MotorNo.Wheel_L, e_MCUPara.Acceleration, CmdData));
             result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, e_MotorNo.Wheel_R, e_MCUPara.Acceleration, CmdData));
             TempoGain = 1;

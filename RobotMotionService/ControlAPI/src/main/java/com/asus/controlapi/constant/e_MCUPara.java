@@ -5,6 +5,6 @@ package com.asus.controlapi.constant;
  */
 
 public class e_MCUPara {
-    public final static short Velocity = 0;
+    public final static short Velocity = 1;
     public final static short Acceleration = 2;
 }
