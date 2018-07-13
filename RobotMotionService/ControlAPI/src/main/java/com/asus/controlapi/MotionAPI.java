@@ -886,12 +886,9 @@ public class MotionAPI implements SensorListener {
     /**
      * LineFollowing Flag & Parameter
      */
-    private boolean lineFollowing_flag = true;
+    private boolean bLineFollowingFlag = true;
     LineFollower mLineFollower = new LineFollower();
-    private LineFollower.RGBSensor rgb_center = new LineFollower.RGBSensor();
-    private LineFollower.RGBSensor rgb_left = new LineFollower.RGBSensor();
-    private LineFollower.RGBSensor rgb_right = new LineFollower.RGBSensor();
-    private LineFollower.ParamLineTracking sParamLineTracking = new LineFollower.ParamLineTracking();
+
     /**
      * calLineFollower
      *
@@ -1008,127 +1005,56 @@ public class MotionAPI implements SensorListener {
     }
 
     private int startLineFollower(float refDistance, float refIntensity, int avoidanceMode) {
-        Log.i(TAG, String.format("StartLineFollower"));
-        lineFollowing_flag = true;
+
+        Log.i(TAG, "StartLineFollower");
+        // set lineFollowing_flag true
+        bLineFollowingFlag = true;
         int result = e_rtn.Pass;
-        float[] rgb ,hsl;
-        float vx = 0.0f, vz = 0.0f, gray_l = 0.0f, gray_r = 0.0f, error_pr_pl = 0.0f;
-        int color, thread_time = 20;
-        rgb_center.name = LineFollower.Center;
-        rgb_left.name = LineFollower.Left;
-        rgb_right.name = LineFollower.Right;
+        // initialize line follower
+        mLineFollower.initLineFlower();
         try {
-            mLineFollower.last_on_line_time = System.currentTimeMillis();
-            while (lineFollowing_flag) {
-                /////////////////////////////////////////Check timeout/////////////////////////////////////////////
-                if (System.currentTimeMillis() - mLineFollower.last_on_line_time > 10000){
-                    Log.i(TAG + " startLinefollowing", String.format("Time out and stop because can not follow line 3 secs = " + (System.currentTimeMillis() - mLineFollower.last_on_line_time)));
-                    lineFollowing_flag =false;
-                    result = e_rtn.FailTrackLineTimeOut;
+            while (bLineFollowingFlag) {
+                // check error
+                if (mLineFollower.lineFollowingStatus() < 0) {
+                    bLineFollowingFlag = false;
                     break;
                 }
-                ////////////////////////////////////////RGB Calibration & RGB to HSL & RecognizeColor//////////////////////////////////////////////
-                rgb_center.name = "Center";
-                mLineFollower.getUpdatedRGBValue(rgb_center);
-                if(rgb_center.changed == true) {
-                    float[] rgb_raw = {rgb_center.r, rgb_center.g, rgb_center.b};
-                    rgb = mLineFollower.getRGB(rgb_raw);
-                    hsl = mLineFollower.getHSL(rgb);
-                    color = mLineFollower.recognizeColor(hsl);
-                    /////////////////////////////////////////Decide Behavior/////////////////////////////////////////
-                    mLineFollower.decideBehavior(color);
+                // check behavior
+                int behavior = mLineFollower.lineFollowingBehavior();
+                if (behavior == mLineFollower.mParam.e_behavior_stop) {
+                    bLineFollowingFlag = false;
+                    StopBridge(e_MotorNo.AllWheel, 0.5f);
+                    break;
+                } else if (behavior == mLineFollower.mParam.e_behavior_left_turn) {
+                    result = relMoveToBridge(0.0f, 0.0f, 1.57f, avoidanceMode);
+                } else if (behavior == mLineFollower.mParam.e_behavior_right_turn) {
+                    result = relMoveToBridge(0.0f, 0.0f, -1.57f, avoidanceMode);
+                } else if (behavior == mLineFollower.mParam.e_behavior_u_turn) {
+                    result = relMoveToBridge(0.0f, 0.0f, 3.14f, avoidanceMode);
+                } else {
+                    float [] vel = mLineFollower.lineTrackingVelocity();
+                    setTaskSpaceVel(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.005f , avoidanceMode);
                 }
-                /////////////////////////////////////////////////Behavior Content/////////////////////////////////////
-                mLineFollower.getUpdatedRGBValue(rgb_left);
-                mLineFollower.getUpdatedRGBValue(rgb_right);
-                gray_l = mLineFollower.getGray(rgb_left);
-                gray_r = mLineFollower.getGray(rgb_right);
-                error_pr_pl = gray_r - gray_l;
-                Log.i(TAG+ " startLinefollowing", String.format("behavior = %s, gray_r, gray_l = %.3f, %.3f",mLineFollower.behavior , gray_r, gray_l));
-                switch (mLineFollower.behavior) {
-                    case LineFollower.LineFollowing:
-                        if (rgb_left.changed == true ||rgb_right.changed == true) {
-                            if (vx-(sParamLineTracking.vel_vx[sParamLineTracking.e_max] * mLineFollower.generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb))< -0.0025){
-                                vx = vx + 0.00125f;
-                            }else{
-                                vx = sParamLineTracking.vel_vx[sParamLineTracking.e_max] * mLineFollower.generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
-                            }
-                            vz = sParamLineTracking.vel_vz[sParamLineTracking.e_max] * mLineFollower.generateVz(error_pr_pl, sParamLineTracking.w_std * 3.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
-
-                        }
-                        thread_time = 20;
-                        break;
-                    case LineFollower.Stop:
-                        vx = 0f;
-                        vz = 0f;
-                        thread_time = 1000;
-                        lineFollowing_flag = false;
-                        mLineFollower.behavior = LineFollower.LineFollowing;
-                        break;
-                    case LineFollower.Left_Turn:
-                        if((gray_l< 0.15f) && (gray_r < 0.15f)){
-                            vx = 0.02f;
-                            vz = 1.57f;
-                            thread_time = 900;
-                            mLineFollower.behavior = LineFollower.LineFollowing;
-                        }else{
-                            if (rgb_left.changed == true ||rgb_right.changed == true) {
-                                vx = sParamLineTracking.vel_vx[sParamLineTracking.e_max] * mLineFollower.generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
-                                vz = sParamLineTracking.vel_vz[sParamLineTracking.e_max] * mLineFollower.generateVz(error_pr_pl, sParamLineTracking.w_std * 3.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
-                            }
-                            thread_time = 20;
-                        }
-                        break;
-                    case LineFollower.Right_Turn:
-                        if((gray_l< 0.15f) && (gray_r < 0.15f)){
-                            vx = 0.02f;
-                            vz = -1.57f;
-                            thread_time = 900;
-                            mLineFollower.behavior = LineFollower.LineFollowing;
-                        }else{
-                            if (rgb_left.changed == true ||rgb_right.changed == true) {
-                                vx = sParamLineTracking.vel_vx[sParamLineTracking.e_max] * mLineFollower.generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
-                                vz = sParamLineTracking.vel_vz[sParamLineTracking.e_max] * mLineFollower.generateVz(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
-                            }
-                            thread_time = 20;
-                        }
-                        break;
-                    case LineFollower.UTurn:
-                        if((gray_l< 0.15f) && (gray_r < 0.15f)){
-                            vx = 0f;
-                            vz = 1.57f;
-                            thread_time = 1900;
-                            mLineFollower.behavior = LineFollower.LineFollowing;
-                        }else{
-                            if (rgb_left.changed == true ||rgb_right.changed == true) {
-                                vx = sParamLineTracking.vel_vx[sParamLineTracking.e_max] * mLineFollower.generateVx(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vx_xb, sParamLineTracking.vx_yb);
-                                vz = sParamLineTracking.vel_vz[sParamLineTracking.e_max] * mLineFollower.generateVz(error_pr_pl, sParamLineTracking.w_std * 1.0f, sParamLineTracking.vz_xb, sParamLineTracking.vz_ya);
-                            }
-                            thread_time = 20;
-                        }
-                        break;
+                // check the safety of relative move
+                if (result < e_rtn.Initial) {
+                    bLineFollowingFlag = false;
+                    break;
                 }
-
-                ///////////////////////////////////////// setTaskSpaceVel safty Check /////////////////////////////////////////////
+                // check safety
                 result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL);
                 if (result < e_rtn.Initial) {
-                    break;
-                }else {
-                    Log.i(TAG + " startLinefollowing", String.format("setTaskSpaceVel: (vx, vz, gray_r, gray_l, error, thread_time) = (%.3f, %.3f, %.3f, %.3f, %.3f, %d)", vx, vz, gray_r, gray_l, error_pr_pl, thread_time));
-                    setTaskSpaceVel(vx, vz, 0.005f, 0);//+ 0.001f / Math.abs(error_pr_pl)
-                }
-                //////////////////////////////Finish//////////////////////////////////
-                if(!lineFollowing_flag){
-                    result = e_rtn.Pass;
+                    bLineFollowingFlag = false;
                     break;
                 }
-                Thread.sleep(thread_time);
+                Thread.sleep(20);
             }
-        } catch (InterruptedException e) {
+        } catch (RemoteException e) {
             e.printStackTrace();
         }
-        setTaskSpaceVel(0, 0, 0.500f , avoidanceMode);
-        Log.i(TAG + " startLinefollowing", String.format("!!Break!!, result = "+result));
+        catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        Log.i(TAG, String.format("startLinefollowing break!! result: %d", result));
         return result;
     }
 
@@ -1142,41 +1068,11 @@ public class MotionAPI implements SensorListener {
     }
 
     private int stopLineFollower() {
-        lineFollowing_flag = false;
+        bLineFollowingFlag = false;
         Log.i(TAG, String.format("StopLineFollower"));
         setTaskSpaceVel(0.0f, 0.0f, 0.0f, 1);
         return e_rtn.Pass;
     }
-
-    //TODO: LeoCY need to refine ***************************************
-
-    public ProximitySensor normalizePValue(ProximitySensor p_sensor) {
-        ProximitySensor p_sensor_nor = new ProximitySensor();
-        Log.i(TAG, "normalizePValue, input p = " + String.format("%.3f, %.3f", p_sensor_nor.pl, p_sensor_nor.pr));
-        p_sensor_nor.pr = (p_sensor.pr - sParamLineTracking.param_boundary[sParamLineTracking.e_br]) * ((sParamLineTracking.param_boundary[sParamLineTracking.e_g0] - sParamLineTracking.param_boundary[sParamLineTracking.e_b0]) / (sParamLineTracking.param_boundary[sParamLineTracking.e_gr] - sParamLineTracking.param_boundary[sParamLineTracking.e_br]));
-        p_sensor_nor.pl = (p_sensor.pl - sParamLineTracking.param_boundary[sParamLineTracking.e_bl]) * ((sParamLineTracking.param_boundary[sParamLineTracking.e_g0] - sParamLineTracking.param_boundary[sParamLineTracking.e_b0]) / (sParamLineTracking.param_boundary[sParamLineTracking.e_gl] - sParamLineTracking.param_boundary[sParamLineTracking.e_bl]));
-        Log.i(TAG, "normalizePValue, output p = " + String.format("%.3f, %.3f", p_sensor_nor.pl, p_sensor_nor.pr));
-        return p_sensor_nor;
-    }
-
-    public ProximitySensor getUpdatePValue(ProximitySensor p) {
-        Log.i(TAG, "getUpdatePValue, input p = " + String.format("%.3f, %.3f", p.pl, p.pr));
-        if (p.pl != SensorData[e_Sensor.DropIR_Rate_L70] || p.pr != SensorData[e_Sensor.DropIR_Rate_R70]) {
-            p.changed = true;
-            p.pl = SensorData[e_Sensor.DropIR_Rate_L70];
-            p.pr = SensorData[e_Sensor.DropIR_Rate_R70];
-        } else p.changed = false;
-        Log.i(TAG, "getUpdatePValue, output p = " + String.format("%b, %.3f, %.3f", p.changed, p.pl, p.pr));
-        return p;
-    }
-
-    public class ProximitySensor {
-        boolean changed = false;
-        float pl = 0.0f;
-        float pr = 0.0f;
-    }
-
-    //TODO: LeoCY need to refine ***************************************
 
     /**
      * Parameter setting or key-in commands w/o defined APIs

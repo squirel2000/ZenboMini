@@ -17,62 +17,125 @@ public class LineFollower {
     private final String TAG = this.getClass().getSimpleName();
 
     private int[] mFirmwareInfo;
-    private ParamLineTracking sParamLineTracking = new ParamLineTracking();
-    private long last_color_time =  System.currentTimeMillis(), last_color_time_interval= 0;
-    private int last_color = 0;
-    private ArrayList<Integer> RGB_temp = new ArrayList<Integer>();
-    private String color_tmp = "";
 
-    public static final String LineFollowing = "LineFollowing", Right_Turn = "Right_Turn", Left_Turn = "Left_Turn", Stop = "Stop", UTurn = "UTurn", Center = "Center", Left = "Left", Right = "Right";
-    public String behavior = "LineFollowing";
-    public long last_on_line_time = System.currentTimeMillis();
+    public ParamLineTracking mParam = new ParamLineTracking();
+
+    // time variables for color detection
+    private long lLastColorTime = System.currentTimeMillis(), lLastColorTimeInterval = 0;
+
+    // time variable for line tracking
+    public long lLastOnLineTime = System.currentTimeMillis();
+
+    // color variables
+    private int iLastColor = 0;
+    private ArrayList<Integer> RGB_temp = new ArrayList<Integer>();
+
+    // MotionUtil
+    MotionUtil mMotionUtil = new MotionUtil();
+
+    // fCtrlVel
+    float [] fCtrlVel = {0.0f, 0.0f};
+
 
     public static class RGBSensor {
-        String name = "Null";// Center, Left, Right
+        // Center, Left, Right
+        int label = 0;
         boolean changed = false;
         float r = 0.0f;
         float g = 0.0f;
         float b = 0.0f;
     }
 
+    private RGBSensor mRGBCenter = new LineFollower.RGBSensor();
+    private RGBSensor mRGBLeft   = new LineFollower.RGBSensor();
+    private RGBSensor mRGBRight  = new LineFollower.RGBSensor();
+
+
     public static int[]  getFirmwareInfo() {
         return StatusParser.getFirmwareInfo();
     }
 
+
+    public void initLineFlower() {
+        mRGBCenter.label = mParam.e_center;
+        mRGBLeft.label   = mParam.e_left;
+        mRGBRight.label  = mParam.e_right;
+        fCtrlVel[mParam.e_vx] = 0.0f;
+        fCtrlVel[mParam.e_vz] = 0.0f;
+    }
+
+    public int lineFollowingStatus() {
+        lLastOnLineTime = System.currentTimeMillis();
+        long diff_time = System.currentTimeMillis() - lLastOnLineTime;
+        if (diff_time > 10000){
+            // print log
+            Log.i(TAG, String.format("lineFollower: Time out and stop because can not follow line 3 secs = (%d)", diff_time));
+            // return error
+            return mParam.e_error_not_on_black_line;
+        }
+        return 1;
+    }
+
+    public int lineFollowingBehavior() {
+        getUpdatedRGBValue(mRGBCenter);
+        if(mRGBCenter.changed == true) {
+            float[] rgb_raw = {mRGBCenter.r, mRGBCenter.g, mRGBCenter.b};
+            float[] rgb = getRGB(rgb_raw);
+            float[] hsl = getHSL(rgb);
+            int color = recognizeColor(hsl);
+            return decideBehavior(color);
+        }
+        return mParam.e_behavior_unchanged;
+    }
+
+    public float [] lineTrackingVelocity() {
+        float [] vel = new float[2];
+        getUpdatedRGBValue(mRGBLeft);
+        getUpdatedRGBValue(mRGBRight);
+        if (mRGBLeft.changed == true || mRGBRight.changed == true) {
+            float nor_gray_l = getGray(mRGBLeft) / 255.0f;
+            float nor_gray_r = getGray(mRGBRight) / 255.0f;
+            float error_pr_pl = nor_gray_r - nor_gray_l;
+            float min_pr_pl = Math.min(nor_gray_r, nor_gray_l);
+            float avg_pr_pl = 0.5f * (nor_gray_r + nor_gray_l);
+            // print log
+            Log.i(TAG, String.format("lineFollower: gray_r, gray_l = %.3f, %.3f", nor_gray_r, nor_gray_l));
+            float vx = mParam.vel_vx[mParam.e_max] * generateVx(error_pr_pl, mParam.vx_threshold, mParam.vx_xb, mParam.vx_yb);
+            float vz = mParam.vel_vz[mParam.e_max] * generateVz(error_pr_pl, mParam.vz_threshold, mParam.vz_xb, mParam.vz_ya);
+            fCtrlVel[mParam.e_vx] = mMotionUtil.Bound(vx, fCtrlVel[mParam.e_vx] - 0.5f, fCtrlVel[mParam.e_vx] + 0.005f);
+            fCtrlVel[mParam.e_vz] = mMotionUtil.Bound(vz, fCtrlVel[mParam.e_vz] - 0.5f, fCtrlVel[mParam.e_vz] + 0.5f);
+        }
+        vel[mParam.e_vx] = fCtrlVel[mParam.e_vx];
+        vel[mParam.e_vz] = fCtrlVel[mParam.e_vz];
+        return vel;
+    }
+
     public RGBSensor getUpdatedRGBValue(RGBSensor rgb) {
         mFirmwareInfo = getFirmwareInfo();
-//        this.SensorData = mSensorData;
-        Log.i(TAG, "getUpdatedRGBValue, " + String.format("input %s = %b, %.3f, %.3f, %.3f", rgb.name, rgb.changed, rgb.r, rgb.g, rgb.b));
-        switch (rgb.name){
-            case Center :
-                if (rgb.r != mFirmwareInfo[e_MCUIndex.Color_Center_Red] || rgb.g != mFirmwareInfo[e_MCUIndex.Color_Center_Green] || rgb.b != mFirmwareInfo[e_MCUIndex.Color_Center_Blue]) {
-                    rgb.changed = true;
-                    rgb.r = mFirmwareInfo[e_MCUIndex.Color_Center_Red];
-                    rgb.g = mFirmwareInfo[e_MCUIndex.Color_Center_Green];
-                    rgb.b = mFirmwareInfo[e_MCUIndex.Color_Center_Blue];
-                } else rgb.changed = false;
-                break;
-            case Left :
-                if (rgb.r != mFirmwareInfo[e_MCUIndex.Color_Left_Red] || rgb.g != mFirmwareInfo[e_MCUIndex.Color_Left_Green] || rgb.b != mFirmwareInfo[e_MCUIndex.Color_Left_Blue]) {
-                    rgb.changed = true;
-                    rgb.r = mFirmwareInfo[e_MCUIndex.Color_Left_Red];
-                    rgb.g = mFirmwareInfo[e_MCUIndex.Color_Left_Green];
-                    rgb.b = mFirmwareInfo[e_MCUIndex.Color_Left_Blue];
-                } else rgb.changed = false;
-                break;
-            case Right :
-                if (rgb.r != mFirmwareInfo[e_MCUIndex.Color_Right_Red] || rgb.g != mFirmwareInfo[e_MCUIndex.Color_Right_Green] || rgb.b != mFirmwareInfo[e_MCUIndex.Color_Right_Blue]) {
-                    rgb.changed = true;
-                    rgb.r = mFirmwareInfo[e_MCUIndex.Color_Right_Red];
-                    rgb.g = mFirmwareInfo[e_MCUIndex.Color_Right_Green];
-                    rgb.b = mFirmwareInfo[e_MCUIndex.Color_Right_Blue];
-                } else rgb.changed = false;
-                break;
-            default:
-                Log.i(TAG, String.format("rgb_name = %s", rgb.name ) + " Please Define it");
-                break;
-        }
-        Log.i(TAG, "getUpdatedRGBValue, " + String.format("output %s = %b, %.3f, %.3f, %.3f", rgb.name, rgb.changed, rgb.r, rgb.g, rgb.b));
+        // Log.i(TAG, "getUpdatedRGBValue, " + String.format("input %s = %b, %.3f, %.3f, %.3f", rgb.label, rgb.changed, rgb.r, rgb.g, rgb.b));
+        if (rgb.label == mParam.e_center) {
+            if (rgb.r != mFirmwareInfo[e_MCUIndex.Color_Center_Red] || rgb.g != mFirmwareInfo[e_MCUIndex.Color_Center_Green] || rgb.b != mFirmwareInfo[e_MCUIndex.Color_Center_Blue]) {
+                rgb.changed = true;
+                rgb.r = mFirmwareInfo[e_MCUIndex.Color_Center_Red];
+                rgb.g = mFirmwareInfo[e_MCUIndex.Color_Center_Green];
+                rgb.b = mFirmwareInfo[e_MCUIndex.Color_Center_Blue];
+            } else rgb.changed = false;
+        } else if (rgb.label == mParam.e_left) {
+            if (rgb.r != mFirmwareInfo[e_MCUIndex.Color_Left_Red] || rgb.g != mFirmwareInfo[e_MCUIndex.Color_Left_Green] || rgb.b != mFirmwareInfo[e_MCUIndex.Color_Left_Blue]) {
+                rgb.changed = true;
+                rgb.r = mFirmwareInfo[e_MCUIndex.Color_Left_Red];
+                rgb.g = mFirmwareInfo[e_MCUIndex.Color_Left_Green];
+                rgb.b = mFirmwareInfo[e_MCUIndex.Color_Left_Blue];
+            } else rgb.changed = false;
+        } else if (rgb.label == mParam.e_right) {
+            if (rgb.r != mFirmwareInfo[e_MCUIndex.Color_Right_Red] || rgb.g != mFirmwareInfo[e_MCUIndex.Color_Right_Green] || rgb.b != mFirmwareInfo[e_MCUIndex.Color_Right_Blue]) {
+                rgb.changed = true;
+                rgb.r = mFirmwareInfo[e_MCUIndex.Color_Right_Red];
+                rgb.g = mFirmwareInfo[e_MCUIndex.Color_Right_Green];
+                rgb.b = mFirmwareInfo[e_MCUIndex.Color_Right_Blue];
+            } else rgb.changed = false;
+        } else Log.i(TAG, String.format("rgb_name = %d", rgb.label ) + " Please Define it");
+        // Log.i(TAG, "getUpdatedRGBValue, " + String.format("output %d = %b, %.3f, %.3f, %.3f", rgb.label, rgb.changed, rgb.r, rgb.g, rgb.b));
         return rgb;
     }
 
@@ -98,9 +161,9 @@ public class LineFollower {
     }
 
     public float[] getRGB(float [] rgb_raw) {
-        Log.i(TAG, "getRGB, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb_raw[sParamLineTracking.e_r], rgb_raw[sParamLineTracking.e_g], rgb_raw[sParamLineTracking.e_b]));
+        Log.i(TAG, "getRGB, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb_raw[mParam.e_r], rgb_raw[mParam.e_g], rgb_raw[mParam.e_b]));
         float [] rgb = rgb_raw;
-        float max_rgb = Math.max(Math.max(rgb_raw[sParamLineTracking.e_r], rgb_raw[sParamLineTracking.e_g]), rgb_raw[sParamLineTracking.e_b]);
+        float max_rgb = Math.max(Math.max(rgb_raw[mParam.e_r], rgb_raw[mParam.e_g]), rgb_raw[mParam.e_b]);
         if (max_rgb > 255.0f) {
             for (int i = 0; i < 3; i++)
                 rgb[i] = 255.0f * rgb[i] / max_rgb;
@@ -110,101 +173,101 @@ public class LineFollower {
     }
 
     public float[] getHSL(float [] rgb) {
-        Log.i(TAG, "getHSL, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb[sParamLineTracking.e_r], rgb[sParamLineTracking.e_g], rgb[sParamLineTracking.e_b]));
+        Log.i(TAG, "getHSL, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb[mParam.e_r], rgb[mParam.e_g], rgb[mParam.e_b]));
         float[] hsl = {0.0f, 0.0f, 0.0f};
-        rgb[sParamLineTracking.e_r] = rgb[sParamLineTracking.e_r] / 255.0f;
-        rgb[sParamLineTracking.e_g] = rgb[sParamLineTracking.e_g] / 255.0f;
-        rgb[sParamLineTracking.e_b] = rgb[sParamLineTracking.e_b] / 255.0f;
-        float max_rgb = Math.max(Math.max(rgb[sParamLineTracking.e_r], rgb[sParamLineTracking.e_g]), rgb[sParamLineTracking.e_b]);
-        float min_rgb = Math.min(Math.min(rgb[sParamLineTracking.e_r], rgb[sParamLineTracking.e_g]), rgb[sParamLineTracking.e_b]);
+        rgb[mParam.e_r] = rgb[mParam.e_r] / 255.0f;
+        rgb[mParam.e_g] = rgb[mParam.e_g] / 255.0f;
+        rgb[mParam.e_b] = rgb[mParam.e_b] / 255.0f;
+        float max_rgb = Math.max(Math.max(rgb[mParam.e_r], rgb[mParam.e_g]), rgb[mParam.e_b]);
+        float min_rgb = Math.min(Math.min(rgb[mParam.e_r], rgb[mParam.e_g]), rgb[mParam.e_b]);
         // get h
         if (max_rgb == min_rgb)
-            hsl[sParamLineTracking.e_h] = 0.0f;
-        else if ((max_rgb == rgb[sParamLineTracking.e_r]) && (rgb[sParamLineTracking.e_g] >= rgb[sParamLineTracking.e_b]))
-            hsl[sParamLineTracking.e_h] = 60.0f * (rgb[sParamLineTracking.e_g] - rgb[sParamLineTracking.e_b]) / (max_rgb - min_rgb);
-        else if ((max_rgb == rgb[sParamLineTracking.e_r]) && (rgb[sParamLineTracking.e_g] < rgb[sParamLineTracking.e_b]))
-            hsl[sParamLineTracking.e_h] = 60.0f * (rgb[sParamLineTracking.e_g] - rgb[sParamLineTracking.e_b]) / (max_rgb - min_rgb) + 360.0f;
-        else if (max_rgb == rgb[sParamLineTracking.e_g])
-            hsl[sParamLineTracking.e_h] = 60.0f * (rgb[sParamLineTracking.e_b] - rgb[sParamLineTracking.e_r]) / (max_rgb - min_rgb) + 120.0f;
-        else if (max_rgb == rgb[sParamLineTracking.e_b])
-            hsl[sParamLineTracking.e_h] = 60.0f * (rgb[sParamLineTracking.e_r] - rgb[sParamLineTracking.e_g]) / (max_rgb - min_rgb) + 240.0f;
+            hsl[mParam.e_h] = 0.0f;
+        else if ((max_rgb == rgb[mParam.e_r]) && (rgb[mParam.e_g] >= rgb[mParam.e_b]))
+            hsl[mParam.e_h] = 60.0f * (rgb[mParam.e_g] - rgb[mParam.e_b]) / (max_rgb - min_rgb);
+        else if ((max_rgb == rgb[mParam.e_r]) && (rgb[mParam.e_g] < rgb[mParam.e_b]))
+            hsl[mParam.e_h] = 60.0f * (rgb[mParam.e_g] - rgb[mParam.e_b]) / (max_rgb - min_rgb) + 360.0f;
+        else if (max_rgb == rgb[mParam.e_g])
+            hsl[mParam.e_h] = 60.0f * (rgb[mParam.e_b] - rgb[mParam.e_r]) / (max_rgb - min_rgb) + 120.0f;
+        else if (max_rgb == rgb[mParam.e_b])
+            hsl[mParam.e_h] = 60.0f * (rgb[mParam.e_r] - rgb[mParam.e_g]) / (max_rgb - min_rgb) + 240.0f;
         // get l
-        hsl[sParamLineTracking.e_l] = 0.5f * (max_rgb + min_rgb);
+        hsl[mParam.e_l] = 0.5f * (max_rgb + min_rgb);
         // get s
-        if ((hsl[sParamLineTracking.e_l] == 0.0f) || (max_rgb == min_rgb))
-            hsl[sParamLineTracking.e_s] = 0.0f;
-        else if ((hsl[sParamLineTracking.e_l] > 0.0f) && (hsl[sParamLineTracking.e_l] <= 0.5f))
-            hsl[sParamLineTracking.e_s] = (max_rgb - min_rgb) / (max_rgb + min_rgb);
-        else if (hsl[sParamLineTracking.e_l] > 0.5f)
-            hsl[sParamLineTracking.e_s] = (max_rgb - min_rgb) / (2.0f - max_rgb - min_rgb);
+        if ((hsl[mParam.e_l] == 0.0f) || (max_rgb == min_rgb))
+            hsl[mParam.e_s] = 0.0f;
+        else if ((hsl[mParam.e_l] > 0.0f) && (hsl[mParam.e_l] <= 0.5f))
+            hsl[mParam.e_s] = (max_rgb - min_rgb) / (max_rgb + min_rgb);
+        else if (hsl[mParam.e_l] > 0.5f)
+            hsl[mParam.e_s] = (max_rgb - min_rgb) / (2.0f - max_rgb - min_rgb);
         Log.i(TAG, "getHSL, output hsl = " + Arrays.toString(hsl));
         return hsl;
     }
 
     public float getGray(RGBSensor rgb){
         Log.i(TAG, "getGray, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb.r, rgb.g, rgb.b));
-        float gray = 0;
-        gray = rgb.r+ rgb.g + rgb.b;
-        gray = gray / (3*255);
+        float gray = (rgb.r+ rgb.g + rgb.b) / 3.0f;
         Log.i(TAG, "getGray, output gray = " + String.format("%.3f", gray));
         return gray;
     }
 
     public int recognizeColor(float [] hsl) {
         // r, g, b, k, other = 1, 2, 3, 4, 0
-        Log.i(TAG, "recognizeColor, input hsl = " + String.format("%.3f, %.3f, %.3f", hsl[sParamLineTracking.e_h], hsl[sParamLineTracking.e_s], hsl[sParamLineTracking.e_l]));
-        int color = sParamLineTracking.e_color_other;
-        if (hsl[sParamLineTracking.e_h] > 0.0f && hsl[sParamLineTracking.e_h] < 20.0f && hsl[sParamLineTracking.e_s] > 0.20f && hsl[sParamLineTracking.e_l] > 0.30f && hsl[sParamLineTracking.e_l] < 0.80f)
-            color = sParamLineTracking.e_color_r;
-        else if (hsl[sParamLineTracking.e_h] > 300.0f && hsl[sParamLineTracking.e_s] > 0.20f && hsl[sParamLineTracking.e_l] > 0.30f && hsl[sParamLineTracking.e_l] < 0.80f)
-            color = sParamLineTracking.e_color_r;
-        else if (hsl[sParamLineTracking.e_h] > 90.0f && hsl[sParamLineTracking.e_h] < 170.0f && hsl[sParamLineTracking.e_s] > 0.10f && hsl[sParamLineTracking.e_l] > 0.15f && hsl[sParamLineTracking.e_l] < 0.80f)
-            color = sParamLineTracking.e_color_g;
-        else if (hsl[sParamLineTracking.e_h] > 180.0f && hsl[sParamLineTracking.e_h] < 255.0f && hsl[sParamLineTracking.e_s] > 0.10f && hsl[sParamLineTracking.e_l] > 0.15f && hsl[sParamLineTracking.e_l] < 0.80f)
-            color = sParamLineTracking.e_color_b;
-        else if (hsl[sParamLineTracking.e_l] < 0.5f)
-            color = sParamLineTracking.e_color_k;
+        Log.i(TAG, "recognizeColor, input hsl = " + String.format("%.3f, %.3f, %.3f", hsl[mParam.e_h], hsl[mParam.e_s], hsl[mParam.e_l]));
+        int color = mParam.e_color_other;
+        if (hsl[mParam.e_h] > 0.0f && hsl[mParam.e_h] < 20.0f && hsl[mParam.e_s] > 0.20f && hsl[mParam.e_l] > 0.30f && hsl[mParam.e_l] < 0.80f)
+            color = mParam.e_color_r;
+        else if (hsl[mParam.e_h] > 300.0f && hsl[mParam.e_s] > 0.20f && hsl[mParam.e_l] > 0.30f && hsl[mParam.e_l] < 0.80f)
+            color = mParam.e_color_r;
+        else if (hsl[mParam.e_h] > 90.0f && hsl[mParam.e_h] < 170.0f && hsl[mParam.e_s] > 0.10f && hsl[mParam.e_l] > 0.15f && hsl[mParam.e_l] < 0.80f)
+            color = mParam.e_color_g;
+        else if (hsl[mParam.e_h] > 180.0f && hsl[mParam.e_h] < 255.0f && hsl[mParam.e_s] > 0.10f && hsl[mParam.e_l] > 0.15f && hsl[mParam.e_l] < 0.80f)
+            color = mParam.e_color_b;
+        else if (hsl[mParam.e_l] < 0.5f)
+            color = mParam.e_color_k;
         Log.i(TAG, "recognizeColor, output color = " + String.format("%d", color));
         return color;
     }
 
-    public void decideBehavior(int color){
+    public int decideBehavior(int color){
         if ((color!= 0) && (RGB_temp.size() < 3)) {
-            last_on_line_time = System.currentTimeMillis();
-            if(((System.currentTimeMillis() - last_color_time) > 300) && (RGB_temp.size()>0)){
+            lLastOnLineTime = System.currentTimeMillis();
+            if(((System.currentTimeMillis() - lLastColorTime) > 300) && (RGB_temp.size()>0)){
                 RGB_temp.clear();
-                last_color = 0;
-                Log.i(TAG+" decideBehavior" , String.format("RGB_temp clear, color = %d, last_color_time_interval = " + (System.currentTimeMillis() - last_color_time), color));
+                iLastColor = 0;
+                Log.i(TAG, String.format("decideBehavior: RGB_temp clear, color = %d, last_color_time_interval = " + (System.currentTimeMillis() - lLastColorTime), color));
             }
             if(color == 4){
-                Log.i(TAG+" decideBehavior", String.format("Following Black Line"));
+                Log.i(TAG, String.format("decideBehavior: Following Black Line"));
             }else{
-                last_color_time_interval = System.currentTimeMillis() - last_color_time;
-                last_color_time = System.currentTimeMillis();
-                if (color == last_color) {
-                    Log.i(TAG+" decideBehavior", String.format("RGB_temp skip, color = %d, last_color_time_interval =" + last_color_time_interval, color));
+                lLastColorTimeInterval = System.currentTimeMillis() - lLastColorTime;
+                lLastColorTime = System.currentTimeMillis();
+                if (color == iLastColor) {
+                    Log.i(TAG, String.format("decideBehavior: RGB_temp skip, color = %d, last_color_time_interval =" + lLastColorTimeInterval, color));
                 } else {
                     RGB_temp.add(color);
-                    last_color = color;
-                    Log.i(TAG+" decideBehavior", String.format("RGB_temp add, color = %d, last_color_time_interval =" + last_color_time_interval, color));
+                    iLastColor = color;
+                    Log.i(TAG, String.format("decideBehavior: RGB_temp add, color = %d, last_color_time_interval =" + lLastColorTimeInterval, color));
                 }
             }
         }
-
         if (RGB_temp.size() == 3) {
+            String color_tmp = "";
             for (int i = 0; i < RGB_temp.size(); i++)
                 color_tmp = color_tmp + RGB_temp.get(i);
             Log.i(TAG+" decideBehavior", String.format("RGB_temp == 3, New behavior, color_tmp = %s ", color_tmp));
-            switch (color_tmp){
-                case "323": behavior = Right_Turn; break;
-                case "232": behavior = UTurn; break;
-                case "212": behavior = Stop; break;
-                case "313": behavior = Left_Turn; break;
-            }
+            if (color_tmp.equals("323"))
+                return mParam.e_behavior_right_turn;
+            else if (color_tmp.equals("232"))
+                return mParam.e_behavior_u_turn;
+            else if (color_tmp.equals("212"))
+                return mParam.e_behavior_stop;
+            else if (color_tmp.equals("313"))
+                return mParam.e_behavior_left_turn;
             RGB_temp.clear();
-            last_color = 0;
-            color_tmp = "";
+            iLastColor = 0;
         }
+        return mParam.e_behavior_line_tracking;
     }
 
     public static class ParamLineTracking {
@@ -222,31 +285,33 @@ public class LineFollower {
         int e_color_g = 2;
         int e_color_b = 3;
         int e_color_k = 4;
-        int e_br = 0;
-        int e_bl = 1;
-        int e_gr = 2;
-        int e_gl = 3;
-        int e_g0 = 4;
-        int e_b0 = 5;
         int e_min = 0;
         int e_max = 1;
-        // white
-        float w_std = 0.05f;
-
+        int e_center = 0;
+        int e_left = 1;
+        int e_right = 2;
+        int e_error_not_on_black_line = -1;
+        int e_behavior_unchanged = -1;
+        int e_behavior_line_tracking = 0;
+        int e_behavior_stop = 1;
+        int e_behavior_left_turn = 2;
+        int e_behavior_right_turn = 3;
+        int e_behavior_u_turn = 4;
         // velocity boundary
-        float [] vel_vz = {0.1f, 0.3f};
-        float [] vel_vx = {0.0f, 0.1f};
-        // control parameters
-        float vz_xb = 1f;//rotation parameter
+        float [] vel_vz = {0.1f, 0.6f};
+        float [] vel_vx = {0.0f, 0.15f};
+        // control parameters: vz
+        float vz_threshold = 0.1f;
+        float vz_xb = 0.6f;//rotation parameter
         float vz_ya = vel_vz[0] / vel_vz[1];
-        float vx_xb = 0.3f;
-        //rotation parameter
+        // control parameters: vx
+        float vx_threshold = 0.0f;
+        float vx_xb = 0.55f;
         float vx_yb = vel_vx[0] / vel_vx[1];
         // boundary
         // BR = 3.70f, BL = 4.00f, GR = 6.00f, GL = 6.50f, G0 = 1.00f, B0 = 0.00f;  tape K1
         // BR = 0.70f, BL = 0.72f, GR = 6.00f, GL = 6.50f, G0 = 1.00f, B0 = 0.00f;  tape K2
         // BR = 0.90f, BL = 0.90f, GR = 10.00f, GL = 10.70f, G0 = 1.00f, B0 = 0.00f; paper
-        float [] param_boundary = {0.70f, 0.72f, 6.00f, 6.50f, 1.00f, 0.00f};
     }
 
 }
