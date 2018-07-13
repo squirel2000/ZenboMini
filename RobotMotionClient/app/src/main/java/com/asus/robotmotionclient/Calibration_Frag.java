@@ -143,12 +143,7 @@ public class Calibration_Frag extends Fragment{
 
     public ArrayList<Float> ColorDetermine(float R, float G, float B){
         ArrayList<Float> returData = new ArrayList<Float>(); //index(0, 1, 2, 3, 4, 5, 6, ) = (R, G, B, H, S, L, Color); Color=(1, 2, 3, 4, 5) = (Red, Green, Blue, Black,other)
-        float Color_R_gain = 1.399f/0.652f;
-        float Color_B_gain = 1.399f/1.021f;
         float h = -1.0f, s = -1.0f, l = -1.0f;
-        R = mSensorData[e_Sensor.DropIR_Dist_R70] * 1000.f* Color_R_gain ;//
-        G = mSensorData[e_Sensor.DropIR_Dist_L70] * 1000.f ;
-        B = mSensorData[e_Sensor.DropIR_Dist_B60] * 1000.f * Color_B_gain;//
         float r = 0, g = 0, b = 0;
         float max_rgb = Math.max(Math.max(R, G), B);
         float min_rgb = Math.min(Math.max(R, G), B);
@@ -213,6 +208,8 @@ public class Calibration_Frag extends Fragment{
                 @Override
                 public void run() {
                     initInfo="";
+                    commands = "InitLFOnClick";
+                    mHandlerSensor.postDelayed(updateCommand, 100);
                     mHandlerCheck.postDelayed(initRunnable, 1000);
                 }
             }).start();
@@ -243,10 +240,13 @@ public class Calibration_Frag extends Fragment{
         @Override
         public void onClick(View v) {
             Log.i(TAG, String.format("StartFLOnClick"));
-            mHandlerSensor.postDelayed(ColorRunnable, 100);
+//            mHandlerSensor.postDelayed(ColorRunnable, 100);
+            commands = "mService.startLineFollower";
+            mHandlerSensor.postDelayed(updateCommand, 100);
             new Thread(new Runnable() {
                 @Override
                 public void run() {
+
                     try {
                         mService.startLineFollower(1f,1f,1);
                         Log.i(TAG, String.format("mService.startLineFollower"));
@@ -262,6 +262,8 @@ public class Calibration_Frag extends Fragment{
         @Override
         public void onClick(View v) {
             Log.i(TAG, String.format("StopFLOnClick"));
+            commands = "StopFLOnClick";
+            mHandlerSensor.postDelayed(updateCommand, 100);
             mHandlerSensor.removeCallbacks(ColorRunnable);
             try {
                 mService.stopLineFollower();
@@ -328,9 +330,12 @@ public class Calibration_Frag extends Fragment{
             int RR_c = mFirmwareInfo[e_MCUIndex.Color_Right_Red];
             int RG_c = mFirmwareInfo[e_MCUIndex.Color_Right_Green];
             int RB_c = mFirmwareInfo[e_MCUIndex.Color_Right_Blue];
-            String CenterRGBInfo = String.format(" Center_raw = %d, %d, %d" +"    Center_cal = %d, %d, %d ", CR, CG, CB, CR_c, CG_c, CB_c);
-            String LeftRGBInfo = String.format(" Left_raw = %d, %d, %d" +"       Left_cal = %d, %d, %d ", LR, LG, LB, LR_c, LG_c, LB_c);
-            String RightRGBInfo = String.format(" Right_raw = %d, %d, %d" +"      Right_cal = %d, %d, %d ", RR, RG, RB, RR_c, RG_c, RB_c);
+            float gray_l = (LR_c + LG_c + LB_c)/(3f*255f);
+            float gray_r =((RR_c + RG_c + RB_c)/(3f*255f));
+            float gray_c =((CR_c + CG_c + CB_c)/(3f*255f));
+            String CenterRGBInfo = String.format(" Cent_raw = %d, %d, %d" +"   Cent_cal = %d, %d, %d, "+"  %.2f", CR, CG, CB, CR_c, CG_c, CB_c, gray_c);
+            String LeftRGBInfo = String.format(" Left_raw = %d, %d, %d" +"    Left_cal = %d, %d, %d, "+"  %.2f", LR, LG, LB, LR_c, LG_c, LB_c, gray_l);
+            String RightRGBInfo = String.format(" Right_raw = %d, %d, %d" +"  Right_cal = %d, %d, %d, "+"  %.2f", RR, RG, RB, RR_c, RG_c, RB_c, gray_r);
             mTxtCenterRGBInfo.setText(CenterRGBInfo);
             mTxtLeftRGBInfo.setText(LeftRGBInfo);
             mTxtRightRGBInfo.setText(RightRGBInfo);
@@ -368,11 +373,11 @@ public class Calibration_Frag extends Fragment{
                 mTxtBInfo.setTextColor(Color.GRAY);
             }
             String RInfo, GInfo, BInfo;
-            RInfo = String.format(" R = %.3f", ColorData.get(3));
+            RInfo = String.format(" H = %.3f", ColorData.get(3));
             mTxtRInfo.setText(RInfo);
-            GInfo = String.format(" G = %.3f", ColorData.get(4));
+            GInfo = String.format(" S = %.3f", ColorData.get(4));
             mTxtGInfo.setText(GInfo);
-            BInfo = String.format(" B = %.3f", ColorData.get(5));
+            BInfo = String.format(" L = %.3f", ColorData.get(5));
             mTxtBInfo.setText(BInfo);
         }
     };
@@ -383,7 +388,10 @@ public class Calibration_Frag extends Fragment{
             if (getActivity() != null) {
                 mSensorData = ((MainActivity) getActivity()).getSensorData();
             }
-            ArrayList<Float> ColorData = ColorDetermine(mSensorData[e_Sensor.DropIR_Dist_R70], mSensorData[e_Sensor.DropIR_Dist_L70], mSensorData[e_Sensor.DropIR_Dist_B60]);
+            int CR_c = mFirmwareInfo[e_MCUIndex.Color_Center_Red];
+            int CG_c = mFirmwareInfo[e_MCUIndex.Color_Center_Green];
+            int CB_c = mFirmwareInfo[e_MCUIndex.Color_Center_Blue];
+            ArrayList<Float> ColorData = ColorDetermine(CR_c, CG_c, CB_c);
             if ((ColorData.get(6)==1f) && (RGB_temp.size() < 3)) {
                 if (Objects.equals(lastcolor, "R")) {
                     Log.i(TAG, String.format("lastcolor = %s", lastcolor));
@@ -436,10 +444,13 @@ public class Calibration_Frag extends Fragment{
                 color_count++;
                 calInfo = "";
                 calInfo = "N9.5 cal complete";
+                commands = "calibration";
             }else if (color_count == 1){
                 calInfo = calInfo+ "\nN2.0 cal complete";
+                commands = "calibration";
                 color_count = 0;
             }
+            mHandlerSensor.postDelayed(updateCommand, 100);
             mTxCalInfo.setText(calInfo);
         }
     };
