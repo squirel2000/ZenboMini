@@ -1026,9 +1026,9 @@ public class MotionAPI implements SensorListener {
                     StopBridge(e_MotorNo.AllWheel, 0.5f);
                     break;
                 } else if (behavior == mLineFollower.mParam.e_behavior_left_turn) {
-                    result = relMoveToBridge(0.0f, 0.0f, 1.57f, avoidanceMode);
+                    result = relMoveToBridge(0.05f, 0.0f, 1.57f, avoidanceMode);
                 } else if (behavior == mLineFollower.mParam.e_behavior_right_turn) {
-                    result = relMoveToBridge(0.0f, 0.0f, -1.57f, avoidanceMode);
+                    result = relMoveToBridge(0.05f, 0.0f, -1.57f, avoidanceMode);
                 } else if (behavior == mLineFollower.mParam.e_behavior_u_turn) {
                     result = relMoveToBridge(0.0f, 0.0f, 3.14f, avoidanceMode);
                 } else {
@@ -1054,6 +1054,7 @@ public class MotionAPI implements SensorListener {
         catch (InterruptedException e) {
             e.printStackTrace();
         }
+        setTaskSpaceVel(0.0f,0.0f, 0.005f, avoidanceMode);
         Log.i(TAG, String.format("startLinefollowing break!! result: %d", result));
         return result;
     }

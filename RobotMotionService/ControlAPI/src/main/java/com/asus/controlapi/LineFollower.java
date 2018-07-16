@@ -62,12 +62,12 @@ public class LineFollower {
         mRGBRight.label  = mParam.e_right;
         fCtrlVel[mParam.e_vx] = 0.0f;
         fCtrlVel[mParam.e_vz] = 0.0f;
+        lLastOnLineTime = System.currentTimeMillis();
     }
 
     public int lineFollowingStatus() {
-        lLastOnLineTime = System.currentTimeMillis();
         long diff_time = System.currentTimeMillis() - lLastOnLineTime;
-        if (diff_time > 10000){
+        if (diff_time > 3000){
             // print log
             Log.i(TAG, String.format("lineFollower: Time out and stop because can not follow line 3 secs = (%d)", diff_time));
             // return error
@@ -102,8 +102,8 @@ public class LineFollower {
             Log.i(TAG, String.format("lineFollower: gray_r, gray_l = %.3f, %.3f", nor_gray_r, nor_gray_l));
             float vx = mParam.vel_vx[mParam.e_max] * generateVx(error_pr_pl, mParam.vx_threshold, mParam.vx_xb, mParam.vx_yb);
             float vz = mParam.vel_vz[mParam.e_max] * generateVz(error_pr_pl, mParam.vz_threshold, mParam.vz_xb, mParam.vz_ya);
-            fCtrlVel[mParam.e_vx] = mMotionUtil.Bound(vx, fCtrlVel[mParam.e_vx] - 0.5f, fCtrlVel[mParam.e_vx] + 0.005f);
-            fCtrlVel[mParam.e_vz] = mMotionUtil.Bound(vz, fCtrlVel[mParam.e_vz] - 0.5f, fCtrlVel[mParam.e_vz] + 0.5f);
+            fCtrlVel[mParam.e_vx] = mMotionUtil.Bound(vx, fCtrlVel[mParam.e_vx] - mParam.vx_accl_lower, fCtrlVel[mParam.e_vx] + mParam.vx_accl_upper);
+            fCtrlVel[mParam.e_vz] = mMotionUtil.Bound(vz, fCtrlVel[mParam.e_vz] - mParam.vz_accl_lower, fCtrlVel[mParam.e_vz] + mParam.vz_accl_upper);
         }
         vel[mParam.e_vx] = fCtrlVel[mParam.e_vx];
         vel[mParam.e_vz] = fCtrlVel[mParam.e_vz];
@@ -251,23 +251,25 @@ public class LineFollower {
                 }
             }
         }
+
+        int behavior = mParam.e_behavior_line_tracking;
         if (RGB_temp.size() == 3) {
             String color_tmp = "";
             for (int i = 0; i < RGB_temp.size(); i++)
                 color_tmp = color_tmp + RGB_temp.get(i);
             Log.i(TAG+" decideBehavior", String.format("RGB_temp == 3, New behavior, color_tmp = %s ", color_tmp));
             if (color_tmp.equals("323"))
-                return mParam.e_behavior_right_turn;
+                behavior = mParam.e_behavior_right_turn;
             else if (color_tmp.equals("232"))
-                return mParam.e_behavior_u_turn;
+                behavior = mParam.e_behavior_u_turn;
             else if (color_tmp.equals("212"))
-                return mParam.e_behavior_stop;
+                behavior = mParam.e_behavior_stop;
             else if (color_tmp.equals("313"))
-                return mParam.e_behavior_left_turn;
+                behavior = mParam.e_behavior_left_turn;
             RGB_temp.clear();
             iLastColor = 0;
         }
-        return mParam.e_behavior_line_tracking;
+        return behavior;
     }
 
     public static class ParamLineTracking {
@@ -298,20 +300,20 @@ public class LineFollower {
         int e_behavior_right_turn = 3;
         int e_behavior_u_turn = 4;
         // velocity boundary
-        float [] vel_vz = {0.1f, 0.6f};
-        float [] vel_vx = {0.0f, 0.15f};
+        float [] vel_vz = {0.125f, 1.25f};
+        float [] vel_vx = {0.0f, 0.13f};
         // control parameters: vz
-        float vz_threshold = 0.1f;
-        float vz_xb = 0.6f;//rotation parameter
+        float vz_threshold = 0.05f;
+        float vz_xb = 0.5f;
+        float vz_accl_lower = 0.5f;
+        float vz_accl_upper = 0.5f;
         float vz_ya = vel_vz[0] / vel_vz[1];
         // control parameters: vx
         float vx_threshold = 0.0f;
-        float vx_xb = 0.55f;
+        float vx_xb = 0.4f;//rotation parameter
+        float vx_accl_lower = 0.5f;
+        float vx_accl_upper = 0.0025f;
         float vx_yb = vel_vx[0] / vel_vx[1];
-        // boundary
-        // BR = 3.70f, BL = 4.00f, GR = 6.00f, GL = 6.50f, G0 = 1.00f, B0 = 0.00f;  tape K1
-        // BR = 0.70f, BL = 0.72f, GR = 6.00f, GL = 6.50f, G0 = 1.00f, B0 = 0.00f;  tape K2
-        // BR = 0.90f, BL = 0.90f, GR = 10.00f, GL = 10.70f, G0 = 1.00f, B0 = 0.00f; paper
     }
 
 }

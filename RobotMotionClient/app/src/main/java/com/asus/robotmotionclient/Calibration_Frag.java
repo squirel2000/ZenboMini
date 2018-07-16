@@ -86,7 +86,7 @@ public class Calibration_Frag extends Fragment{
         mServiceConnector.setServiceListener(internalServiceListener);
         mHandlerSensor.postDelayed(ProximityRunnable, 1000);
         mHandlerSensor.postDelayed(RGBRunnable, 1000);
-//        mHandlerSensor.postDelayed(ColorRunnable, 1000);
+        mHandlerSensor.postDelayed(ColorRunnable, 1000);
         Log.i(TAG, "onCreateView()");
         return mCalibrationView;
     }
@@ -97,7 +97,7 @@ public class Calibration_Frag extends Fragment{
     public void onDestroyView() {
         super.onDestroyView();
         mHandlerSensor.removeCallbacks(ProximityRunnable); //for Sensor timer
-//        mHandlerSensor.removeCallbacks(ColorRunnable);
+        mHandlerSensor.removeCallbacks(ColorRunnable);
         mHandlerSensor.removeCallbacks(initRunnable);
         mHandlerSensor.removeCallbacks(RGBRunnable);
         Log.i(TAG, "onDestroyView()");
@@ -124,82 +124,15 @@ public class Calibration_Frag extends Fragment{
         }
     };
 
-    private float[] mSensorData;
     private int[] mFirmwareInfo;
-    float BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 100, B0 = 0; /////Proximity sensor calibration parameter
-    //BR = 3.7f, BL = 4.0f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K1
-    //BR = 0.7f, BL = 0.72f, GR = 6.00f, GL = 6.5f, G0 = 100, B0 = 0;  tape K2
-    //BR = 0.9f, BL = 0.9f, GR = 10.00f, GL = 10.7f, G0 = 100, B0 = 0; paper
-    private float PR = 0, PL = 0;
     String calInfo = "";
     ArrayList<String> RGB_temp = new ArrayList<String>();
     String ColorInfo = String.format("");
     String lastcolor ="";
     String tmp ="";
-    float error_std = 0;
     int No_Color_Count = 0 ;
     int color_count = 0;
-    float p_value = 0;
-
-    public ArrayList<Float> ColorDetermine(float R, float G, float B){
-        ArrayList<Float> returData = new ArrayList<Float>(); //index(0, 1, 2, 3, 4, 5, 6, ) = (R, G, B, H, S, L, Color); Color=(1, 2, 3, 4, 5) = (Red, Green, Blue, Black,other)
-        float h = -1.0f, s = -1.0f, l = -1.0f;
-        float r = 0, g = 0, b = 0;
-        float max_rgb = Math.max(Math.max(R, G), B);
-        float min_rgb = Math.min(Math.max(R, G), B);
-        if (max_rgb > 255) {
-            R = 255 * R / max_rgb;
-            G = 255 * G / max_rgb;
-            B = 255 * B / max_rgb;
-        }
-        returData.add(R);
-        returData.add(G);
-        returData.add(B);
-        ////////////////////////////////////////RGB to HSL/////////////////////////////////////////////////////
-        r = R / 255f;
-        g = G / 255f;
-        b = B / 255f;
-        max_rgb = Math.max(Math.max(r, g), b);
-        min_rgb = Math.min(Math.min(r, g), b);
-        //////////////H (0 ~ 360)//////////////////
-        if (max_rgb == min_rgb) {
-            h = 0.0f;
-        }else if ((max_rgb == r) && (g >= b)) {
-            h = 60.0f * (g - b) / (max_rgb - min_rgb);
-        }else if ((max_rgb == r) && (g < b)) {
-            h = 60.0f * (r - b) / (max_rgb - min_rgb) + 360.0f;
-        }else if (max_rgb == g) {
-            h = 60.0f * (b - r) / (max_rgb - min_rgb) + 120.0f;
-        }else if (max_rgb == b) {
-            h = 60.0f * (r - g) / (max_rgb - min_rgb) + 240.0f;
-        }
-        ////////////////L (0 ~ 1)////////////////
-        l = 0.5f * (max_rgb + min_rgb);
-        ////////////////S (0 ~ 1)///////////////
-        if ((l == 0) || (max_rgb == min_rgb)) {
-            s = 0;
-        }else if ((l > 0) && (l <= 0.5)){
-            s = (max_rgb - min_rgb) / (max_rgb + min_rgb);
-        }else if (l > 0.5) {
-            s = (max_rgb - min_rgb) / (2 - max_rgb - min_rgb);
-        }
-        returData.add(h);
-        returData.add(s);
-        returData.add(l);
-
-        if(((h < 30f) || (h > 300f)) && (s > 0.20f) && ((l > 0.3f) && (l < 0.8f))){
-            returData.add(1f);
-        }else if (((h > 90f) && (h < 170f)) && (s > 0.10f) && ((l > 0.15f) && (l < 0.8f))){
-            returData.add(2f);
-        }else if (((h > 180f) && (h < 255f)) && (s > 0.1f) && ((l > 0.15f) && (l < 0.8f))){
-            returData.add(3f);
-        }else if ((l < 0.5f)){
-            returData.add(4f);
-        }else{
-            returData.add(5f);
-        }
-        return returData;
-    }
+    private LineFollower mLineFollower = new LineFollower();
 
     private View.OnClickListener BtnInitLFOnClick = new View.OnClickListener() {
         @Override
@@ -309,8 +242,6 @@ public class Calibration_Frag extends Fragment{
             if (getActivity() != null) {
                 mFirmwareInfo = ((MainActivity) getActivity()).getFirmwareInfo();
             }
-//            PR = mSensorData[e_Sensor.DropIR_Rate_R70];
-//            PL = mSensorData[e_Sensor.DropIR_Rate_L70];
             int CR = mFirmwareInfo[e_MCUIndex.Color_Center_Raw_Red];
             int CG = mFirmwareInfo[e_MCUIndex.Color_Center_Raw_Green];
             int CB = mFirmwareInfo[e_MCUIndex.Color_Center_Raw_Blue];
@@ -346,24 +277,24 @@ public class Calibration_Frag extends Fragment{
         @SuppressLint("DefaultLocale")
         @Override
         public void run() {
+
             mHandlerSensor.postDelayed(this, 100);  // Update rate 100 msec
-            if (getActivity() != null) {
-                mSensorData = ((MainActivity) getActivity()).getSensorData();
-            }
-            ArrayList<Float> ColorData = ColorDetermine(mSensorData[e_Sensor.DropIR_Dist_R70], mSensorData[e_Sensor.DropIR_Dist_L70], mSensorData[e_Sensor.DropIR_Dist_B60]);
-            if(ColorData.get(6) == 1f){
+            // r, g, b, k, other = 1, 2, 3, 4, 0
+            int color = mLineFollower.lineFollowingColor();
+            float[] HSL = mLineFollower.lineFollowingHSL();
+            if(color  == 1){
                 mTxtRInfo.setTextColor(Color.RED);
                 mTxtGInfo.setTextColor(Color.BLACK);
                 mTxtBInfo.setTextColor(Color.BLACK);
-            }else if (ColorData.get(6) == 2f){
+            }else if (color  == 2){
                 mTxtRInfo.setTextColor(Color.BLACK);
                 mTxtGInfo.setTextColor(Color.GREEN);
                 mTxtBInfo.setTextColor(Color.BLACK);
-            }else if (ColorData.get(6) == 3f){
+            }else if (color  == 3){
                 mTxtRInfo.setTextColor(Color.BLACK);
                 mTxtGInfo.setTextColor(Color.BLACK);
                 mTxtBInfo.setTextColor(Color.BLUE);
-            }else if (ColorData.get(6) == 4f){
+            }else if (color  == 4){
                 mTxtRInfo.setTextColor(Color.BLACK);
                 mTxtGInfo.setTextColor(Color.BLACK);
                 mTxtBInfo.setTextColor(Color.BLACK);
@@ -373,11 +304,11 @@ public class Calibration_Frag extends Fragment{
                 mTxtBInfo.setTextColor(Color.GRAY);
             }
             String RInfo, GInfo, BInfo;
-            RInfo = String.format(" H = %.3f", ColorData.get(3));
+            RInfo = String.format(" H = %.3f", HSL[0]);
             mTxtRInfo.setText(RInfo);
-            GInfo = String.format(" S = %.3f", ColorData.get(4));
+            GInfo = String.format(" S = %.3f", HSL[1]);
             mTxtGInfo.setText(GInfo);
-            BInfo = String.format(" L = %.3f", ColorData.get(5));
+            BInfo = String.format(" L = %.3f", HSL[2]);
             mTxtBInfo.setText(BInfo);
         }
     };
@@ -385,14 +316,8 @@ public class Calibration_Frag extends Fragment{
         @Override
         public void run() {
             mHandlerSensor.postDelayed(this, 100);  // Update rate 100 msec
-            if (getActivity() != null) {
-                mSensorData = ((MainActivity) getActivity()).getSensorData();
-            }
-            int CR_c = mFirmwareInfo[e_MCUIndex.Color_Center_Red];
-            int CG_c = mFirmwareInfo[e_MCUIndex.Color_Center_Green];
-            int CB_c = mFirmwareInfo[e_MCUIndex.Color_Center_Blue];
-            ArrayList<Float> ColorData = ColorDetermine(CR_c, CG_c, CB_c);
-            if ((ColorData.get(6)==1f) && (RGB_temp.size() < 3)) {
+            int color = mLineFollower.lineFollowingColor();
+            if ((color == 1 ) && (RGB_temp.size() < 3)) {
                 if (Objects.equals(lastcolor, "R")) {
                     Log.i(TAG, String.format("lastcolor = %s", lastcolor));
                 } else {
@@ -400,7 +325,7 @@ public class Calibration_Frag extends Fragment{
                     lastcolor = "R";
                     Log.i(TAG, String.format("Color : R"));
                 }
-            } else if ( (ColorData.get(6)==2f) && (RGB_temp.size() < 3)) {
+            } else if ( (color == 2) && (RGB_temp.size() < 3)) {
                 if (Objects.equals(lastcolor, "G")) {
                     Log.i(TAG, String.format("lastcolor = %s", lastcolor));
                 } else {
@@ -408,7 +333,7 @@ public class Calibration_Frag extends Fragment{
                     lastcolor = "G";
                     Log.i(TAG, String.format("Color : G"));
                 }
-            } else if ((ColorData.get(6)==3f) && (RGB_temp.size() < 3)) {
+            } else if ((color == 3) && (RGB_temp.size() < 3)) {
                 if (Objects.equals(lastcolor, "B")) {
                     Log.i(TAG, String.format("lastcolor = %s", lastcolor));
                 } else {
