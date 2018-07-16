@@ -96,14 +96,14 @@ public class LineFollower {
             float nor_gray_l = getGray(mRGBLeft) / 255.0f;
             float nor_gray_r = getGray(mRGBRight) / 255.0f;
             float error_pr_pl = nor_gray_r - nor_gray_l;
-            float min_pr_pl = Math.min(nor_gray_r, nor_gray_l);
             float avg_pr_pl = 0.5f * (nor_gray_r + nor_gray_l);
-            // print log
-            Log.i(TAG, String.format("lineFollower: gray_r, gray_l = %.3f, %.3f", nor_gray_r, nor_gray_l));
-            float vx = mParam.vel_vx[mParam.e_max] * generateVx(error_pr_pl, mParam.vx_threshold, mParam.vx_xb, mParam.vx_yb);
+            float vx = mParam.vel_vx[mParam.e_max] * generateVx(error_pr_pl, mParam.vx_threshold, mParam.vx_xb, mParam.vx_yb)
+                                                   * generateVxRatio(avg_pr_pl, mParam.vx_ratio_xa, mParam.vx_ratio_xb, mParam.vx_ratio_xc, mParam.vx_ratio_xd, mParam.vx_ratio_ya, mParam.vx_ratio_yb, mParam.vx_ratio_yc);
             float vz = mParam.vel_vz[mParam.e_max] * generateVz(error_pr_pl, mParam.vz_threshold, mParam.vz_xb, mParam.vz_ya);
-            fCtrlVel[mParam.e_vx] = mMotionUtil.Bound(vx, fCtrlVel[mParam.e_vx] - 0.5f, fCtrlVel[mParam.e_vx] + 0.005f);
-            fCtrlVel[mParam.e_vz] = mMotionUtil.Bound(vz, fCtrlVel[mParam.e_vz] - 0.5f, fCtrlVel[mParam.e_vz] + 0.5f);
+            fCtrlVel[mParam.e_vx] = mMotionUtil.Bound(vx, fCtrlVel[mParam.e_vx] - Float.MAX_VALUE, fCtrlVel[mParam.e_vx] + 0.003f);
+            fCtrlVel[mParam.e_vz] = mMotionUtil.Bound(vz, fCtrlVel[mParam.e_vz] - Float.MAX_VALUE, fCtrlVel[mParam.e_vz] + Float.MAX_VALUE);
+            // print log
+            Log.i(TAG, String.format("lineTrackingVelocity: vx, vz, nor_gray_r, nor_gray_l, error_pr_pl = %.3f, %.3f, %.3f, %.3f, %.3f", vx, vz, nor_gray_r, nor_gray_l, error_pr_pl));
         }
         vel[mParam.e_vx] = fCtrlVel[mParam.e_vx];
         vel[mParam.e_vz] = fCtrlVel[mParam.e_vz];
@@ -158,6 +158,17 @@ public class LineFollower {
         else vz = ya + (1.0f - ya) * (abs_x - xa) / (xb - xa);
         if (x < 0.0f) vz = -1.0f * vz;
         return vz;
+    }
+
+    public float generateVxRatio(float x, float xa, float xb, float xc, float xd, float ya, float yb, float yc) {
+        float vx_ratio;
+        float abs_x = Math.abs(x);
+        if (abs_x < xa) vx_ratio = ya;
+        else if (abs_x >=xa && abs_x < xb) vx_ratio = (abs_x - xa) * (yb - ya) / (xb - xa) + ya;
+        else if (abs_x >= xb && abs_x < xc) vx_ratio = yb;
+        else if (abs_x >= xc && abs_x < xd) vx_ratio = (abs_x - xc) * (yc - yb) / (xd - xc) + yb;
+        else vx_ratio = yc;
+        return vx_ratio;
     }
 
     public float[] getRGB(float [] rgb_raw) {
@@ -298,16 +309,24 @@ public class LineFollower {
         int e_behavior_right_turn = 3;
         int e_behavior_u_turn = 4;
         // velocity boundary
-        float [] vel_vz = {0.1f, 0.6f};
-        float [] vel_vx = {0.0f, 0.15f};
+        float [] vel_vz = {0.1f, 0.8f};
+        float [] vel_vx = {-0.015f, 0.15f};
         // control parameters: vz
-        float vz_threshold = 0.1f;
-        float vz_xb = 0.6f;//rotation parameter
+        float vz_threshold = 0.2f;
+        float vz_xb = 0.9f;//rotation parameter
         float vz_ya = vel_vz[0] / vel_vz[1];
         // control parameters: vx
-        float vx_threshold = 0.0f;
-        float vx_xb = 0.55f;
+        float vx_threshold = 0.1f;
+        float vx_xb = 0.70f;
         float vx_yb = vel_vx[0] / vel_vx[1];
+        // control parameters: vx ratio
+        float vx_ratio_xa = 0.30f;
+        float vx_ratio_xb = 0.60f;
+        float vx_ratio_xc = 0.70f;
+        float vx_ratio_xd = 0.80f;
+        float vx_ratio_ya = 0.80f;
+        float vx_ratio_yb = 0.70f;
+        float vx_ratio_yc = 1.00f;
         // boundary
         // BR = 3.70f, BL = 4.00f, GR = 6.00f, GL = 6.50f, G0 = 1.00f, B0 = 0.00f;  tape K1
         // BR = 0.70f, BL = 0.72f, GR = 6.00f, GL = 6.50f, G0 = 1.00f, B0 = 0.00f;  tape K2

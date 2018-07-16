@@ -1005,7 +1005,6 @@ public class MotionAPI implements SensorListener {
     }
 
     private int startLineFollower(float refDistance, float refIntensity, int avoidanceMode) {
-
         Log.i(TAG, "StartLineFollower");
         // set lineFollowing_flag true
         bLineFollowingFlag = true;
@@ -1040,12 +1039,14 @@ public class MotionAPI implements SensorListener {
                     bLineFollowingFlag = false;
                     break;
                 }
+                /*
                 // check safety
                 result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL);
                 if (result < e_rtn.Initial) {
+                    StopBridge(e_MotorNo.AllWheel, 0.5f);
                     bLineFollowingFlag = false;
                     break;
-                }
+                }*/
                 Thread.sleep(20);
             }
         } catch (RemoteException e) {
