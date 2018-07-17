@@ -4,6 +4,7 @@ import android.util.Log;
 
 import com.asus.controlapi.constant.e_MCUIndex;
 import com.asus.controlapi.constant.e_Sensor;
+import com.asus.controlapi.constant.e_rtn;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -71,7 +72,7 @@ public class LineFollower {
             // print log
             Log.i(TAG, String.format("lineFollower: Time out and stop because can not follow line 3 secs = (%d)", diff_time));
             // return error
-            return mParam.e_error_not_on_black_line;
+            return e_rtn.FailTrackLineTimeOut;
         }
         return 1;
     }
@@ -99,8 +100,9 @@ public class LineFollower {
             float avg_pr_pl = 0.5f * (nor_gray_r + nor_gray_l);
             float vx = mParam.vel_vx[mParam.e_max] * generateVx(error_pr_pl, mParam.vx_threshold, mParam.vx_xb, mParam.vx_yb)
                                                    * generateVxRatio(avg_pr_pl, mParam.vx_ratio_xa, mParam.vx_ratio_xb, mParam.vx_ratio_xc, mParam.vx_ratio_xd, mParam.vx_ratio_ya, mParam.vx_ratio_yb, mParam.vx_ratio_yc);
-            float vz = mParam.vel_vz[mParam.e_max] * generateVz(error_pr_pl, mParam.vz_threshold, mParam.vz_xb, mParam.vz_ya);
-            fCtrlVel[mParam.e_vx] = mMotionUtil.Bound(vx, fCtrlVel[mParam.e_vx] - Float.MAX_VALUE, fCtrlVel[mParam.e_vx] + 0.003f);
+            float vz = mParam.vel_vz[mParam.e_max] * generateVz(error_pr_pl, mParam.vz_threshold, mParam.vz_xb, mParam.vz_ya)
+                                                    * generateVxRatio(avg_pr_pl, mParam.vz_ratio_xa, mParam.vz_ratio_xb, mParam.vz_ratio_xc, mParam.vz_ratio_xd, mParam.vz_ratio_ya, mParam.vz_ratio_yb, mParam.vz_ratio_yc);
+            fCtrlVel[mParam.e_vx] = mMotionUtil.Bound(vx, fCtrlVel[mParam.e_vx] - Float.MAX_VALUE, fCtrlVel[mParam.e_vx] + mParam.vx_accl_upper);
             fCtrlVel[mParam.e_vz] = mMotionUtil.Bound(vz, fCtrlVel[mParam.e_vz] - Float.MAX_VALUE, fCtrlVel[mParam.e_vz] + Float.MAX_VALUE);
             // print log
             Log.i(TAG, String.format("lineTrackingVelocity: vx, vz, nor_gray_r, nor_gray_l, error_pr_pl = %.3f, %.3f, %.3f, %.3f, %.3f", vx, vz, nor_gray_r, nor_gray_l, error_pr_pl));
@@ -134,8 +136,9 @@ public class LineFollower {
                 rgb.g = mFirmwareInfo[e_MCUIndex.Color_Right_Green];
                 rgb.b = mFirmwareInfo[e_MCUIndex.Color_Right_Blue];
             } else rgb.changed = false;
-        } else Log.i(TAG, String.format("rgb_name = %d", rgb.label ) + " Please Define it");
-        // Log.i(TAG, "getUpdatedRGBValue, " + String.format("output %d = %b, %.3f, %.3f, %.3f", rgb.label, rgb.changed, rgb.r, rgb.g, rgb.b));
+        } else Log.i(TAG, String.format("rgb_name = %d", rgb.label) + " Please Define it");
+
+        Log.i(TAG,String.format("getUpdatedRGBValue, output %d = %b, %.3f, %.3f, %.3f", rgb.label, rgb.changed, rgb.r, rgb.g, rgb.b));
         return rgb;
     }
 
@@ -311,23 +314,32 @@ public class LineFollower {
         int e_behavior_right_turn = 3;
         int e_behavior_u_turn = 4;
         // velocity boundary
-        float [] vel_vz = {0.1f, 0.8f};
-        float [] vel_vx = {-0.015f, 0.15f};
+        float [] vel_vz = {0.0f, 0.5f};
+        float [] vel_vx = {0f, 0.15f};
         // control parameters: vz
-        float vz_threshold = 0.2f;
-        float vz_xb = 0.9f;//rotation parameter
+        float vz_threshold = 0.0f;
+        float vz_xb = 0.6f;//rotation parameter
         float vz_ya = vel_vz[0] / vel_vz[1];
+        // control parameters: vz ratio
+        float vz_ratio_xa = 0.20f;
+        float vz_ratio_xb = 0.25f;
+        float vz_ratio_xc = 0.30f;
+        float vz_ratio_xd = 0.60f;
+        float vz_ratio_ya = 3.0f;
+        float vz_ratio_yb = 2.5f;
+        float vz_ratio_yc = 1.0f;
         // control parameters: vx
         float vx_threshold = 0.1f;
-        float vx_xb = 0.70f;
+        float vx_accl_upper = 0.003f;
+        float vx_xb = 0.6f;
         float vx_yb = vel_vx[0] / vel_vx[1];
         // control parameters: vx ratio
-        float vx_ratio_xa = 0.30f;
-        float vx_ratio_xb = 0.60f;
-        float vx_ratio_xc = 0.70f;
-        float vx_ratio_xd = 0.80f;
-        float vx_ratio_ya = 0.80f;
-        float vx_ratio_yb = 0.70f;
+        float vx_ratio_xa = 0.20f;
+        float vx_ratio_xb = 0.25f;
+        float vx_ratio_xc = 0.30f;
+        float vx_ratio_xd = 0.60f;
+        float vx_ratio_ya = 0.05f;
+        float vx_ratio_yb = 0.8f;
         float vx_ratio_yc = 1.00f;
         // boundary
         // BR = 3.70f, BL = 4.00f, GR = 6.00f, GL = 6.50f, G0 = 1.00f, B0 = 0.00f;  tape K1

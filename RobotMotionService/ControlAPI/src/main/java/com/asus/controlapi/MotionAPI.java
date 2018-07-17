@@ -1014,7 +1014,8 @@ public class MotionAPI implements SensorListener {
         try {
             while (bLineFollowingFlag) {
                 // check error
-                if (mLineFollower.lineFollowingStatus() < 0) {
+                result = mLineFollower.lineFollowingStatus();
+                if (result < 0) {
                     bLineFollowingFlag = false;
                     break;
                 }
@@ -1047,7 +1048,8 @@ public class MotionAPI implements SensorListener {
                     bLineFollowingFlag = false;
                     break;
                 }*/
-                Thread.sleep(20);
+                Thread.sleep(10);
+                Log.i(TAG, String.format("startLinefollowing !!"));
             }
         } catch (RemoteException e) {
             e.printStackTrace();

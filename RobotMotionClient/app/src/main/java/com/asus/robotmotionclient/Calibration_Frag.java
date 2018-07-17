@@ -38,7 +38,8 @@ public class Calibration_Frag extends Fragment{
     }
     private View mCalibrationView;
     private Handler mHandlerSensor = new Handler();
-    private  Handler mHandlerCheck = new Handler();
+    private Handler mHandlerCheck = new Handler();
+    private Handler mHandlerbehavior = new Handler();
     /**
      * To ensure that service has been bound
      */
@@ -86,7 +87,6 @@ public class Calibration_Frag extends Fragment{
         mServiceConnector.setServiceListener(internalServiceListener);
         mHandlerSensor.postDelayed(ProximityRunnable, 1000);
         mHandlerSensor.postDelayed(RGBRunnable, 1000);
-        mHandlerSensor.postDelayed(ColorRunnable, 1000);
         Log.i(TAG, "onCreateView()");
         return mCalibrationView;
     }
@@ -97,9 +97,10 @@ public class Calibration_Frag extends Fragment{
     public void onDestroyView() {
         super.onDestroyView();
         mHandlerSensor.removeCallbacks(ProximityRunnable); //for Sensor timer
-        mHandlerSensor.removeCallbacks(ColorRunnable);
-        mHandlerSensor.removeCallbacks(initRunnable);
+//        mHandlerbehavior.removeCallbacks(ColorRunnable);
+        mHandlerCheck.removeCallbacks(initRunnable);
         mHandlerSensor.removeCallbacks(RGBRunnable);
+        mServiceConnector.release();
         Log.i(TAG, "onDestroyView()");
     }
     Runnable updateMSG = new Runnable() {
@@ -126,11 +127,7 @@ public class Calibration_Frag extends Fragment{
 
     private int[] mFirmwareInfo;
     String calInfo = "";
-    ArrayList<String> RGB_temp = new ArrayList<String>();
-    String ColorInfo = String.format("");
-    String lastcolor ="";
-    String tmp ="";
-    int No_Color_Count = 0 ;
+    String ColorInfo = "";
     int color_count = 0;
     private LineFollower mLineFollower = new LineFollower();
 
@@ -152,20 +149,29 @@ public class Calibration_Frag extends Fragment{
     private View.OnClickListener BtnCalOnClick = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    Log.i(TAG, String.format("CalLFOnClick"));
-                    try {
-                        mService.calibrationLineFollower(color_count,1f,1);
-                        Log.i(TAG, String.format("mService.calibrationLineFollower"));
-                        Log.i(TAG, String.format("color_count = "+color_count));
-                        mHandlerSensor.postDelayed(calRunnable, 100);
-                    } catch (RemoteException e) {
-                        e.printStackTrace();
-                    }
-                }
-            }).start();
+            Log.i(TAG, String.format("CalLFOnClick"));
+            new AlertDialog.Builder(getActivity(), R.style.DialogStyle)
+                    .setTitle("Calibration on Click!")
+                    .setMessage("Do you want calibrate RGB sensors")
+                    .setNegativeButton("Yes", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            try {
+                                mService.calibrationLineFollower(color_count,1f,1);
+                                Log.i(TAG, String.format("mService.calibrationLineFollower"));
+                                Log.i(TAG, String.format("color_count = "+color_count));
+                                mHandlerSensor.postDelayed(calRunnable, 100);
+                            } catch (RemoteException e) {
+                                e.printStackTrace();
+                            }
+                        }
+                    })
+                    .setPositiveButton("Cancel", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            //TODO nothing
+                        }
+                    }).show();
         }
     };
 
@@ -179,8 +185,8 @@ public class Calibration_Frag extends Fragment{
             new Thread(new Runnable() {
                 @Override
                 public void run() {
-
                     try {
+//                        mHandlerbehavior.postDelayed(ColorRunnable, 100);
                         mService.startLineFollower(1f,1f,1);
                         Log.i(TAG, String.format("mService.startLineFollower"));
                     } catch (RemoteException e) {
@@ -197,7 +203,8 @@ public class Calibration_Frag extends Fragment{
             Log.i(TAG, String.format("StopFLOnClick"));
             commands = "StopFLOnClick";
             mHandlerSensor.postDelayed(updateCommand, 100);
-            mHandlerSensor.removeCallbacks(ColorRunnable);
+            ColorInfo ="";
+//            mHandlerbehavior.removeCallbacks(ColorRunnable);
             try {
                 mService.stopLineFollower();
             } catch (RemoteException e) {
@@ -304,61 +311,46 @@ public class Calibration_Frag extends Fragment{
                 mTxtBInfo.setTextColor(Color.GRAY);
             }
             String RInfo, GInfo, BInfo;
-            RInfo = String.format(" H = %.3f", HSL[0]);
-            mTxtRInfo.setText(RInfo);
-            GInfo = String.format(" S = %.3f", HSL[1]);
-            mTxtGInfo.setText(GInfo);
-            BInfo = String.format(" L = %.3f", HSL[2]);
-            mTxtBInfo.setText(BInfo);
+            if(HSL != null) {
+                RInfo = String.format(" H = %.3f", HSL[0]);
+                mTxtRInfo.setText(RInfo);
+                GInfo = String.format(" S = %.3f", HSL[1]);
+                mTxtGInfo.setText(GInfo);
+                BInfo = String.format(" L = %.3f", HSL[2]);
+                mTxtBInfo.setText(BInfo);
+            }
         }
     };
     private Runnable ColorRunnable = new Runnable() {
         @Override
         public void run() {
-            mHandlerSensor.postDelayed(this, 100);  // Update rate 100 msec
+            mHandlerbehavior.postDelayed(this, 100);  // Update rate 100 msec
             int color = mLineFollower.lineFollowingColor();
-            if ((color == 1 ) && (RGB_temp.size() < 3)) {
-                if (Objects.equals(lastcolor, "R")) {
-                    Log.i(TAG, String.format("lastcolor = %s", lastcolor));
+            int behavior = mLineFollower.decideBehavior(color);
+            int thread_time =0;
+            try {
+                if (behavior == mLineFollower.mParam.e_behavior_stop) {
+                    ColorInfo = "behavior =  stop";
+                    thread_time = 1000;
+                } else if (behavior == mLineFollower.mParam.e_behavior_left_turn) {
+                    ColorInfo = "behavior =  left_turn";
+                    thread_time = 1000;
+                } else if (behavior == mLineFollower.mParam.e_behavior_right_turn) {
+                    ColorInfo = "behavior =  right_turn";
+                    thread_time = 1000;
+                } else if (behavior == mLineFollower.mParam.e_behavior_u_turn) {
+                    ColorInfo = "behavior =  u_turn";
+                    thread_time = 1000;
                 } else {
-                    RGB_temp.add("R");
-                    lastcolor = "R";
-                    Log.i(TAG, String.format("Color : R"));
+                    ColorInfo = "behavior =  line_tracking";
+                    thread_time = 0;
                 }
-            } else if ( (color == 2) && (RGB_temp.size() < 3)) {
-                if (Objects.equals(lastcolor, "G")) {
-                    Log.i(TAG, String.format("lastcolor = %s", lastcolor));
-                } else {
-                    RGB_temp.add("G");
-                    lastcolor = "G";
-                    Log.i(TAG, String.format("Color : G"));
-                }
-            } else if ((color == 3) && (RGB_temp.size() < 3)) {
-                if (Objects.equals(lastcolor, "B")) {
-                    Log.i(TAG, String.format("lastcolor = %s", lastcolor));
-                } else {
-                    RGB_temp.add("B");
-                    lastcolor = "B";
-                    Log.i(TAG, String.format("Color : B"));
-                }
-            } else {
-                if ((RGB_temp.size() == 3) && (No_Color_Count > 10) ) {
-                    for (int i = 0; i < RGB_temp.size(); i++) tmp = tmp + RGB_temp.get(i);
-                    Log.i(TAG, String.format("tmp = %s ", tmp));
-                    tmp =tmp +No_Color_Count;
-                    mTxtColorInfo.setText(tmp);
-                    RGB_temp.clear();
-                    lastcolor = "";
-                    tmp = "";
-                    No_Color_Count = 0 ;
-                } else if ( RGB_temp.size() == 3){
-                    No_Color_Count++;
-                    Log.i(TAG, String.format("No_Color_Count = %s ", No_Color_Count));
-                }
+                Log.i(TAG, String.format(ColorInfo));
+                mTxtColorInfo.setText(ColorInfo);
+                Thread.sleep(thread_time);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
             }
-            for (int i = 0; i < RGB_temp.size(); i++) ColorInfo = ColorInfo + RGB_temp.get(i);
-            mTxtColorInfo.setText(ColorInfo);
-            ColorInfo = "ColorArray = ";
         }
     };
 
@@ -383,7 +375,7 @@ public class Calibration_Frag extends Fragment{
     byte type = 0x14, num = 0x00;//14~17 0~2
     byte[] cmdData = {type,num};
 
-    String initInfo="";
+    String initInfo = null;
     boolean check_success = false;
 
     private Runnable initRunnable = new Runnable() {
@@ -396,7 +388,11 @@ public class Calibration_Frag extends Fragment{
                 long check_time_out =  System.currentTimeMillis();
                 check_time_out =  System.currentTimeMillis();
                 mFirmwareInfo = ((MainActivity) getActivity()).getFirmwareInfo();
-
+                cmdData = new byte[]{(byte)0xFF, (byte) 0xFF};
+                mService.sendRawData(0x09, cmdData);
+                Thread.sleep(20);
+                mService.sendRawData(0x08, cmdData);
+                Thread.sleep(20);
                 for(j = 0; j <= 3; j++) {
                     for (i = 0; i <= 2; i++) {
                         type = 0x14;
