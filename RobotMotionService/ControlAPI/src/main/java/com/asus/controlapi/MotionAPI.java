@@ -1023,6 +1023,9 @@ public class MotionAPI implements SensorListener {
         mLineFollower.initLineFlower();
         try {
             while (bLineFollowingFlag) {
+
+                // compute hsl and gray for each sensor
+
                 // check error
                 result = mLineFollower.lineFollowingStatus();
                 if (result < 0) {

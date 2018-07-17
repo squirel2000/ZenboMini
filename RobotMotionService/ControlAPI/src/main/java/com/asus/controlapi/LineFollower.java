@@ -37,10 +37,15 @@ public class LineFollower {
     float[] fCtrlVel = {0.0f, 0.0f};
     float fVxRatio = 1.0f;
 
+    // recovery
+    boolean bRecovery = false;
+    float fErrorPrPl = 0.0f;
+
 
     public static class RGBSensor {
         // Center, Left, Right
         int label = 0;
+        float gray = 0.0f;
         boolean changed = false;
         float r = 0.0f;
         float g = 0.0f;
@@ -67,11 +72,12 @@ public class LineFollower {
         fCtrlVel[mParam.e_vz] = 0.0f;
         fVxRatio = 1.0f;
         if (RGB_temp.size() > 0) RGB_temp.clear();
+        bRecovery = false;
     }
 
     public int lineFollowingStatus() {
         long diff_time = System.currentTimeMillis() - lLastOnLineTime;
-        if (diff_time > 3000) {
+        if (diff_time > 10000) {
             // print log
             Log.i(TAG, String.format("lineFollower: Time out and stop because can not follow line 3 secs = (%d)", diff_time));
             // return error
@@ -100,15 +106,39 @@ public class LineFollower {
             float nor_gray_l = getGray(mRGBLeft) / 255.0f;
             float nor_gray_r = getGray(mRGBRight) / 255.0f;
             float error_pr_pl = nor_gray_r - nor_gray_l;
-            float avg_pr_pl = 0.5f * (nor_gray_r + nor_gray_l);
-            float vx = mParam.vel_vx[mParam.e_max] * generateVx(error_pr_pl, mParam.vx_threshold, mParam.vx_xb, mParam.vx_yb)
-                                                   * generateVxRatio(avg_pr_pl, mParam.vx_ratio_xa, mParam.vx_ratio_xb, mParam.vx_ratio_xc, mParam.vx_ratio_xd, mParam.vx_ratio_ya, mParam.vx_ratio_yb, mParam.vx_ratio_yc);
-            float vz = mParam.vel_vz[mParam.e_max] * generateVz(error_pr_pl, mParam.vz_threshold, mParam.vz_xb, mParam.vz_ya)
-                                                    * generateVxRatio(avg_pr_pl, mParam.vz_ratio_xa, mParam.vz_ratio_xb, mParam.vz_ratio_xc, mParam.vz_ratio_xd, mParam.vz_ratio_ya, mParam.vz_ratio_yb, mParam.vz_ratio_yc);
-            fCtrlVel[mParam.e_vx] = mMotionUtil.Bound(vx, fCtrlVel[mParam.e_vx] - Float.MAX_VALUE, fCtrlVel[mParam.e_vx] + mParam.vx_accl_upper);
-            fCtrlVel[mParam.e_vz] = mMotionUtil.Bound(vz, fCtrlVel[mParam.e_vz] - Float.MAX_VALUE, fCtrlVel[mParam.e_vz] + Float.MAX_VALUE);
-            // print log
-            Log.i(TAG, String.format("lineTrackingVelocity: vx, vz, nor_gray_r, nor_gray_l, error_pr_pl = %.3f, %.3f, %.3f, %.3f, %.3f", vx, vz, nor_gray_r, nor_gray_l, error_pr_pl));
+
+
+            // recovery
+            if (Math.abs(error_pr_pl) > 0.65f) fErrorPrPl = error_pr_pl;
+            getUpdatedRGBValue(mRGBCenter);
+            float nor_gray_c = getGray(mRGBCenter) / 255.0f;
+            if (mRGBCenter.changed == true) {
+                if (nor_gray_c > 0.8f && nor_gray_l > 0.8f && nor_gray_r > 0.8f) bRecovery = true;
+            }
+
+            if (bRecovery == true) {
+                if (nor_gray_c < 0.3f) bRecovery = false;
+                Log.i(TAG, "lineTrackingVelocity set bRecovery false");
+            }
+
+
+            if (bRecovery == true) {
+                if (fErrorPrPl > 0.0f) fCtrlVel[mParam.e_vz] = mParam.vel_vz[mParam.e_max];
+                else fCtrlVel[mParam.e_vz] = -mParam.vel_vz[mParam.e_max];
+                fCtrlVel[mParam.e_vz] = 0.0f;
+                fCtrlVel[mParam.e_vx] = -0.05f;
+                Log.i(TAG, String.format("lineTrackingVelocity bRecovery is true, fErrorPrPl = %.3f", fErrorPrPl));
+            } else {
+                float avg_pr_pl = 0.5f * (nor_gray_r + nor_gray_l);
+                float vx = mParam.vel_vx[mParam.e_max] * generateVx(error_pr_pl, mParam.vx_threshold, mParam.vx_xb, mParam.vx_yb)
+                        * generateVxRatio(avg_pr_pl, mParam.vx_ratio_xa, mParam.vx_ratio_xb, mParam.vx_ratio_xc, mParam.vx_ratio_xd, mParam.vx_ratio_ya, mParam.vx_ratio_yb, mParam.vx_ratio_yc);
+                float vz = mParam.vel_vz[mParam.e_max] * generateVz(error_pr_pl, mParam.vz_threshold, mParam.vz_xb, mParam.vz_ya)
+                        * generateVxRatio(avg_pr_pl, mParam.vz_ratio_xa, mParam.vz_ratio_xb, mParam.vz_ratio_xc, mParam.vz_ratio_xd, mParam.vz_ratio_ya, mParam.vz_ratio_yb, mParam.vz_ratio_yc);
+                fCtrlVel[mParam.e_vx] = mMotionUtil.Bound(vx, fCtrlVel[mParam.e_vx] - Float.MAX_VALUE, fCtrlVel[mParam.e_vx] + mParam.vx_accl_upper);
+                fCtrlVel[mParam.e_vz] = mMotionUtil.Bound(vz, fCtrlVel[mParam.e_vz] - Float.MAX_VALUE, fCtrlVel[mParam.e_vz] + Float.MAX_VALUE);
+                // print log
+                Log.i(TAG, String.format("lineTrackingVelocity: vx, vz, nor_gray_r, nor_gray_l, error_pr_pl = %.3f, %.3f, %.3f, %.3f, %.3f", vx, vz, nor_gray_r, nor_gray_l, error_pr_pl));
+            }
         }
         vel[mParam.e_vx] = fCtrlVel[mParam.e_vx];
         vel[mParam.e_vz] = fCtrlVel[mParam.e_vz];
