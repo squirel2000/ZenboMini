@@ -1,27 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="vertical"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical">
 
         <TextView
+            android:id="@+id/txtStatusUpdate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:id="@+id/txtStatusUpdate"
-            android:textSize="20dp"
+            android:gravity="center_horizontal"
             android:hint="Status Update"
-            android:gravity="center_horizontal"/>
+            android:textSize="@dimen/text_size"/>
 
         <Button
             android:id="@+id/btnFirmwareVersion"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textSize="@dimen/text_size"
             android:text="FW VERSION"/>
 
         <TextView
@@ -32,7 +33,7 @@
             android:paddingLeft="10dp"
             android:paddingRight="10dp"
             android:text="Sensor Information"
-            android:textSize="25dp"/>
+            android:textSize="@dimen/text_size"/>
 
 
         <TextView
@@ -42,7 +43,7 @@
             android:hint="Status Update"
             android:paddingLeft="20dp"
             android:paddingRight="20dp"
-            android:textSize="20dp"/>
+            android:textSize="@dimen/text_size"/>
 
         <TableRow
             android:layout_width="match_parent"
@@ -51,7 +52,7 @@
             <ProgressBar
                 android:id="@+id/progressBar_SonarRight"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:max="90"
@@ -60,7 +61,7 @@
             <ProgressBar
                 android:id="@+id/progressBar_SonarFR"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:max="90"
@@ -69,7 +70,7 @@
             <ProgressBar
                 android:id="@+id/progressBar_SonarFC"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:max="90"
@@ -78,7 +79,7 @@
             <ProgressBar
                 android:id="@+id/progressBar_SonarFL"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:max="90"
@@ -87,7 +88,7 @@
             <ProgressBar
                 android:id="@+id/progressBar_SonarLeft"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:max="90"
@@ -96,7 +97,7 @@
             <ProgressBar
                 android:id="@+id/progressBar_SonarRear"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:max="90"/>
@@ -109,54 +110,54 @@
 
             <TextView
                 android:id="@+id/txtSonarRight"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:paddingLeft="60dp"
-                android:textSize="30dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <TextView
                 android:id="@+id/txtSonarFR"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:paddingLeft="60dp"
-                android:textSize="30dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <TextView
                 android:id="@+id/txtSonarFC"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:paddingLeft="60dp"
-                android:textSize="30dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <TextView
                 android:id="@+id/txtSonarFL"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:paddingLeft="60dp"
-                android:textSize="30dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <TextView
                 android:id="@+id/txtSonarLeft"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:paddingLeft="60dp"
-                android:textSize="30dp"/>
+                android:textSize="@dimen/text_size"/>
 
             <TextView
                 android:id="@+id/txtSonarRear"
-                android:layout_width="fill_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:paddingLeft="60dp"
-                android:textSize="30dp"/>
+                android:textSize="@dimen/text_size"/>
         </TableRow>
 
 
     </LinearLayout>
 
-</LinearLayout>
+</ScrollView>

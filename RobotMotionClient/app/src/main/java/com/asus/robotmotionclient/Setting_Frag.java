@@ -330,7 +330,7 @@ public class Setting_Frag extends Fragment {
 
     private void findView() {
         //callback result and command information
-        mTxtStatusUpdate = (TextView) mSettingView.findViewById(R.id.txtSetting_StatusUpdate);
+        mTxtStatusUpdate = (TextView) mSettingView.findViewById(R.id.StatusUpdate);
         mTxtCommandInfo = (TextView) mSettingView.findViewById(R.id.txtCommandInfo);
 
         // Send Command
