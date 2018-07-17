@@ -1031,6 +1031,10 @@ public class MotionAPI implements SensorListener {
                 } else if (behavior == mLineFollower.mParam.e_behavior_u_turn) {
                     result = relMoveToBridge(0.0f, 0.0f, 3.14f, avoidanceMode);
                 } else {
+                    // change speed
+                    if (behavior == mLineFollower.mParam.e_behavior_speed_down) mLineFollower.changeSpeed(mLineFollower.mParam.e_behavior_speed_down);
+                    else if (behavior == mLineFollower.mParam.e_behavior_speed_up) mLineFollower.changeSpeed(mLineFollower.mParam.e_behavior_speed_up);
+                    else if (behavior == mLineFollower.mParam.e_behavior_speed_normal) mLineFollower.changeSpeed(mLineFollower.mParam.e_behavior_speed_normal);
                     float [] vel = mLineFollower.lineTrackingVelocity();
                     setTaskSpaceVel(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.005f , avoidanceMode);
                 }
