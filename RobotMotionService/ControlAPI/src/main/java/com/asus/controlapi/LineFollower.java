@@ -337,9 +337,13 @@ public class LineFollower {
         int e_behavior_speed_up = 5;
         int e_behavior_speed_down = 6;
         int e_behavior_speed_normal = 7;
+        // black & white setting
+        float black = 0.2f;
+        float white = 0.9f;
+        float gray = (black + white)/2.0f;
         // velocity boundary
         float [] vel_vz = {0.0f, 0.5f};
-        float [] vel_vx = {0f, 0.15f};
+        float [] vel_vx = {0f, 0.2f};
         // control parameters: vz
         float vz_threshold = 0.0f;
         float vz_xb = 0.6f;//rotation parameter

@@ -83,13 +83,10 @@ public class LineFollower {
 
     public float[] lineFollowingHSL() {
         getUpdatedRGBValue(mRGBCenter);
-        if(mRGBCenter.changed) {
-            float[] rgb_raw = {mRGBCenter.r, mRGBCenter.g, mRGBCenter.b};
-            float[] rgb = getRGB(rgb_raw);
-            float[] hsl = getHSL(rgb);
-            return hsl;
-        }
-        return null;
+        float[] rgb_raw = {mRGBCenter.r, mRGBCenter.g, mRGBCenter.b};
+        float[] rgb = getRGB(rgb_raw);
+        float[] hsl = getHSL(rgb);
+        return hsl;
     }
 
     public float [] lineTrackingVelocity() {
