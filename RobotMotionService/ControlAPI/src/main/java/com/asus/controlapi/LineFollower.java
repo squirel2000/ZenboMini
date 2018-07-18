@@ -365,7 +365,6 @@ public class LineFollower {
         int e_center = 0;
         int e_left = 1;
         int e_right = 2;
-        int e_error_not_on_black_line = -1;
         int e_behavior_unchanged = -1;
         int e_behavior_line_tracking = 0;
         int e_behavior_stop = 1;
