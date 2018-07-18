@@ -1023,7 +1023,6 @@ public class MotionAPI implements SensorListener {
         mLineFollower.initLineFlower();
         try {
             while (bLineFollowingFlag) {
-
                 // compute hsl and gray for each sensor
                 mLineFollower.computeAllSensors();
                 // check error
@@ -1034,27 +1033,20 @@ public class MotionAPI implements SensorListener {
                 }
                 // check behavior
                 int behavior = mLineFollower.lineFollowingBehavior();
-                if (behavior == mLineFollower.mParam.e_behavior_stop) {
-                    bLineFollowingFlag = false;
-                    StopBridge(e_MotorNo.AllWheel, 0.5f);
-                    break;
-                } else if (behavior == mLineFollower.mParam.e_behavior_left_turn) {
-                    result = relMoveToBridge(0.05f, 0.0f, 1.57f, avoidanceMode);
-                } else if (behavior == mLineFollower.mParam.e_behavior_right_turn) {
-                    result = relMoveToBridge(0.05f, 0.0f, -1.57f, avoidanceMode);
-                } else if (behavior == mLineFollower.mParam.e_behavior_u_turn) {
-                    result = relMoveToBridge(0.0f, 0.0f, 3.14f, avoidanceMode);
-                } else {
+                if (behavior == mLineFollower.mParam.e_behavior_left_turn) result = relMoveToBridge(0.05f, 0.0f, 1.57f, avoidanceMode);
+                else if (behavior == mLineFollower.mParam.e_behavior_right_turn) result = relMoveToBridge(0.05f, 0.0f, -1.57f, avoidanceMode);
+                else if (behavior == mLineFollower.mParam.e_behavior_u_turn) result = relMoveToBridge(0.0f, 0.0f, 3.14f, avoidanceMode);
+                else {
                     // change speed
-//                    if (behavior == mLineFollower.mParam.e_behavior_speed_down) mLineFollower.changeSpeed(mLineFollower.mParam.e_behavior_speed_down);
-//                    else if (behavior == mLineFollower.mParam.e_behavior_speed_up) mLineFollower.changeSpeed(mLineFollower.mParam.e_behavior_speed_up);
-//                    else if (behavior == mLineFollower.mParam.e_behavior_speed_normal) mLineFollower.changeSpeed(mLineFollower.mParam.e_behavior_speed_normal);
+                    // mLineFollower.changeSpeed(behavior);
+                    // lineTrackingVelocity
                     float [] vel = mLineFollower.lineTrackingVelocity();
                     setTaskSpaceVel(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.005f , avoidanceMode);
                 }
                 // check the safety of relative move
-                if (result < e_rtn.Initial) {
+                if (result < e_rtn.Initial || behavior == mLineFollower.mParam.e_behavior_stop) {
                     bLineFollowingFlag = false;
+                    StopBridge(e_MotorNo.AllWheel, 0.5f);
                     break;
                 }
                 /*

@@ -39,8 +39,6 @@ public class LineFollower {
 
     // recovery
     boolean bRecovery = false;
-    float fErrorPrPl = 0.0f;
-
 
     public static class RGBSensor {
         // Center, Left, Right
@@ -77,10 +75,11 @@ public class LineFollower {
     }
 
     public int lineFollowingStatus() {
+        if ((mRGBCenter.color != mParam.e_color_other) || (mRGBLeft.color != mParam.e_color_other) || (mRGBRight.color != mParam.e_color_other)) lLastOnLineTime = System.currentTimeMillis();
         long diff_time = System.currentTimeMillis() - lLastOnLineTime;
-        if (diff_time > 10000) {
+        if (diff_time > 5000) {
             // print log
-            Log.i(TAG, String.format("lineFollower: Time out and stop because can not follow line 3 secs = (%d)", diff_time));
+            Log.i(TAG, String.format("lineFollower: Time out and stop because can not follow line 5 secs = (%d)", diff_time));
             // return error
             return e_rtn.FailTrackLineTimeOut;
         }
@@ -100,10 +99,7 @@ public class LineFollower {
             float nor_gray_l = mRGBLeft.gray / 255.0f;
             float nor_gray_r = mRGBRight.gray / 255.0f;
             float error_pr_pl = nor_gray_r - nor_gray_l;
-
-
             // recovery
-            if (Math.abs(error_pr_pl) > 0.65f) fErrorPrPl = error_pr_pl;
             if (mRGBCenter.changed == true) {
                 if (bRecovery == true) {
                     if (mRGBCenter.color == mParam.e_color_k) bRecovery = false;
@@ -113,17 +109,15 @@ public class LineFollower {
                     Log.i(TAG, "lineTrackingVelocity, set bRecovery = true");
                 }
             }
-
             if (bRecovery == true) {
-                if (fErrorPrPl > 0.0f) fCtrlVel[mParam.e_vz] = mParam.vel_vz[mParam.e_max];
-                else fCtrlVel[mParam.e_vz] = -mParam.vel_vz[mParam.e_max];
-                fCtrlVel[mParam.e_vz] = 0.0f;
                 fCtrlVel[mParam.e_vx] = -0.06f;
-                Log.i(TAG, String.format("lineTrackingVelocity bRecovery is true, fErrorPrPl = %.3f", fErrorPrPl));
+                fCtrlVel[mParam.e_vz] = 0.0f;
+                Log.i(TAG, String.format("lineTrackingVelocity: bRecovery is true, vx, vz = %.3f, %.3f ", fCtrlVel[mParam.e_vx], fCtrlVel[mParam.e_vz]));
             } else {
                 float avg_pr_pl = 0.5f * (nor_gray_r + nor_gray_l);
                 float vx = mParam.vel_vx[mParam.e_max] * generateVx(error_pr_pl, mParam.vx_threshold, mParam.vx_xb, mParam.vx_yb)
-                        * generateVxRatio(avg_pr_pl, mParam.vx_ratio_xa, mParam.vx_ratio_xb, mParam.vx_ratio_xc, mParam.vx_ratio_xd, mParam.vx_ratio_ya, mParam.vx_ratio_yb, mParam.vx_ratio_yc);
+                        * generateVxRatio(avg_pr_pl, mParam.vx_ratio_xa, mParam.vx_ratio_xb, mParam.vx_ratio_xc, mParam.vx_ratio_xd, mParam.vx_ratio_ya, mParam.vx_ratio_yb, mParam.vx_ratio_yc)
+                        * fVxRatio;
                 float vz = mParam.vel_vz[mParam.e_max] * generateVz(error_pr_pl, mParam.vz_threshold, mParam.vz_xb, mParam.vz_ya)
                         * generateVxRatio(avg_pr_pl, mParam.vz_ratio_xa, mParam.vz_ratio_xb, mParam.vz_ratio_xc, mParam.vz_ratio_xd, mParam.vz_ratio_ya, mParam.vz_ratio_yb, mParam.vz_ratio_yc);
                 fCtrlVel[mParam.e_vx] = mMotionUtil.Bound(vx, fCtrlVel[mParam.e_vx] - Float.MAX_VALUE, fCtrlVel[mParam.e_vx] + mParam.vx_accl_upper);
@@ -141,21 +135,24 @@ public class LineFollower {
         getUpdatedRGBValue(mRGBCenter);
         getUpdatedRGBValue(mRGBLeft);
         getUpdatedRGBValue(mRGBRight);
-        if(mRGBCenter.changed||mRGBLeft.changed||mRGBRight.changed) {
+        if (mRGBCenter.changed == true) {
             mRGBCenter.gray = getGray(mRGBCenter);
-            mRGBLeft.gray = getGray(mRGBLeft);
-            mRGBRight.gray = getGray(mRGBRight);
-
             float[] hsl_c = getHSL(mRGBCenter);
             mRGBCenter.color = recognizeColor(hsl_c);
+        }
+        if (mRGBLeft.changed == true) {
+            mRGBLeft.gray = getGray(mRGBLeft);
             float[] hsl_l = getHSL(mRGBLeft);
             mRGBLeft.color = recognizeColor(hsl_l);
+        }
+        if (mRGBRight.changed == true) {
+            mRGBRight.gray = getGray(mRGBRight);
             float[] hsl_r = getHSL(mRGBRight);
             mRGBRight.color = recognizeColor(hsl_r);
-            Log.i(TAG, String.format("computeAllSensors, Center = (%.2f, %.2f, %.2f, %.2f, %d)", mRGBCenter.r, mRGBCenter.g, mRGBCenter.b, mRGBCenter.gray, mRGBCenter.color));
-            Log.i(TAG, String.format("computeAllSensors, Left = (%.2f, %.2f, %.2f, %.2f, %d)", mRGBLeft.r, mRGBLeft.g, mRGBLeft.b, mRGBLeft.gray, mRGBLeft.color));
-            Log.i(TAG, String.format("computeAllSensors, Right = (%.2f, %.2f, %.2f, %.2f, %d)", mRGBRight.r, mRGBRight.g, mRGBRight.b, mRGBRight.gray, mRGBRight.color));
         }
+        Log.i(TAG, String.format("computeAllSensors, Center = (%.2f, %.2f, %.2f, %.2f, %d)", mRGBCenter.r, mRGBCenter.g, mRGBCenter.b, mRGBCenter.gray, mRGBCenter.color));
+        Log.i(TAG, String.format("computeAllSensors, Left = (%.2f, %.2f, %.2f, %.2f, %d)", mRGBLeft.r, mRGBLeft.g, mRGBLeft.b, mRGBLeft.gray, mRGBLeft.color));
+        Log.i(TAG, String.format("computeAllSensors, Right = (%.2f, %.2f, %.2f, %.2f, %d)", mRGBRight.r, mRGBRight.g, mRGBRight.b, mRGBRight.gray, mRGBRight.color));
     }
 
     public RGBSensor getUpdatedRGBValue(RGBSensor rgb) {
@@ -321,8 +318,6 @@ public class LineFollower {
                 // update lLastColorTime
                 lLastColorTime = System.currentTimeMillis();
             }
-            // update lLastOnLineTime
-            lLastOnLineTime = System.currentTimeMillis();
         }
         // detect behavior
         int behavior = mParam.e_behavior_line_tracking;
