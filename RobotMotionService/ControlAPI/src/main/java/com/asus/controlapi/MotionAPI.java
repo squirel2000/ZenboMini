@@ -1015,7 +1015,7 @@ public class MotionAPI implements SensorListener {
     }
 
     private int startLineFollower(float refDistance, float refIntensity, int avoidanceMode) {
-        Log.i(TAG, "StartLineFollower");
+        Log.i(TAG, "StartLineFollower, trigger");
         // set lineFollowing_flag true
         bLineFollowingFlag = true;
         int result = e_rtn.Pass;
@@ -1025,7 +1025,7 @@ public class MotionAPI implements SensorListener {
             while (bLineFollowingFlag) {
 
                 // compute hsl and gray for each sensor
-
+                mLineFollower.computeAllSensors();
                 // check error
                 result = mLineFollower.lineFollowingStatus();
                 if (result < 0) {
@@ -1064,7 +1064,7 @@ public class MotionAPI implements SensorListener {
                     StopBridge(e_MotorNo.AllWheel, 0.5f);
                     bLineFollowingFlag = false;
                     break;
-                }*/
+                }//*/
                 Thread.sleep(10);
                 Log.i(TAG, String.format("startLinefollowing !!"));
             }
