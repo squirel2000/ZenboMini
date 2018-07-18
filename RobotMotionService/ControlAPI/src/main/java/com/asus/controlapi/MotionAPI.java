@@ -1015,7 +1015,7 @@ public class MotionAPI implements SensorListener {
     }
 
     private int startLineFollower(float refDistance, float refIntensity, int avoidanceMode) {
-        Log.i(TAG, "StartLineFollower, trigger");
+        Log.i(TAG, "Trigger startLineFollower");
         // set lineFollowing_flag true
         bLineFollowingFlag = true;
         int result = e_rtn.Pass;
@@ -1025,12 +1025,6 @@ public class MotionAPI implements SensorListener {
             while (bLineFollowingFlag) {
                 // compute hsl and gray for each sensor
                 mLineFollower.computeAllSensors();
-                // check error
-                result = mLineFollower.lineFollowingStatus();
-                if (result < 0) {
-                    bLineFollowingFlag = false;
-                    break;
-                }
                 // check behavior
                 int behavior = mLineFollower.lineFollowingBehavior();
                 if (behavior == mLineFollower.mParam.e_behavior_left_turn) result = relMoveToBridge(0.05f, 0.0f, 1.57f, avoidanceMode);
@@ -1043,22 +1037,17 @@ public class MotionAPI implements SensorListener {
                     float [] vel = mLineFollower.lineTrackingVelocity();
                     setTaskSpaceVel(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.005f , avoidanceMode);
                 }
-                // check the safety of relative move
+                // check safety
+                // result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL);
+                // check line following error
+                result = mLineFollower.lineFollowingStatus();
                 if (result < e_rtn.Initial || behavior == mLineFollower.mParam.e_behavior_stop) {
                     bLineFollowingFlag = false;
                     StopBridge(e_MotorNo.AllWheel, 0.5f);
                     break;
                 }
-                /*
-                // check safety
-                result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL);
-                if (result < e_rtn.Initial) {
-                    StopBridge(e_MotorNo.AllWheel, 0.5f);
-                    bLineFollowingFlag = false;
-                    break;
-                }//*/
                 Thread.sleep(10);
-                Log.i(TAG, String.format("startLinefollowing !!"));
+                Log.i(TAG, String.format("Continue startLineFollower"));
             }
         } catch (RemoteException e) {
             e.printStackTrace();
@@ -1067,7 +1056,7 @@ public class MotionAPI implements SensorListener {
             e.printStackTrace();
         }
         setTaskSpaceVel(0.0f,0.0f, 0.005f, avoidanceMode);
-        Log.i(TAG, String.format("startLinefollowing break!! result: %d", result));
+        Log.i(TAG, String.format("Break startLinefollowing, result: %d", result));
         return result;
     }
 
