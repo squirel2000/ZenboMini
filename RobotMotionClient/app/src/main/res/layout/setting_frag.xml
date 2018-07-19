@@ -306,7 +306,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:inputType="numberDecimal"
-                android:text="5"
+                android:text="3"
                 android:textAlignment="center"/>
 
             <Button

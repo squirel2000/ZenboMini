@@ -110,8 +110,7 @@ public class Sensor_Frag extends Fragment {
         @Override
         public void onClick(View v) {
             int CmdID = 9;
-            int CmdSize = 10;
-            byte[] CmdData = {2, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+            byte[] CmdData = {2, 0};
 //            try {
 //                mControlInterface.directSend(CmdID, CmdSize,CmdData);
 //            CmdData = new byte[]{4, 0, 0, 0, 0, 0, 0, 0, 0, 0}; // 0x04: Require DropIR Type

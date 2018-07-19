@@ -1409,7 +1409,7 @@ public class MotionAPI implements SensorListener {
                 e.printStackTrace();
             }
         }
-        while (((StatusData[e_Status.BaseStatus] & e_Base.Busy) > 0) /*&& (status > e_rtn.Initial)*/);
+        while (((StatusData[e_Status.BaseStatus] & e_Base.Busy) > 0) && (status > e_rtn.Initial));
 
         // Check and analyze the base status
 //        status = mSafetyManager.checkBaseSafety(status, mRobotSensorManager.mSensorInfo);
