@@ -483,21 +483,18 @@ public class RobotMotionService extends Service implements SensorEventListener {
             SensorData[e_Sensor.GyroBody_X] = event.values[0];                      // Gyroscope in rad/s
             SensorData[e_Sensor.GyroBody_Y] = event.values[1];
             SensorData[e_Sensor.GyroBody_Z] = event.values[2];
-//        } else if (event.sensor.getType() == Sensor.TYPE_ROBOT_MOTOR) {
-//            SensorData[e_Sensor.MotorCurrent_Yaw] = event.values[0];
-//            SensorData[e_Sensor.MotorCurrent_Pitch] = event.values[1];
-//            SensorData[e_Sensor.MotorCurrent_LeftWheel] = event.values[2];
-//            SensorData[e_Sensor.MotorCurrent_RightWheel] = event.values[3];
-//            SensorData[e_Sensor.MotorPWM_Yaw] = event.values[4];
-//            SensorData[e_Sensor.MotorPWM_Pitch] = event.values[5];
-//            SensorData[e_Sensor.MotorPWM_LeftWheel] = event.values[6];
-//            SensorData[e_Sensor.MotorPWM_RightWheel] = event.values[7];
-//        } else if (event.sensor.getType() == Sensor.TYPE_ROBOT_NECK_TRAJECTORY) {   // Ref. trajectory of yaw and pitch in rad
-//            SensorData[e_Sensor.RefTraj_Yaw] = event.values[0];
-//            SensorData[e_Sensor.RefTraj_Pitch] = event.values[1];
-//        } else if (event.sensor.getType() == Sensor.TYPE_ROBOT_WHEEL_TRAJECTORY) {
-//            SensorData[e_Sensor.RefSpeed_LeftWheel] = event.values[0];              // Ref. speed of wheels in m/s
-//            SensorData[e_Sensor.RefSpeed_RightWheel] = event.values[1];
+        } else if (event.sensor.getType() == Sensor.TYPE_ROBOT_MOTOR) {
+            SensorData[e_Sensor.MotorCurrent_Pitch] = event.values[0];
+            SensorData[e_Sensor.MotorCurrent_LeftWheel] = event.values[1];
+            SensorData[e_Sensor.MotorCurrent_RightWheel] = event.values[2];
+            SensorData[e_Sensor.MotorPWM_Pitch] = event.values[3];
+            SensorData[e_Sensor.MotorPWM_LeftWheel] = event.values[4];
+            SensorData[e_Sensor.MotorPWM_RightWheel] = event.values[5];
+        } else if (event.sensor.getType() == Sensor.TYPE_ROBOT_NECK_TRAJECTORY) {   // Ref. trajectory of yaw and pitch in rad
+            SensorData[e_Sensor.RefTraj_Pitch] = event.values[0];
+        } else if (event.sensor.getType() == Sensor.TYPE_ROBOT_WHEEL_TRAJECTORY) {
+            SensorData[e_Sensor.RefSpeed_LeftWheel] = event.values[0];              // Ref. speed of wheels in m/s
+            SensorData[e_Sensor.RefSpeed_RightWheel] = event.values[1];
         }
         mMotionAPI.onSensorChanged(SensorData);
     }
