@@ -165,8 +165,8 @@ public class MotionUtil {
         float Omega = (SensorData[e_Sensor.RefSpeed_RightWheel] - SensorData[e_Sensor.RefSpeed_LeftWheel]) / RobotSpec.WHEELBASE_m;
          return (String.format("; OCP/OTP(%d, %d)", StatusData[e_Status.CurrentFlag], StatusData[e_Status.TempFlag]) +
                  String.format("; Odo(%.3f, %.3f, %.3f)", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]) +
-                 String.format("; Sonar(%.3f, %.3f, %.3f, %.3f, %.3f, %.3f)", SensorData[e_Sensor.Sonar_FL], SensorData[e_Sensor.Sonar_FC], SensorData[e_Sensor.Sonar_FR], SensorData[e_Sensor.Sonar_Left], SensorData[e_Sensor.Sonar_Right], SensorData[e_Sensor.Sonar_Rear]) +
-                 String.format("; IR_45 70(Dist/Rate): R: %.3f(%.2f), %.3f(%.2f); L: %.3f(%.2f), %.3f(%.2f); B: %.3f(%.2f)", SensorData[e_Sensor.DropIR_Dist_R45], SensorData[e_Sensor.DropIR_Rate_R45], SensorData[e_Sensor.DropIR_Dist_R70], SensorData[e_Sensor.DropIR_Rate_R70], SensorData[e_Sensor.DropIR_Dist_L45], SensorData[e_Sensor.DropIR_Rate_L45], SensorData[e_Sensor.DropIR_Dist_L70], SensorData[e_Sensor.DropIR_Rate_L70], SensorData[e_Sensor.DropIR_Dist_B60], SensorData[e_Sensor.DropIR_Rate_B60]) +
+                 String.format("; Sonar(%.3f, %.3f, %.3f)", SensorData[e_Sensor.Sonar_FL], SensorData[e_Sensor.Sonar_FC], SensorData[e_Sensor.Sonar_FR]) +
+                 String.format("; IR 60(Dist/Rate): R: %.3f(%.2f), %.3f(%.2f); L: %.3f(%.2f), %.3f(%.2f); C: %.3f(%.2f)", SensorData[e_Sensor.DropIR_Dist_R60], SensorData[e_Sensor.DropIR_Rate_R60], SensorData[e_Sensor.DropIR_Dist_L60], SensorData[e_Sensor.DropIR_Rate_L60], SensorData[e_Sensor.DropIR_Dist_C60], SensorData[e_Sensor.DropIR_Rate_C60]) +
                  String.format("; Ref L/R SPD(%.3f, %.3f); Vel/Omega(%.3f, %.3f)", SensorData[e_Sensor.RefSpeed_LeftWheel], SensorData[e_Sensor.RefSpeed_RightWheel], Vel, Omega));
     }
 }
