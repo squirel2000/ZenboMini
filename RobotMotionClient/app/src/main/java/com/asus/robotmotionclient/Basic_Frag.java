@@ -36,6 +36,11 @@ public class Basic_Frag extends Fragment {
     }
 
     /**
+     * Constants for remote control
+     */
+    private final static int DIR_FORWARD = 1, DIR_BACK = 2, DIR_LEFT = 3, DIR_RIGHT = 4;
+
+    /**
      * To ensure that service has been bound
      */
     private ServiceConnector mServiceConnector;
@@ -115,6 +120,78 @@ public class Basic_Frag extends Fragment {
                 mTxtCommandInfo.setText(commands);
             } else {
                 mTxtCommandInfo.setText("Null message!");
+            }
+        }
+    };
+
+    private View.OnClickListener mBtnArrowUpOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+
+            try {
+                commands = "Go forward";
+                getActivity().runOnUiThread(updateCommand);
+                msgs = "remote control is executed now";
+                getActivity().runOnUiThread(updateMSG);
+                int result = mService.remoteCtrlBase(DIR_FORWARD, AvoidMode);
+                msgs = String.format("Stop all wheel result: %d", result);
+                getActivity().runOnUiThread(updateMSG);
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
+        }
+    };
+
+    private View.OnClickListener mBtnArrowLeftOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+
+            try {
+                commands = "Turn left";
+                getActivity().runOnUiThread(updateCommand);
+                msgs = "remote control is executed now";
+                getActivity().runOnUiThread(updateMSG);
+                int result = mService.remoteCtrlBase(DIR_LEFT, AvoidMode);
+                msgs = String.format("Stop all wheel result: %d", result);
+                getActivity().runOnUiThread(updateMSG);
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
+        }
+    };
+
+    private View.OnClickListener mBtnArrowRightOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+
+            try {
+                commands = "Turn right";
+                getActivity().runOnUiThread(updateCommand);
+                msgs = "remote control is executed now";
+                getActivity().runOnUiThread(updateMSG);
+                int result = mService.remoteCtrlBase(DIR_RIGHT, AvoidMode);
+                msgs = String.format("Stop all wheel result: %d", result);
+                getActivity().runOnUiThread(updateMSG);
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
+        }
+    };
+
+    private View.OnClickListener mBtnArrowDownOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+
+            try {
+                commands = "Go Backward";
+                getActivity().runOnUiThread(updateCommand);
+                msgs = "remote control is executed now";
+                getActivity().runOnUiThread(updateMSG);
+                int result = mService.remoteCtrlBase(DIR_BACK, AvoidMode);
+                msgs = String.format("Stop all wheel result: %d", result);
+                getActivity().runOnUiThread(updateMSG);
+            } catch (RemoteException e) {
+                e.printStackTrace();
             }
         }
     };
@@ -210,16 +287,19 @@ public class Basic_Frag extends Fragment {
         mBtnArrowRight = (ImageButton) mBasicView.findViewById(R.id.btnArrowRight);
         mBtnArrowUp = (ImageButton) mBasicView.findViewById(R.id.btnArrowUp);
         mBtnArrowDown = (ImageButton) mBasicView.findViewById(R.id.btnArrowDown);
-        mBtnChevronDoubleDown = (ImageButton) mBasicView.findViewById(R.id.btnChevronDoubleDown);
         mBtnReleaseNeck = (ImageButton) mBasicView.findViewById(R.id.btnReleaseNeck);
         mBtnReleaseBase = (ImageButton) mBasicView.findViewById(R.id.btnReleaseBase);
         mBtnNeckStop = (ImageButton) mBasicView.findViewById(R.id.btnNeckStop);
-        mBtnBaseStop = (ImageButton) mBasicView.findViewById(R.id.btnBaseStop);
+        mBtnBaseStop = (ImageButton) mBasicView.findViewById(R.id.btnChevronDoubleDown);
         mEdtStopTime = (EditText) mBasicView.findViewById(R.id.edt_stopTime);
         mCB_AvoidMode = (CheckBox) mBasicView.findViewById(R.id.CB_AvoidMode);
     }
 
     private void setButtonOnClick() {
+        mBtnArrowUp.setOnClickListener(mBtnArrowUpOnClick);
+        mBtnArrowLeft.setOnClickListener(mBtnArrowLeftOnClick);
+        mBtnArrowRight.setOnClickListener(mBtnArrowRightOnClick);
+        mBtnArrowDown.setOnClickListener(mBtnArrowDownOnClick);
         mBtnNeckStop.setOnClickListener(mBtnNeckStopOnClick);
         mBtnBaseStop.setOnClickListener(mBtnBaseStopOnclick);
         mBtnReleaseNeck.setOnClickListener(mBtnReleaseNeckOnClick);
@@ -228,7 +308,7 @@ public class Basic_Frag extends Fragment {
     }
 
     private TextView mTxtStatusUpdate, mTxtCommandInfo;
-    private ImageButton mBtnArrowLeft, mBtnArrowRight, mBtnArrowUp, mBtnArrowDown, mBtnChevronDoubleDown, mBtnNeckStop, mBtnBaseStop, mBtnReleaseNeck, mBtnReleaseBase;
+    private ImageButton mBtnArrowLeft, mBtnArrowRight, mBtnArrowUp, mBtnArrowDown, mBtnNeckStop, mBtnBaseStop, mBtnReleaseNeck, mBtnReleaseBase;
     private EditText mEdtStopTime;
     private CheckBox mCB_AvoidMode;
 }
