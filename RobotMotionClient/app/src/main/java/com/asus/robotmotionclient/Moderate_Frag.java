@@ -9,6 +9,7 @@ import android.os.RemoteException;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.AlertDialog;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -120,14 +121,13 @@ public class Moderate_Frag extends Fragment {
             mHandlerSensor.postDelayed(this, 100);  // Update rate 20 msec
             SensorData = ((MainActivity) getActivity()).getSensorData();
             StatusData = ((MainActivity) getActivity()).getStatusData();
-//            String sensorInfo = " "
-            String sensorInfo = String.format(" Time: %.2f(sec), OCP: %d, OTP: %d, Drop: %d, Sonar: %d, Neck: %d, Mobile: %d, EVB: %d, PWM(Y/P): %d, %d, (L/R): %d, %d\n" +
-                            " Task.x/y/theta: %.3f(m), %.3f(m), %.1f(deg), IR_45/70: R: %.3f(%.2f), %.3f(%.2f); L: %.3f(%.2f), %.3f(%.2f); B: %.3f(%.2f)",
+            String sensorInfo = String.format(" Time: %.2f(sec), OCP: %d, OTP: %d, Drop: %d, Sonar: %d, Neck: %d, Mobile: %d, EVB: %d, PWM(Y/P): %d, (L/R): %d, %d\n" +
+                            " Task.x/y/theta: %.3f(m), %.3f(m), %.1f(deg), IR_60: L: %.3f(%.2f); C: %.3f(%.2f); R: %.3f(%.2f)",
                     (float) (StatusData[e_Status.TimeStamp] * 0.001),
                     StatusData[e_Status.CurrentFlag], StatusData[e_Status.TempFlag], StatusData[e_Status.DropIRFlag], StatusData[e_Status.SonarFlag], StatusData[e_Status.NeckStatus], StatusData[e_Status.BaseStatus], StatusData[e_Status.ExceedVelBound],
-                    (int) SensorData[e_Sensor.MotorPWM_Yaw], (int) SensorData[e_Sensor.MotorPWM_Pitch], (int) SensorData[e_Sensor.MotorPWM_LeftWheel], (int) SensorData[e_Sensor.MotorPWM_RightWheel],
+                    (int) SensorData[e_Sensor.MotorPWM_Pitch], (int) SensorData[e_Sensor.MotorPWM_LeftWheel], (int) SensorData[e_Sensor.MotorPWM_RightWheel],
                     SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], Math.toDegrees(SensorData[e_Sensor.Odometry_Theta]),
-                    SensorData[e_Sensor.DropIR_Dist_R45], SensorData[e_Sensor.DropIR_Rate_R45], SensorData[e_Sensor.DropIR_Dist_R70], SensorData[e_Sensor.DropIR_Rate_R70], SensorData[e_Sensor.DropIR_Dist_L45], SensorData[e_Sensor.DropIR_Rate_L45], SensorData[e_Sensor.DropIR_Dist_L70], SensorData[e_Sensor.DropIR_Rate_L70], SensorData[e_Sensor.DropIR_Dist_B60], SensorData[e_Sensor.DropIR_Rate_B60]);
+                    SensorData[e_Sensor.DropIR_Dist_L60], SensorData[e_Sensor.DropIR_Rate_L60], SensorData[e_Sensor.DropIR_Dist_C60], SensorData[e_Sensor.DropIR_Rate_C60], SensorData[e_Sensor.DropIR_Dist_R60], SensorData[e_Sensor.DropIR_Rate_R60]);
             mTxtSensorInfo.setText(sensorInfo);
             displaySonarBar(SensorData);
             displayDropIRImage();
@@ -339,11 +339,12 @@ public class Moderate_Frag extends Fragment {
     };
 
     private void displaySonarBar(float[] SensorData) {
-        ProgressBar[] mProgressBar = new ProgressBar[]{mProgressBar_SonarFL, mProgressBar_SonarFC, mProgressBar_SonarFR, mProgressBar_SonarLeft, mProgressBar_SonarRight, mProgressBar_SonarRear};
-        TextView[] mTextSonar = new TextView[]{mTxtSonarFL, mTxtSonarFC, mTxtSonarFR, mTxtSonarLeft, mTxtSonarRight, mTxtSonarRear};
+        ProgressBar[] mProgressBar = new ProgressBar[]{mProgressBar_SonarFL, mProgressBar_SonarFC, mProgressBar_SonarFR};
+        TextView[] mTextSonar = new TextView[]{mTxtSonarFL, mTxtSonarFC, mTxtSonarFR};
 
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 3; i++) {
             mTextSonar[i].setText(String.format("%.2f (m)", (SensorData[e_Sensor.Sonar_FL + i])));
+            mTextSonar[i].setGravity(Gravity.CENTER_HORIZONTAL);
             mProgressBar[i].setProgress((int) (SensorData[e_Sensor.Sonar_FL + i] * 100));
 
             if (SensorData[e_Sensor.Sonar_FL + i] <= 0.35)
@@ -356,30 +357,20 @@ public class Moderate_Frag extends Fragment {
     }
 
     private void displayDropIRImage() {
-        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_L45) > 0) {
-            mImageViewJoker_L45.setVisibility(View.VISIBLE);
+        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_L60) > 0) {
+            mImageViewJoker_L60.setVisibility(View.VISIBLE);
         } else {
-            mImageViewJoker_L45.setVisibility(View.INVISIBLE);
+            mImageViewJoker_L60.setVisibility(View.INVISIBLE);
         }
-        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_L70) > 0) {
-            mImageViewJoker_L70.setVisibility(View.VISIBLE);
+        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_C60) > 0) {
+            mImageViewJoker_C60.setVisibility(View.VISIBLE);
         } else {
-            mImageViewJoker_L70.setVisibility(View.INVISIBLE);
+            mImageViewJoker_C60.setVisibility(View.INVISIBLE);
         }
-        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_R45) > 0) {
-            mImageViewJoker_R45.setVisibility(View.VISIBLE);
+        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_R60) > 0) {
+            mImageViewJoker_R60.setVisibility(View.VISIBLE);
         } else {
-            mImageViewJoker_R45.setVisibility(View.INVISIBLE);
-        }
-        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_R70) > 0) {
-            mImageViewJoker_R70.setVisibility(View.VISIBLE);
-        } else {
-            mImageViewJoker_R70.setVisibility(View.INVISIBLE);
-        }
-        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_B60) > 0) {
-            mImageViewJoker_B60.setVisibility(View.VISIBLE);
-        } else {
-            mImageViewJoker_B60.setVisibility(View.INVISIBLE);
+            mImageViewJoker_R60.setVisibility(View.INVISIBLE);
         }
     }
 
@@ -414,25 +405,17 @@ public class Moderate_Frag extends Fragment {
         mBtnStopBase = (Button) mModerateView.findViewById(R.id.btnStopBase);
 
         // Sonar data display
-        mProgressBar_SonarLeft = (ProgressBar) mModerateView.findViewById(R.id.progressBar_SonarLeft);
         mProgressBar_SonarFL = (ProgressBar) mModerateView.findViewById(R.id.progressBar_SonarFL);
         mProgressBar_SonarFC = (ProgressBar) mModerateView.findViewById(R.id.progressBar_SonarFC);
         mProgressBar_SonarFR = (ProgressBar) mModerateView.findViewById(R.id.progressBar_SonarFR);
-        mProgressBar_SonarRight = (ProgressBar) mModerateView.findViewById(R.id.progressBar_SonarRight);
-        mProgressBar_SonarRear = (ProgressBar) mModerateView.findViewById(R.id.progressBar_SonarRear);
-        mTxtSonarRight = (TextView) mModerateView.findViewById(R.id.txtSonarRight);
         mTxtSonarFR = (TextView) mModerateView.findViewById(R.id.txtSonarFR);
         mTxtSonarFC = (TextView) mModerateView.findViewById(R.id.txtSonarFC);
         mTxtSonarFL = (TextView) mModerateView.findViewById(R.id.txtSonarFL);
-        mTxtSonarLeft = (TextView) mModerateView.findViewById(R.id.txtSonarLeft);
-        mTxtSonarRear = (TextView) mModerateView.findViewById(R.id.txtSonarRear);
 
         // Drop IR display
-        mImageViewJoker_L45 = (ImageView) mModerateView.findViewById(R.id.imageView_Joker_L45);
-        mImageViewJoker_L70 = (ImageView) mModerateView.findViewById(R.id.imageView_Joker_L70);
-        mImageViewJoker_R45 = (ImageView) mModerateView.findViewById(R.id.imageView_Joker_R45);
-        mImageViewJoker_R70 = (ImageView) mModerateView.findViewById(R.id.imageView_Joker_R70);
-        mImageViewJoker_B60 = (ImageView) mModerateView.findViewById(R.id.imageView_Joker_B60);
+        mImageViewJoker_L60 = (ImageView) mModerateView.findViewById(R.id.imageView_Joker_L60);
+        mImageViewJoker_R60 = (ImageView) mModerateView.findViewById(R.id.imageView_Joker_R60);
+        mImageViewJoker_C60 = (ImageView) mModerateView.findViewById(R.id.imageView_Joker_C60);
 
         // Follow object
         mBtnInitFollowObject = (Button) mModerateView.findViewById(R.id.btnInitFollowObject);
@@ -464,8 +447,8 @@ public class Moderate_Frag extends Fragment {
     private EditText mEdt_relCycles, mEdt_relX, mEdt_relY, mEdt_relTheta, mEdt_relTime;
     private CheckBox mCB_AvoidMode;
     private TextView mTxtSensorInfo, mTxtStatusUpdate, mTxtCommandInfo;
-    private TextView mTxtSonarRight, mTxtSonarFR, mTxtSonarFC, mTxtSonarFL, mTxtSonarLeft, mTxtSonarRear;
-    private ImageView mImageViewJoker_L45, mImageViewJoker_L70, mImageViewJoker_R45, mImageViewJoker_R70, mImageViewJoker_B60;
-    private ProgressBar mProgressBar_SonarLeft, mProgressBar_SonarFL, mProgressBar_SonarFC, mProgressBar_SonarFR, mProgressBar_SonarRight, mProgressBar_SonarRear;
+    private TextView mTxtSonarFR, mTxtSonarFC, mTxtSonarFL;
+    private ImageView mImageViewJoker_L60, mImageViewJoker_R60, mImageViewJoker_C60;
+    private ProgressBar mProgressBar_SonarFL, mProgressBar_SonarFC, mProgressBar_SonarFR;
 
 }

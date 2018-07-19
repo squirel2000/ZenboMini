@@ -18,11 +18,9 @@ public class e_Status {
     public final static int ExceedVelBound = 10;    // Base position control flag
 
     // dropIR flag
-    public final static int DropIR_Flag_L45 = 0x01;
-    public final static int DropIR_Flag_L70 = 0x02;
-    public final static int DropIR_Flag_R45 = 0x04;
-    public final static int DropIR_Flag_R70 = 0x08;
-    public final static int DropIR_Flag_B60 = 0x10;
+    public final static int DropIR_Flag_C60 = 0x01;
+    public final static int DropIR_Flag_L60 = 0x02;
+    public final static int DropIR_Flag_R60 = 0x04;
 
     // Over Current
     public final static int OC_Neck_Yaw = 0x01;

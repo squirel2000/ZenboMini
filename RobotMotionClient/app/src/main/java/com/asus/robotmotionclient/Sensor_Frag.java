@@ -1,11 +1,14 @@
 package com.asus.robotmotionclient;
 
 import android.content.DialogInterface;
+import android.graphics.Color;
+import android.graphics.PorterDuff;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.RemoteException;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.AlertDialog;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -140,15 +143,15 @@ public class Sensor_Frag extends Fragment {
             String sensorInfo = String.format(" TimeStamp: %.3f(sec)\n" +
                             " OCP: %d, OTP: %d, Drop: %d/%d, Sonar: %d, Neck: %d, Mobile: %d, Docking: %d, Buffer: %d, EVB: %d\n" +
                             " LeftWheel: %3.1f(deg), RightWheel: %3.1f(deg), NeckYaw: %3.1f(deg), NeckPitch: %3.1f(deg)\n" +
-                            " Task.x/y/theta: %.3f(m), %.3f(m), %.1f(deg), AvoidTarget.x: %3.3f(m), AvoidTarget.y: %3.3f(m)\n" +
-                            " IR_45 70(Dist/Rate): R: %.3f(%.2f), %.3f(%.2f); L: %.3f(%.2f), %.3f(%.2f); B: %.3f(%.2f)\n" +
+                            " Task.x/y/theta: %.3f(m), %.3f(m), %.1f(deg)\n" +
+                            " IR_60 (Dist/Rate): L: %.3f(%.2f); C: %.3f(%.2f); R: %.3f(%.2f)\n" +
                             " AcceX/Y/Z: %.3f, %.3f, %.3f(m/s^2), GyroX/Y/Z: %.0f, %.0f, %.0f(DPS)\n" +
                             " FW.No: %d.%d.%d.%d",
                     (float) (mStatusData[e_Status.TimeStamp] * 0.001),
                     mStatusData[e_Status.CurrentFlag], mStatusData[e_Status.TempFlag], mStatusData[e_Status.DropIRFlag], mStatusData[e_Status.DropIRFlagSensorLevel], mStatusData[e_Status.SonarFlag], mStatusData[e_Status.NeckStatus], mStatusData[e_Status.BaseStatus], mStatusData[e_Status.DockingStatus], mStatusData[e_Status.NeckBufferFlag], mStatusData[e_Status.ExceedVelBound],
                     Math.toDegrees(mSensorData[e_Sensor.LeftWheelEnc]) * 0.01, Math.toDegrees(mSensorData[e_Sensor.RightWheelEnc]) * 0.01, Math.toDegrees(mSensorData[e_Sensor.NeckYawEnc]), Math.toDegrees(mSensorData[e_Sensor.NeckPitchEnc]),
-                    mSensorData[e_Sensor.Odometry_X], mSensorData[e_Sensor.Odometry_Y], Math.toDegrees(mSensorData[e_Sensor.Odometry_Theta]), mSensorData[e_Sensor.AvoidTarget_X], mSensorData[e_Sensor.AvoidTarget_Y],
-                    mSensorData[e_Sensor.DropIR_Dist_R45], mSensorData[e_Sensor.DropIR_Rate_R45], mSensorData[e_Sensor.DropIR_Dist_R70], mSensorData[e_Sensor.DropIR_Rate_R70], mSensorData[e_Sensor.DropIR_Dist_L45], mSensorData[e_Sensor.DropIR_Rate_L45], mSensorData[e_Sensor.DropIR_Dist_L70], mSensorData[e_Sensor.DropIR_Rate_L70], mSensorData[e_Sensor.DropIR_Dist_B60], mSensorData[e_Sensor.DropIR_Rate_B60],
+                    mSensorData[e_Sensor.Odometry_X], mSensorData[e_Sensor.Odometry_Y], Math.toDegrees(mSensorData[e_Sensor.Odometry_Theta]),
+                    mSensorData[e_Sensor.DropIR_Dist_L60], mSensorData[e_Sensor.DropIR_Rate_L60], mSensorData[e_Sensor.DropIR_Dist_C60], mSensorData[e_Sensor.DropIR_Rate_C60], mSensorData[e_Sensor.DropIR_Dist_R60], mSensorData[e_Sensor.DropIR_Rate_R60],
                     mSensorData[e_Sensor.AccelBody_X], mSensorData[e_Sensor.AccelBody_Y], mSensorData[e_Sensor.AccelBody_Z], Math.toDegrees(mSensorData[e_Sensor.GyroBody_X]), Math.toDegrees(mSensorData[e_Sensor.GyroBody_Y]), Math.toDegrees(mSensorData[e_Sensor.GyroBody_Z]),
                     mFirmwareInfo[e_MCUIndex.Firmware0], mFirmwareInfo[e_MCUIndex.Firmware1], mFirmwareInfo[e_MCUIndex.Firmware2], mFirmwareInfo[e_MCUIndex.Firmware3]);
             mTxtSensorInfo.setText(sensorInfo);
@@ -169,25 +172,27 @@ public class Sensor_Frag extends Fragment {
 
     private void displaySonarBar(float[] SensorData) {
 
-        mProgressBar_SonarLeft.setProgress((int) (SensorData[e_Sensor.Sonar_Left] * 100));
-        mProgressBar_SonarFL.setProgress((int) (SensorData[e_Sensor.Sonar_FL] * 100));
-        mProgressBar_SonarFC.setProgress((int) (SensorData[e_Sensor.Sonar_FC] * 100));
-        mProgressBar_SonarFR.setProgress((int) (SensorData[e_Sensor.Sonar_FR] * 100));
-        mProgressBar_SonarRight.setProgress((int) (SensorData[e_Sensor.Sonar_Right] * 100));
-        mProgressBar_SonarRear.setProgress((int) (SensorData[e_Sensor.Sonar_Rear] * 100));
+        ProgressBar[] mProgressBar = new ProgressBar[]{mProgressBar_SonarFL, mProgressBar_SonarFC, mProgressBar_SonarFR};
+        TextView[] mTextSonar = new TextView[]{mTxtSonarFL, mTxtSonarFC, mTxtSonarFR};
 
-        mTxtSonarRight.setText(String.format("%.2f (m)", (SensorData[e_Sensor.Sonar_Right])));
-        mTxtSonarFR.setText(String.format("%.2f (m)", (SensorData[e_Sensor.Sonar_FR])));
-        mTxtSonarFC.setText(String.format("%.2f (m)", (SensorData[e_Sensor.Sonar_FC])));
-        mTxtSonarFL.setText(String.format("%.2f (m)", (SensorData[e_Sensor.Sonar_FL])));
-        mTxtSonarLeft.setText(String.format("%.2f (m)", (SensorData[e_Sensor.Sonar_Left])));
-        mTxtSonarRear.setText(String.format("%.2f (m)", (SensorData[e_Sensor.Sonar_Rear])));
+        for (int i = 0; i < 3; i++) {
+            mTextSonar[i].setText(String.format("%.2f (m)", (SensorData[e_Sensor.Sonar_FL + i])));
+            mTextSonar[i].setGravity(Gravity.CENTER_HORIZONTAL);
+            mProgressBar[i].setProgress((int) (SensorData[e_Sensor.Sonar_FL + i] * 100));
+
+            if (SensorData[e_Sensor.Sonar_FL + i] <= 0.35)
+                mProgressBar[i].getProgressDrawable().setColorFilter(Color.RED, PorterDuff.Mode.SRC_IN);
+            else if (SensorData[e_Sensor.Sonar_FL + i] > 0.60)
+                mProgressBar[i].getProgressDrawable().setColorFilter(Color.LTGRAY, PorterDuff.Mode.SRC_IN);
+            else
+                mProgressBar[i].getProgressDrawable().setColorFilter(Color.GREEN, PorterDuff.Mode.SRC_IN);
+        }
     }
 
     private Button mBtnFWVersion;
     private TextView mTxtSensorInfo, mTxtStatusUpdate;
-    private TextView mTxtSonarRight, mTxtSonarFR, mTxtSonarFC, mTxtSonarFL, mTxtSonarLeft, mTxtSonarRear;
-    private ProgressBar mProgressBar_SonarLeft, mProgressBar_SonarFL, mProgressBar_SonarFC, mProgressBar_SonarFR, mProgressBar_SonarRight, mProgressBar_SonarRear;
+    private TextView mTxtSonarFR, mTxtSonarFC, mTxtSonarFL;
+    private ProgressBar mProgressBar_SonarFL, mProgressBar_SonarFC, mProgressBar_SonarFR;
 
     private void findViews() {
         // Firmware version
@@ -197,19 +202,13 @@ public class Sensor_Frag extends Fragment {
         mTxtSensorInfo = (TextView) mSensorView.findViewById(R.id.txtSensorInfo);
         mTxtStatusUpdate = (TextView) mSensorView.findViewById(R.id.txtStatusUpdate);
         // Sonar data display
-        mProgressBar_SonarLeft = (ProgressBar) mSensorView.findViewById(R.id.progressBar_SonarLeft);
         mProgressBar_SonarFL = (ProgressBar) mSensorView.findViewById(R.id.progressBar_SonarFL);
         mProgressBar_SonarFC = (ProgressBar) mSensorView.findViewById(R.id.progressBar_SonarFC);
         mProgressBar_SonarFR = (ProgressBar) mSensorView.findViewById(R.id.progressBar_SonarFR);
-        mProgressBar_SonarRight = (ProgressBar) mSensorView.findViewById(R.id.progressBar_SonarRight);
-        mProgressBar_SonarRear = (ProgressBar) mSensorView.findViewById(R.id.progressBar_SonarRear);
 
-        mTxtSonarRight = (TextView) mSensorView.findViewById(R.id.txtSonarRight);
         mTxtSonarFR = (TextView) mSensorView.findViewById(R.id.txtSonarFR);
         mTxtSonarFC = (TextView) mSensorView.findViewById(R.id.txtSonarFC);
         mTxtSonarFL = (TextView) mSensorView.findViewById(R.id.txtSonarFL);
-        mTxtSonarLeft = (TextView) mSensorView.findViewById(R.id.txtSonarLeft);
-        mTxtSonarRear = (TextView) mSensorView.findViewById(R.id.txtSonarRear);
     }
 
     private void setButtonOnClick() {
