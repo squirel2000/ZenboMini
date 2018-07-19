@@ -1313,7 +1313,7 @@ public class MotionAPI implements SensorListener {
 
     private float[] SensorData = new float[receivedSensorDataSize];
     private int[] StatusData = new int[receivedSensorDataSize];
-    private int BumpingStatus = 0;
+    private int BumpingStatus = e_BumpingStatus.Nothing;
 
     @Override
     public void onSensorChanged(float[] sensorData) {
@@ -1411,7 +1411,7 @@ public class MotionAPI implements SensorListener {
                 e.printStackTrace();
             }
         }
-        while (((StatusData[e_Status.BaseStatus] & e_Base.Busy) > 0) /*&& (status > e_rtn.Initial)*/);
+        while (((StatusData[e_Status.BaseStatus] & e_Base.Busy) > 0) && (status > e_rtn.Initial));
 
         // Check and analyze the base status
 //        status = mSafetyManager.checkBaseSafety(status, mRobotSensorManager.mSensorInfo);
