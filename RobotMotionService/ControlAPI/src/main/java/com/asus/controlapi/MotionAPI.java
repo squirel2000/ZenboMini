@@ -1311,7 +1311,7 @@ public class MotionAPI implements SensorListener {
 
     private float[] SensorData = new float[receivedSensorDataSize];
     private int[] StatusData = new int[receivedSensorDataSize];
-    private int BumpingStatus = 0;
+    private int BumpingStatus = e_BumpingStatus.Nothing;
 
     @Override
     public void onSensorChanged(float[] sensorData) {
