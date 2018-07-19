@@ -102,6 +102,51 @@
                 android:text="CAN STOP"/>
         </TableRow>
 
+        <TableRow
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="10dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Follow Obj: "
+                android:textSize="@dimen/text_size"/>
+            <EditText
+                android:id="@+id/edtVmax"
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:inputType="numberDecimal"
+                android:text="0.3"
+                android:textAlignment="center"/>
+            <EditText
+                android:id="@+id/edtAmaxx"
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:inputType="numberDecimal"
+                android:text="0.3"
+                android:textAlignment="center"/>
+
+            <Button
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Init"
+                android:textSize="@dimen/text_size"
+                android:id="@+id/btnInitFollowObject" />
+            <Button
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Follow"
+                android:textSize="@dimen/text_size"
+                android:id="@+id/btnFollowObject" />
+            <Button
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Stop"
+                android:textSize="@dimen/text_size"
+                android:id="@+id/btnStopFollowObject" />
+        </TableRow>
+
     </LinearLayout>
 
 </ScrollView>

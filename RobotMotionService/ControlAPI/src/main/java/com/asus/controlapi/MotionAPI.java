@@ -832,18 +832,21 @@ public class MotionAPI implements SensorListener {
     FollowObject mFollowObject = new FollowObject();
     /**
      * Follow an object by inputting the speed commands for joints at yaw, pitch and both wheels,
-     * in which the obstacle-avoidance algorithm based on APF is only relied on five ultrasonic sensors.
+     * in which the obstacle-avoidance algorithm relies on three ultrasonic sensors.
      *
      * @return >0 Pass; <0 Fail/Warning
      */
 
     public int initFollowObjectBridge() {
-        float Vmax = 0.3f, Amax = 0.2f;
+        float Vmax = 0.3f, Amax = 0.3f;
+        return initFollowObjectBridge(Vmax, Amax);
+    }
+
+    public int initFollowObjectBridge(float Vmax, float Amax) {
         Stop(e_MotorNo.All, 0.1f);
         mFollowObject.initFollowObject(Vmax, Amax, SensorData);
 
         BumpingStatus = e_BumpingStatus.Nothing;
-        setAvoidanceMode(e_AvoidMode.ByPass);
         clearProtection(true, true);    // Clear protection OCP, OLP and OTP flags of motors at both neck and base.
         return e_rtn.Pass;
     }
@@ -886,7 +889,6 @@ public class MotionAPI implements SensorListener {
 
     public int stopFollowObjectBridge() throws RemoteException {
         flag_FollowObject = false;
-        setAvoidanceMode(e_AvoidMode.Normal);
         Log.i(TAG, "stopFollowObjectBridge()");
         return e_rtn.Pass;
     }

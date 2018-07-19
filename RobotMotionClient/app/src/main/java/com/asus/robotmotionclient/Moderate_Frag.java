@@ -289,55 +289,6 @@ public class Moderate_Frag extends Fragment {
         }
     };
 
-
-    private View.OnClickListener btnInitFollowObjectOnClick = new View.OnClickListener() {
-        @Override
-        public void onClick(View v) {
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        mService.initFollowObject();
-                    } catch (RemoteException e) {
-                        e.printStackTrace();
-                    }
-                }
-            }).start();
-        }
-    };
-
-    private View.OnClickListener btnFollowObjectOnClick = new View.OnClickListener() {
-        @Override
-        public void onClick(View v) {
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        mService.followObject();
-                    } catch (RemoteException e) {
-                        e.printStackTrace();
-                    }
-                }
-            }).start();
-        }
-    };
-
-    private View.OnClickListener btnStopFollowObjectOnClick = new View.OnClickListener() {
-        @Override
-        public void onClick(View v) {
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        mService.stopFollowObject();
-                    } catch (RemoteException e) {
-                        e.printStackTrace();
-                    }
-                }
-            }).start();
-        }
-    };
-
     private void displaySonarBar(float[] SensorData) {
         ProgressBar[] mProgressBar = new ProgressBar[]{mProgressBar_SonarFL, mProgressBar_SonarFC, mProgressBar_SonarFR};
         TextView[] mTextSonar = new TextView[]{mTxtSonarFL, mTxtSonarFC, mTxtSonarFR};
@@ -417,10 +368,6 @@ public class Moderate_Frag extends Fragment {
         mImageViewJoker_R60 = (ImageView) mModerateView.findViewById(R.id.imageView_Joker_R60);
         mImageViewJoker_C60 = (ImageView) mModerateView.findViewById(R.id.imageView_Joker_C60);
 
-        // Follow object
-        mBtnInitFollowObject = (Button) mModerateView.findViewById(R.id.btnInitFollowObject);
-        mBtnFollowObject = (Button) mModerateView.findViewById(R.id.btnFollowObject);
-        mBtnStopFollowObject = (Button) mModerateView.findViewById(R.id.btnStopFollowObject);
     }
 
     private void setButtonOnClick() {
@@ -435,16 +382,11 @@ public class Moderate_Frag extends Fragment {
         // setTaskSpaceVel
         mBtnSetVelocity.setOnClickListener(mBtnSetVelocityOnClick);
         mBtnStopBase.setOnClickListener(mBtnStopBaseOnClick);
-
-        // Follow object
-        mBtnInitFollowObject.setOnClickListener(btnInitFollowObjectOnClick);
-        mBtnFollowObject.setOnClickListener(btnFollowObjectOnClick);
-        mBtnStopFollowObject.setOnClickListener(btnStopFollowObjectOnClick);
     }
 
-    private Button mBtnCtrlNeckJoint, mBtnSetVelocity, mBtnStopBase, mBtnRelMoveTo, mBtnRelMoveStop, mBtnInitFollowObject, mBtnFollowObject, mBtnStopFollowObject;
+    private Button mBtnCtrlNeckJoint, mBtnSetVelocity, mBtnStopBase, mBtnRelMoveTo, mBtnRelMoveStop;
     private EditText mEdt_vx, mEdt_wz, mEdt_accTime, mEdt_avoidanceMode, mEdtYawAngle, mEdtYawTime, mEdtPitchAngle, mEdtPitchTime;
-    private EditText mEdt_relCycles, mEdt_relX, mEdt_relY, mEdt_relTheta, mEdt_relTime;
+    private EditText mEdt_relCycles, mEdt_relX, mEdt_relY, mEdt_relTheta, mEdt_relTime, mEdt_Vmax, mEdt_Amax;
     private CheckBox mCB_AvoidMode;
     private TextView mTxtSensorInfo, mTxtStatusUpdate, mTxtCommandInfo;
     private TextView mTxtSonarFR, mTxtSonarFC, mTxtSonarFL;

@@ -169,7 +169,7 @@ public class RobotMotionService extends Service implements SensorEventListener {
         }
 
         @Override
-        public int initFollowUser() throws RemoteException {
+        public int initFollowUser(float Vmax, float Amax) throws RemoteException {
             return mMotionAPI.initFollowUserBridge();
         }
 

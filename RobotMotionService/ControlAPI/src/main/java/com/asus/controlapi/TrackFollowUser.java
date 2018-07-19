@@ -40,8 +40,8 @@ public class TrackFollowUser {
     public TrackFollowUser() {
         this.Vmax = RobotSpec.Vmax; // Default max. velocity
         this.Amax = RobotSpec.Amax;
-        this.maxTaskSPD = new float[]{0.9f * Vmax, Vmax / RobotSpec.WHEELBASEBy2_m * 0.20f};    // Fix the max. rotational speed as 0.5f // To avoid saturation, the linear speed is product with 0.9.   // this.maxTaskSPD = new float[]{0.9f * Vmax, Vmax / RobotSpec.WHEELBASEBy2_m * 0.20f};    // To avoid saturation, the linear speed is product with 0.9.
-        this.maxTaskAcc = new float[]{1.0f * Amax, Amax / RobotSpec.WHEELBASEBy2_m * 1.00f};
+        this.maxTaskSPD = new float[]{0.95f * Vmax, Vmax / RobotSpec.WHEELBASEBy2_m * 0.20f};    // Fix the max. rotational speed as 0.5f // To avoid saturation, the linear speed is product with 0.9.   // this.maxTaskSPD = new float[]{0.9f * Vmax, Vmax / RobotSpec.WHEELBASEBy2_m * 0.20f};    // To avoid saturation, the linear speed is product with 0.9.
+        this.maxTaskAcc = new float[]{1.00f * Amax, Amax / RobotSpec.WHEELBASEBy2_m * 1.00f};
         neckVelMeter = new NeckVelCalculator();
     }
 
@@ -323,7 +323,7 @@ public class TrackFollowUser {
                             mMotionUtil.Bound((float) (Ka * NormalFactor * Math.sin(cvYawAngle)), -1, 1)}; // in x and y direction
 
         // Determine the linear and angular velocities
-        float linearVel = maxLinearVelBound(U_res, relCVRadius, oldBaseTaskSPD, PersonDetectFlag);
+        float linearVel = maxLinearVelBound(U_res, relCVRadius, oldBaseTaskSPD);
         float angularVel = maxAngularVelBound(relCVRadius, cvYawAngle, oldBaseTaskSPD);
 
         // Hysteresis curve for braking down quickly but speeding up slowly; limit the max. acceleration/deceleration; limit the max./min. speed
@@ -332,7 +332,7 @@ public class TrackFollowUser {
     }
 
     private final static float PERSON_DIST_TO_SLOW = 2.2f;
-    private float maxLinearVelBound(float[] U_res, float relCVRadius, float[] oldBaseTaskSPD, boolean PersonDetectFlag) {
+    private float maxLinearVelBound(float[] U_res, float relCVRadius, float[] oldBaseTaskSPD) {
         float localMaxVel, localMaxAcc, localMaxDec;
         float cur_baseVel = (float) getBaseLinearVelocity();
 
@@ -378,17 +378,6 @@ public class TrackFollowUser {
         // (Amax-(-Amax)) / 0.2147 (m) =  4.6577 (rad/s^2) and 0.025 is used to limit the response of the wheels
         float localMaxAcc = maxTaskAcc[e_Task_Omega] * cvSampleTime;
         return mMotionUtil.Bound(mMotionUtil.Bound(Vel[e_Task_Omega], -maxTaskSPD[e_Task_Omega], maxTaskSPD[e_Task_Omega]), oldBaseTaskSPD[e_Task_Omega] - localMaxAcc, oldBaseTaskSPD[e_Task_Omega] + localMaxAcc);    // return mMotionUtil.Bound(mMotionUtil.Bound(Vel[e_Task_Omega], oldBaseTaskSPD[e_Task_Omega] - localMaxAcc, oldBaseTaskSPD[e_Task_Omega] + localMaxAcc), -maxTaskSPD[e_Task_Omega], maxTaskSPD[e_Task_Omega]);
-    }
-
-
-    // Get the maximum value of an array - this function should be moved to Util.java
-    private float getArrayMinValue(float[] array) {
-        float minValue = array[0];
-        for (int i = 1; i < array.length; i++)
-            if (array[i] < minValue)
-                minValue = array[i];
-
-        return minValue;
     }
 
     private double getBaseRotationRadians() {

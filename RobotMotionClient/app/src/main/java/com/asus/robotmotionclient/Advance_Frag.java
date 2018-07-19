@@ -197,6 +197,55 @@ public class Advance_Frag extends Fragment {
         }
     };
 
+
+    private View.OnClickListener btnInitFollowObjectOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        mService.initFollowObject(Float.parseFloat(mEdt_Vmax.getText().toString()), Float.parseFloat(mEdt_Amax.getText().toString()));
+                    } catch (RemoteException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }).start();
+        }
+    };
+
+    private View.OnClickListener btnFollowObjectOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        mService.followObject();
+                    } catch (RemoteException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }).start();
+        }
+    };
+
+    private View.OnClickListener btnStopFollowObjectOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        mService.stopFollowObject();
+                    } catch (RemoteException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }).start();
+        }
+    };
+
     private void findView() {
         // Sensor information, callback result and command information
         mTxtStatusUpdate = (TextView) mAdvanceView.findViewById(R.id.txtStatusUpdate);
@@ -208,6 +257,13 @@ public class Advance_Frag extends Fragment {
         mCB_ChargingStatus = (CheckBox) mAdvanceView.findViewById(R.id.CB_ChargingStatus);
         mBtnTempo = (Button) mAdvanceView.findViewById(R.id.btnTempo);
         mEdtTempo = (EditText) mAdvanceView.findViewById(R.id.edtTempo);
+
+        // Follow object
+        mBtnInitFollowObject = (Button) mAdvanceView.findViewById(R.id.btnInitFollowObject);
+        mBtnFollowObject = (Button) mAdvanceView.findViewById(R.id.btnFollowObject);
+        mBtnStopFollowObject = (Button) mAdvanceView.findViewById(R.id.btnStopFollowObject);
+        mEdt_Vmax = (EditText) mAdvanceView.findViewById(R.id.edtVmax);
+        mEdt_Amax = (EditText) mAdvanceView.findViewById(R.id.edtAmaxx);
     }
 
     private void setButtonOnClick() {
@@ -215,10 +271,15 @@ public class Advance_Frag extends Fragment {
         mBtnSpecificAction.setOnClickListener(mBtnSpecificActionOnClick);
         mBtnCanStop.setOnClickListener(mBtnCanStopOnClick);
         mBtnTempo.setOnClickListener(mBtnAdjustTempoOnClick);
+
+        // Follow object
+        mBtnInitFollowObject.setOnClickListener(btnInitFollowObjectOnClick);
+        mBtnFollowObject.setOnClickListener(btnFollowObjectOnClick);
+        mBtnStopFollowObject.setOnClickListener(btnStopFollowObjectOnClick);
     }
 
     private TextView mTxtStatusUpdate, mTxtCommandInfo;
-    private Button mBtnSpecificAction, mBtnCanStop, mBtnTempo;
-    private EditText mEdtSpecificAction, mEdtTempo;
+    private Button mBtnSpecificAction, mBtnCanStop, mBtnTempo, mBtnInitFollowObject, mBtnFollowObject, mBtnStopFollowObject;
+    private EditText mEdtSpecificAction, mEdtTempo, mEdt_Vmax, mEdt_Amax;
     private CheckBox mCB_ChargingStatus;
 }
