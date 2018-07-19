@@ -77,9 +77,9 @@ public class LineFollower {
     public int lineFollowingStatus() {
         if ((mRGBCenter.color != mParam.e_color_other) || (mRGBLeft.color != mParam.e_color_other) || (mRGBRight.color != mParam.e_color_other)) lLastOnLineTime = System.currentTimeMillis();
         long diff_time = System.currentTimeMillis() - lLastOnLineTime;
-        if (diff_time > 5000) {
+        if (diff_time > 3000) {
             // print log
-            Log.i(TAG, String.format("lineFollower: Time out and stop because can not follow line 5 secs = (%d)", diff_time));
+            Log.i(TAG, String.format("lineFollower: Time out and stop because can not follow line 3 secs = (%d)", diff_time));
             // return error
             return e_rtn.FailTrackLineTimeOut;
         }
@@ -380,19 +380,19 @@ public class LineFollower {
         float white = 0.9f;
         float gray = (black + white)/2.0f;
         // velocity boundary
-        float [] vel_vz = {0.0f, 0.5f};
-        float [] vel_vx = {0f, 0.2f};
+        float [] vel_vz = {0.0f, 0.8f};
+        float [] vel_vx = {0.0f, 0.2f};
         // control parameters: vz
         float vz_threshold = 0.0f;
-        float vz_xb = 0.5f;//rotation parameter
+        float vz_xb = 0.6f;//rotation parameter
         float vz_ya = vel_vz[0] / vel_vz[1];
         // control parameters: vz ratio
         float vz_ratio_xa = 0.20f;
         float vz_ratio_xb = 0.25f;
         float vz_ratio_xc = 0.30f;
-        float vz_ratio_xd = 0.60f;
+        float vz_ratio_xd = 0.7f;
         float vz_ratio_ya = 3.0f;
-        float vz_ratio_yb = 1.5f;
+        float vz_ratio_yb = 2.0f;
         float vz_ratio_yc = 1.0f;
         // control parameters: vx
         float vx_threshold = 0.0f;
@@ -403,11 +403,11 @@ public class LineFollower {
         float vx_ratio_xa = 0.20f;
         float vx_ratio_xb = 0.25f;
         float vx_ratio_xc = 0.30f;
-        float vx_ratio_xd = 0.60f;
+        float vx_ratio_xd = 0.70f;
         float vx_ratio_ya = 0.05f;
         float vx_ratio_yb = 0.8f;
         float vx_ratio_yc = 1.00f;
         // recovery parameters : vx_recovery
-        float vx_recovery = -0.06f;
+        float vx_recovery = -0.05f;
     }
 }
