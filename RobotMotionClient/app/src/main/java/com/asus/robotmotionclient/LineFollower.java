@@ -230,9 +230,9 @@ public class LineFollower {
             color = mParam.e_color_r;
         else if (hsl[mParam.e_h] > 300.0f && hsl[mParam.e_s] > 0.20f && hsl[mParam.e_l] > 0.30f && hsl[mParam.e_l] < 0.80f)
             color = mParam.e_color_r;
-        else if (hsl[mParam.e_h] > 90.0f && hsl[mParam.e_h] < 170.0f && hsl[mParam.e_s] > 0.10f && hsl[mParam.e_l] > 0.15f && hsl[mParam.e_l] < 0.80f)
+        else if (hsl[mParam.e_h] > 90.0f && hsl[mParam.e_h] < 190.0f && hsl[mParam.e_s] > 0.10f && hsl[mParam.e_l] > 0.20f && hsl[mParam.e_l] < 0.80f)
             color = mParam.e_color_g;
-        else if (hsl[mParam.e_h] > 180.0f && hsl[mParam.e_h] < 255.0f && hsl[mParam.e_s] > 0.10f && hsl[mParam.e_l] > 0.15f && hsl[mParam.e_l] < 0.80f)
+        else if (hsl[mParam.e_h] > 200.0f && hsl[mParam.e_h] < 255.0f && hsl[mParam.e_s] > 0.30f && hsl[mParam.e_l] > 0.20f && hsl[mParam.e_l] < 0.80f)
             color = mParam.e_color_b;
         else if (hsl[mParam.e_l] < 0.5f)
             color = mParam.e_color_k;

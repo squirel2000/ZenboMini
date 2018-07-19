@@ -902,10 +902,10 @@ public class MotionAPI implements SensorListener {
     /**
      * calLineFollower
      *
-     * @param color
+     * @param color         set calibrate color N9.5 or N2.0 (0,1)
      * @param refIntensity
-     * @param avoidanceMode
      * @return
+     * @param avoidanceMode
      */
 
     public float calLineFollowerBridge(int color, float refIntensity, int avoidanceMode) {
@@ -1006,8 +1006,8 @@ public class MotionAPI implements SensorListener {
      *
      * @param refDistance
      * @param refIntensity
-     * @param avoidanceMode
-     * @return
+     * @param avoidanceMode set enable/disable avoidanceMode
+     * @return >0 Pass; <0 Fail/Warning
      */
 
     public int startLineFollowerBridge(float refDistance, float refIntensity, int avoidanceMode) {
@@ -1061,9 +1061,9 @@ public class MotionAPI implements SensorListener {
     }
 
     /**
-     * Stop robot following line
+     * Stop startLineFollowing function
      *
-     * @return
+     * @return Pass
      */
     public int stopLineFollowerBridge() {
         return stopLineFollower();

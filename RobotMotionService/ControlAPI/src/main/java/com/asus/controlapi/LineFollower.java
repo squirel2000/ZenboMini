@@ -111,7 +111,7 @@ public class LineFollower {
                 Log.i(TAG, String.format("lineTrackingVelocity, mRGBCenter.changed, bRecovery,color = %b, %d, %d, %d", bRecovery, mRGBCenter.color, mRGBLeft.color, mRGBRight.color));
             }
             if (bRecovery == true) {
-                fCtrlVel[mParam.e_vx] = -0.06f;
+                fCtrlVel[mParam.e_vx] = mParam.vx_recovery;
                 fCtrlVel[mParam.e_vz] = 0.0f;
 //                Log.i(TAG, String.format("lineTrackingVelocity: bRecovery is true, vx, vz = %.3f, %.3f ", fCtrlVel[mParam.e_vx], fCtrlVel[mParam.e_vz]));
             } else {
@@ -282,9 +282,9 @@ public class LineFollower {
             color = mParam.e_color_r;
         else if (hsl[mParam.e_h] > 300.0f && hsl[mParam.e_s] > 0.20f && hsl[mParam.e_l] > 0.30f && hsl[mParam.e_l] < 0.80f)
             color = mParam.e_color_r;
-        else if (hsl[mParam.e_h] > 90.0f && hsl[mParam.e_h] < 170.0f && hsl[mParam.e_s] > 0.10f && hsl[mParam.e_l] > 0.15f && hsl[mParam.e_l] < 0.80f)
+        else if (hsl[mParam.e_h] > 90.0f && hsl[mParam.e_h] < 190.0f && hsl[mParam.e_s] > 0.10f && hsl[mParam.e_l] > 0.20f && hsl[mParam.e_l] < 0.80f)
             color = mParam.e_color_g;
-        else if (hsl[mParam.e_h] > 180.0f && hsl[mParam.e_h] < 255.0f && hsl[mParam.e_s] > 0.10f && hsl[mParam.e_l] > 0.15f && hsl[mParam.e_l] < 0.80f)
+        else if (hsl[mParam.e_h] > 200.0f && hsl[mParam.e_h] < 255.0f && hsl[mParam.e_s] > 0.30f && hsl[mParam.e_l] > 0.20f && hsl[mParam.e_l] < 0.80f)
             color = mParam.e_color_b;
         else if (hsl[mParam.e_l] < 0.5f)
             color = mParam.e_color_k;
@@ -384,7 +384,7 @@ public class LineFollower {
         float [] vel_vx = {0f, 0.2f};
         // control parameters: vz
         float vz_threshold = 0.0f;
-        float vz_xb = 0.6f;//rotation parameter
+        float vz_xb = 0.5f;//rotation parameter
         float vz_ya = vel_vz[0] / vel_vz[1];
         // control parameters: vz ratio
         float vz_ratio_xa = 0.20f;
@@ -392,12 +392,12 @@ public class LineFollower {
         float vz_ratio_xc = 0.30f;
         float vz_ratio_xd = 0.60f;
         float vz_ratio_ya = 3.0f;
-        float vz_ratio_yb = 1.0f;
+        float vz_ratio_yb = 1.5f;
         float vz_ratio_yc = 1.0f;
         // control parameters: vx
         float vx_threshold = 0.0f;
         float vx_accl_upper = 0.003f;
-        float vx_xb = 0.6f;
+        float vx_xb = 0.8f;
         float vx_yb = vel_vx[0] / vel_vx[1];
         // control parameters: vx ratio
         float vx_ratio_xa = 0.20f;
@@ -407,5 +407,7 @@ public class LineFollower {
         float vx_ratio_ya = 0.05f;
         float vx_ratio_yb = 0.8f;
         float vx_ratio_yc = 1.00f;
+        // recovery parameters : vx_recovery
+        float vx_recovery = -0.06f;
     }
 }
