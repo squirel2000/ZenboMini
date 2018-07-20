@@ -187,7 +187,7 @@ public class Calibration_Frag extends Fragment{
                 public void run() {
                     try {
 //                        mHandlerbehavior.postDelayed(ColorRunnable, 100);
-                        mService.startLineFollower(1f,1f,1);
+                        mService.startLineFollower(1f,1f,0);
                         Log.i(TAG, String.format("mService.startLineFollower"));
                     } catch (RemoteException e) {
                         e.printStackTrace();
@@ -205,11 +205,16 @@ public class Calibration_Frag extends Fragment{
             mHandlerSensor.postDelayed(updateCommand, 100);
             ColorInfo ="";
 //            mHandlerbehavior.removeCallbacks(ColorRunnable);
-            try {
-                mService.stopLineFollower();
-            } catch (RemoteException e) {
-                e.printStackTrace();
-            }
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        mService.stopLineFollower();
+                    } catch (RemoteException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }).start();
         }
     };
 

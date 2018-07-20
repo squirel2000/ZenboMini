@@ -380,32 +380,32 @@ public class LineFollower {
         float white = 0.9f;
         float gray = (black + white)/2.0f;
         // velocity boundary
-        float [] vel_vz = {0.0f, 0.8f};
+        float [] vel_vz = {0.0f, 0.7f};
         float [] vel_vx = {0.0f, 0.2f};
         // control parameters: vz
         float vz_threshold = 0.0f;
-        float vz_xb = 0.6f;//rotation parameter
+        float vz_xb = 0.5f;//rotation parameter
         float vz_ya = vel_vz[0] / vel_vz[1];
         // control parameters: vz ratio
         float vz_ratio_xa = 0.20f;
         float vz_ratio_xb = 0.25f;
         float vz_ratio_xc = 0.30f;
-        float vz_ratio_xd = 0.7f;
+        float vz_ratio_xd = 0.60f;
         float vz_ratio_ya = 3.0f;
-        float vz_ratio_yb = 2.0f;
-        float vz_ratio_yc = 1.0f;
+        float vz_ratio_yb = 1.5f;
+        float vz_ratio_yc = 0.8f;
         // control parameters: vx
         float vx_threshold = 0.0f;
-        float vx_accl_upper = 0.003f;
-        float vx_xb = 0.8f;
+        float vx_accl_upper = 0.004f;
+        float vx_xb = 0.6f;
         float vx_yb = vel_vx[0] / vel_vx[1];
         // control parameters: vx ratio
         float vx_ratio_xa = 0.20f;
         float vx_ratio_xb = 0.25f;
         float vx_ratio_xc = 0.30f;
-        float vx_ratio_xd = 0.70f;
+        float vx_ratio_xd = 0.60f;
         float vx_ratio_ya = 0.05f;
-        float vx_ratio_yb = 0.8f;
+        float vx_ratio_yb = 1.00f;
         float vx_ratio_yc = 1.00f;
         // recovery parameters : vx_recovery
         float vx_recovery = -0.05f;
