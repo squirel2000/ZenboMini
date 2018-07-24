@@ -22,7 +22,7 @@ import android.widget.TextView;
 import com.asus.robotmotionclient.constant.e_Sensor;
 import com.asus.robotmotionclient.constant.e_Status;
 import com.asus.robotmotionclient.listener.ServiceConnectListener;
-import com.asus.robotmotionservicebeta.IMotionControl;
+import com.asus.robot.motionservice.aidl.IMotionControl;
 
 /**
  * Created by Justin_Liang on 2018/5/29.

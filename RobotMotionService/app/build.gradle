@@ -5,7 +5,7 @@ android {
     buildToolsVersion '26.0.2'
 
     defaultConfig {
-        applicationId "com.asus.robotmotionservicebeta"
+        applicationId "com.asus.robot.motionservice"
         minSdkVersion 23
         targetSdkVersion 23
         versionCode 1

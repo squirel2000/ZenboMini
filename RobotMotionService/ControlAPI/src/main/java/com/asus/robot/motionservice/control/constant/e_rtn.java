@@ -1,0 +1,122 @@
+package com.asus.robot.motionservice.control.constant;
+
+/**
+ * Created by Justin_Liang on 2018/5/8.
+ */
+
+public class e_rtn {
+    public static final int Initial = 0;
+    public static final int Pass = 1;
+
+    //  sendCommand
+    public static final int FailSendCmdData = -1;
+    public static final int BlockCommand = -2;
+    public static final int FailOverflow = -3;
+
+    // getAstarPath
+    public static final int FailOpenFile = -11;
+
+    // goFromAToB
+    public static final int FailTimeout = -16;
+    public static final int FailObstacle = -17;
+    public static final int FailReach = -18;  // can't reach B point because of the unpredictable obstacle
+    public static final int ResetEndPoint = -19;
+    public static final int ResetStartPoint = -20;
+    public static final int FailLoadMap = -21;
+    public static final int EndPointOutOfMap = -22;
+    public static final int StartPointOutOfMap = -23;
+    public static final int NoRoute = -24;
+    public static final int NoSLAMMap = -25;
+    public static final int CheckDoorLabel = -26;
+    public static final int NoRouteA = -27;
+    public static final int NoRouteB = -28;
+    public static final int NoSectionPath = -29;
+
+    // ctrlBaseSP
+    public static final int ExceedVelBound = -36;  // may cause time longer
+
+    // smoothInTask
+    public static final int OutWorkSpace = -41;
+
+    // Avoid-Obstacle / Anti-drop
+    public static final int Avoidance = -46;
+    public static final int AntiDrop = -47;         // This error will be shown up at "ctrlBasePos" once any drop IR is triggered.
+
+    // Speed Level
+    public static final int FailOutOfBounds = -56;
+
+    // Specific action
+    public static final int TempoBound = -61;
+    public static final int SpecificAction_OutOfDefinition = -62;
+
+    // Bumping
+    public static final int Trapping = -81;
+    public static final int Bumping = -82;
+    public static final int Nothing = -83;  // This is not an error, so -83 should not be defined here.
+    public static final int Bumping_RecoverFail = -84;
+
+    // Drop IR
+    public static final int FailDropIR_B60 = -110;
+    public static final int FailDropIR_R70 = -111;
+    public static final int FailDropIR_R45 = -112;
+    public static final int FailDropIR_L70 = -113;
+    public static final int FailDropIR_L45 = -114;
+    public static final int FailDropIR_LR70 = -115;
+    public static final int FailDropIR_Lifted = -116;    // B60, R70 and L70 are detected at the same time
+    public static final int FailDropIR_RecoverFail = -117;
+    public static final int FailDropIR_LR45 = -118;
+
+    public static final int FailDropIR_FR = -120;
+    public static final int FailDropIR_FL = -121;
+    public static final int FailDropIR_FC = -122;
+    public static final int FailDropIR_FRC = -123;
+    public static final int FailDropIR_FLC = -124;
+    public static final int FailDropIR_FRL = -125;
+    public static final int FailDropIR_FRLC = -126;    // FR, FL and FC are detected at the same time
+
+    // Docking error code
+    public static final int FailDocking_3Times = -150;
+    public static final int FailDocking_Timeout = -151;
+    public static final int FailDocking_Error = -152;
+    public static final int FailDocking_Abort = -153;
+    public static final int FailDocking_Terminate = -154;   // Terminated by pressing the STOP button
+
+    // Follow User
+    public static final int WarnFollowUser_Obstacle = -201; // It's only a warning hint instead of a fail case.
+    public static final int FailFollowUser_Safety = -202;
+
+    // Follow Line
+    public static final int FailTrackLineTimeOut = -301;
+    public static final int FailLineDifference = -302;
+    public static final int FailNotCalibration = -303;
+
+    // CtrlBaseVel
+    public static final int FailCtrlBaseVel_Safety = -401;
+
+    // Over Temperature (OT)
+    public static final int OT_Neck_Yaw = -501;
+    public static final int OT_Neck_Pitch = -502;// OT_Neck_Yaw + OT_Neck_Pitch = -503
+    public static final int OT_Wheel_L = -504;
+    public static final int OT_Wheel_R = -508;
+    public static final int OT_All = -515;          // OT_Neck_Yaw + OT_Neck_Pitch + OT_Wheel_L + OT_Wheel_R = -515
+
+    // Over Current (OC)
+    public static final int OC_Neck_Yaw = -521;
+    public static final int OC_Neck_Pitch = -522;
+    public static final int OC_Wheel_L = -524;
+    public static final int OC_Wheel_R = -528;
+    public static final int OC_All = -535;
+
+    // Over Load (OL)
+    public static final int OL_Neck_Yaw = -541;
+    public static final int OL_Neck_Pitch = -542;
+    public static final int OL_Wheel_L = -544;
+    public static final int OL_Wheel_R = -548;
+    public static final int OL_All = -555;
+
+    // Android internal error code
+    public static final int RemoteException = -900;
+
+    // Battery Plugged AC
+    public static final int FailBatteryPluggedAC = -905;
+}

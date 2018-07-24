@@ -17,7 +17,7 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import com.asus.robotmotionclient.listener.ServiceConnectListener;
-import com.asus.robotmotionservicebeta.IMotionControl;
+import com.asus.robot.motionservice.aidl.IMotionControl;
 
 
 /**
