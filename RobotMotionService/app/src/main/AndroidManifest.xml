@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
       android:versionName="2.0.0"
-      package="com.asus.robotmotionservicebeta">
+      package="com.asus.robot.motionservice">
 
     <uses-sdk
         android:minSdkVersion="23"
@@ -19,11 +19,11 @@
             android:name=".RobotMotionService"
             android:enabled="true"
             android:exported="true"
-            android:process="com.asus.robotmotionservice">
+            android:process="com.asus.robot.motionservice">
             <intent-filter>
-                <action android:name="com.asus.robotmotionservicebeta.RobotMotionService"/>
+                <action android:name="com.asus.robot.motionservice.RobotMotionService"/>
             </intent-filter>
         </service>
-        <activity android:name=".PermissionHelper"></activity>
+        <activity android:name=".PermissionHelper"/>
     </application>
 </manifest>

@@ -10,7 +10,7 @@ import android.support.annotation.NonNull;
 import android.util.Log;
 
 import com.asus.robotmotionclient.listener.ServiceConnectListener;
-import com.asus.robotmotionservicebeta.IMotionControl;
+import com.asus.robot.motionservice.aidl.IMotionControl;
 
 /**
  * Created by Justin_Liang on 2018/5/15.
@@ -22,8 +22,8 @@ public class ServiceConnector {
      */
     private static final String TAG = ServiceConnector.class.getSimpleName();
 
-    private static final String SERVICE_ACTION = "com.asus.robotmotionservicebeta.RobotMotionService";
-    private static final String SERVICE_PACKAGE = "com.asus.robotmotionservicebeta";
+    private static final String SERVICE_ACTION = "com.asus.robot.motionservice.RobotMotionService";
+    private static final String SERVICE_PACKAGE = "com.asus.robot.motionservice";
 
     // =======================================================
     // Builder

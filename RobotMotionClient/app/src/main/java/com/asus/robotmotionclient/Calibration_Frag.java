@@ -15,14 +15,9 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
 
-import com.asus.android.robot.RobotControlManager;
-import com.asus.robotmotionclient.constant.e_Sensor;
 import com.asus.robotmotionclient.constant.e_MCUIndex;
 import com.asus.robotmotionclient.listener.ServiceConnectListener;
-import com.asus.robotmotionservicebeta.IMotionControl;
-
-import java.util.ArrayList;
-import java.util.Objects;
+import com.asus.robot.motionservice.aidl.IMotionControl;
 
 /**
  * Created by Justin_Liang on 2018/5/10.

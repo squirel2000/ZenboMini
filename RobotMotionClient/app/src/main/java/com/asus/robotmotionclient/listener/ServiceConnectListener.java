@@ -1,6 +1,6 @@
 package com.asus.robotmotionclient.listener;
 
-import com.asus.robotmotionservicebeta.IMotionControl;
+import com.asus.robot.motionservice.aidl.IMotionControl;
 
 /**
  * Created by Justin_Liang on 2018/5/15.
