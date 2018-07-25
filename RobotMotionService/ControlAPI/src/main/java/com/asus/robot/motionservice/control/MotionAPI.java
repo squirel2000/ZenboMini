@@ -70,7 +70,6 @@ public class MotionAPI implements SensorListener {
     private static float VelYaw = 0, VelPitch = 0, vx = 0, wz = 0;
     private static boolean ctrlBaseVelFrontSafety = true;
     private static boolean ctrlBaseVelRearSafety = true;
-    private static boolean RemoteControlAroundSafety = true;
 
     /**
      * DropIR recover param
@@ -327,20 +326,27 @@ public class MotionAPI implements SensorListener {
                     ctrlBaseVelRearSafety = false;
                 }
                 setTaskSpaceVel(0, 0, 0.5f, AvoidMode);
-            } else {
-                if (result >= e_rtn.Initial) {
-                    setTaskSpaceVel(vx, wz, accTime, AvoidMode);
-                    if (vx > 0) ctrlBaseVelRearSafety = true;
-                    else if (vx < 0) ctrlBaseVelFrontSafety = true;
-                } else {    // The linear speed is strictly limited = 0 while drop IR sensors are detected or sonar sensors are detected.
-                    setTaskSpaceVel(0, wz, accTime, AvoidMode);
+            } else if ((result <= e_rtn.FailDropIR_FR && result >= e_rtn.FailDropIR_FRLC) || result == e_rtn.Avoidance) {
+                if (wz == 0) {
+                    if (vx >= 0) {
+                        ctrlBaseVelFrontSafety = false;
+                    } else {
+                        ctrlBaseVelRearSafety = false;
+                    }
+                    setTaskSpaceVel(0, 0, 0.5f, AvoidMode);
+                } else { // wz != 0
+                    setTaskSpaceVel(0, wz, 0.5f, AvoidMode);
                 }
+            } else { // result >= e_rtn.Initial
+                setTaskSpaceVel(vx, wz, accTime, AvoidMode);
+                if (vx > 0) ctrlBaseVelRearSafety = true;
+                else if (vx < 0) ctrlBaseVelFrontSafety = true;
             }
         } else {
             result = e_rtn.FailCtrlBaseVel_Safety;
         }
 
-        Log.i(TAG, String.format("checkCtrlBaseVelSafety(vx, wz, accTime, AvoidMode) = (%.3f, %.3f, %.3f, %d); (FrontObFlag, RearObFlag, result) = (%b, %b, %d)",
+        Log.i(TAG, String.format("checkCtrlBaseVelSafety(vx, wz, accTime, AvoidMode) = (%.3f, %.3f, %.3f, %d); (FrontSafety, RearSafety, result) = (%b, %b, %d)",
                 vx, wz, accTime, AvoidMode, ctrlBaseVelFrontSafety, ctrlBaseVelRearSafety, result) + MotionUtil.generateSensorInfoString(SensorData, StatusData));
 
         return result;
