@@ -230,57 +230,57 @@ public class LineFollower {
             color = mParam.e_color_r;
         else if (hsl[mParam.e_h] > 300.0f && hsl[mParam.e_s] > 0.20f && hsl[mParam.e_l] > 0.30f && hsl[mParam.e_l] < 0.80f)
             color = mParam.e_color_r;
-        else if (hsl[mParam.e_h] > 90.0f && hsl[mParam.e_h] < 190.0f && hsl[mParam.e_s] > 0.10f && hsl[mParam.e_l] > 0.20f && hsl[mParam.e_l] < 0.80f)
+        else if (hsl[mParam.e_h] > 90.0f && hsl[mParam.e_h] < 190.0f && hsl[mParam.e_s] > 0.08f && hsl[mParam.e_l] > 0.20f && hsl[mParam.e_l] < 0.80f)
             color = mParam.e_color_g;
         else if (hsl[mParam.e_h] > 200.0f && hsl[mParam.e_h] < 255.0f && hsl[mParam.e_s] > 0.30f && hsl[mParam.e_l] > 0.20f && hsl[mParam.e_l] < 0.80f)
             color = mParam.e_color_b;
-        else if (hsl[mParam.e_l] < 0.5f)
+        else if (hsl[mParam.e_l] < 0.5f || hsl[mParam.e_s] < 0.50f) {
+
+        }
             color = mParam.e_color_k;
 //        Log.i(TAG, "recognizeColor, output color = " + String.format("%d", color));
         return color;
     }
-
-    public int decideBehavior(int color){
-        if ((color!= 0) && (RGB_temp.size() < 3)) {
-            lLastOnLineTime = System.currentTimeMillis();
-            if(((System.currentTimeMillis() - lLastColorTime) > 300) && (RGB_temp.size()>0)){
+    public String decideBehavior(int color) {
+        // update RGB_temp
+        if (color != mParam.e_color_k  && color != mParam.e_color_other) {
+            long update_color_interval = System.currentTimeMillis() - lLastColorTime;
+            // clear RGB_temp when the interval of detecting color is longer than 300
+            if (System.currentTimeMillis() - lLastColorTime > 300 && RGB_temp.size() > 0) {
                 RGB_temp.clear();
-                iLastColor = 0;
-//                Log.i(TAG, String.format("decideBehavior: RGB_temp clear, color = %d, last_color_time_interval = " + (System.currentTimeMillis() - lLastColorTime), color));
+                Log.i(TAG, String.format("decideBehavior: RGB_temp clear, color = %d, last_color_time_interval = %d", color, update_color_interval));
             }
-            if(color == 4){
-//                Log.i(TAG, String.format("decideBehavior: Following Black Line"));
-            }else{
-                lLastColorTimeInterval = System.currentTimeMillis() - lLastColorTime;
-                lLastColorTime = System.currentTimeMillis();
-                if (color == iLastColor) {
-//                    Log.i(TAG, String.format("decideBehavior: RGB_temp skip, color = %d, last_color_time_interval =" + lLastColorTimeInterval, color));
-                } else {
+            int size_rgb_temp = RGB_temp.size();
+            if (size_rgb_temp > 0) {
+                if (color == RGB_temp.get(size_rgb_temp - 1))
+                    Log.i(TAG, String.format("decideBehavior: RGB_temp skip, color = %d, last_color_time_interval = %d", color, update_color_interval));
+                else {
                     RGB_temp.add(color);
-                    iLastColor = color;
-//                    Log.i(TAG, String.format("decideBehavior: RGB_temp add, color = %d, last_color_time_interval =" + lLastColorTimeInterval, color));
+                    Log.i(TAG, String.format("decideBehavior: RGB_temp add, color = %d, last_color_time_interval = %d", color, update_color_interval));
                 }
+            } else {
+                RGB_temp.add(color);
+                Log.i(TAG, String.format("decideBehavior: RGB_temp add, color = %d, last_color_time_interval = %d", color, update_color_interval));
             }
+            // update lLastColorTime
+            lLastColorTime = System.currentTimeMillis();
         }
+        // detect behavior
 
         int behavior = mParam.e_behavior_line_tracking;
-        if (RGB_temp.size() == 3) {
+        if (RGB_temp.size() >= 3) {
             String color_tmp = "";
-            for (int i = 0; i < RGB_temp.size(); i++)
-                color_tmp = color_tmp + RGB_temp.get(i);
-//            Log.i(TAG+" decideBehavior", String.format("RGB_temp == 3, New behavior, color_tmp = %s ", color_tmp));
-            if (color_tmp.equals("323"))
-                behavior = mParam.e_behavior_right_turn;
-            else if (color_tmp.equals("232"))
-                behavior = mParam.e_behavior_u_turn;
-            else if (color_tmp.equals("212"))
-                behavior = mParam.e_behavior_stop;
-            else if (color_tmp.equals("313"))
-                behavior = mParam.e_behavior_left_turn;
+            for (int i = 0; i < RGB_temp.size(); i++) {
+                if (RGB_temp.get(i) == 1) color_tmp = color_tmp + "R";
+                if (RGB_temp.get(i) == 2) color_tmp = color_tmp + "G";
+                if (RGB_temp.get(i) == 3) color_tmp = color_tmp + "B";
+            }
             RGB_temp.clear();
-            iLastColor = 0;
+            Log.i(TAG, String.format(" color_tmp = %s",  color_tmp));
+            return color_tmp;
+        }else{
+            return null;
         }
-        return behavior;
     }
 
     public static class ParamLineTracking {

@@ -948,19 +948,6 @@ public class MotionAPI implements SensorListener {
                 e.printStackTrace();
         }
         return 1;
-//        switch (color){
-//            case 0 :
-//                //calibration black tape
-//                sParamLineTracking.param_boundary[sParamLineTracking.e_bl] = SensorData[e_Sensor.DropIR_Rate_L70];
-//                sParamLineTracking.param_boundary[sParamLineTracking.e_br] = SensorData[e_Sensor.DropIR_Rate_R70];
-//                break;
-//            case 1 :
-//                //calibration white floor
-//                sParamLineTracking.param_boundary[sParamLineTracking.e_gl] = SensorData[e_Sensor.DropIR_Rate_L70];
-//                sParamLineTracking.param_boundary[sParamLineTracking.e_gr] = SensorData[e_Sensor.DropIR_Rate_R70];
-//                break;
-//        }
-//        return (SensorData[e_Sensor.DropIR_Rate_L70] + SensorData[e_Sensor.DropIR_Rate_R70] / 2);
     }
 
 
@@ -1025,6 +1012,7 @@ public class MotionAPI implements SensorListener {
         mLineFollower.initLineFlower();
         try {
             while (bLineFollowingFlag) {
+                Log.i(TAG, String.format("Continue startLineFollower: odom_x, odom_y, odom_theta = %.3f, %.3f, %.5f", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]));
                 // compute hsl and gray for each sensor
                 mLineFollower.computeAllSensors();
                 // check behavior
@@ -1049,7 +1037,6 @@ public class MotionAPI implements SensorListener {
                     break;
                 }
                 Thread.sleep(10);
-                Log.i(TAG, String.format("Continue startLineFollower"));
             }
         } catch (RemoteException e) {
             e.printStackTrace();
@@ -1073,7 +1060,7 @@ public class MotionAPI implements SensorListener {
 
     private int stopLineFollower() {
         bLineFollowingFlag = false;
-        Log.i(TAG, String.format("StopLineFollower"));
+        Log.i(TAG, String.format("Stop startLineFollowing"));
         setTaskSpaceVel(0.0f, 0.0f, 0.0f, 1);
         return e_rtn.Pass;
     }
