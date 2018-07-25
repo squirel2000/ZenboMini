@@ -81,6 +81,7 @@ public class Calibration_Frag extends Fragment{
         mServiceConnector = ServiceConnector.createServiceConnector(getActivity().getApplicationContext());
         mServiceConnector.setServiceListener(internalServiceListener);
         mHandlerSensor.postDelayed(ProximityRunnable, 1000);
+        mHandlerbehavior.postDelayed(ColorRunnable, 10);  // Update rate 100 msec
         mHandlerSensor.postDelayed(RGBRunnable, 1000);
         Log.i(TAG, "onCreateView()");
         return mCalibrationView;
@@ -95,6 +96,7 @@ public class Calibration_Frag extends Fragment{
 //        mHandlerbehavior.removeCallbacks(ColorRunnable);
         mHandlerCheck.removeCallbacks(initRunnable);
         mHandlerSensor.removeCallbacks(RGBRunnable);
+        mHandlerbehavior.removeCallbacks(ColorRunnable);
         mServiceConnector.release();
         Log.i(TAG, "onDestroyView()");
     }
@@ -182,7 +184,7 @@ public class Calibration_Frag extends Fragment{
                 public void run() {
                     try {
 //                        mHandlerbehavior.postDelayed(ColorRunnable, 100);
-                        mService.startLineFollower(1f,1f,1);
+                        mService.startLineFollower(1f,1f,0);
                         Log.i(TAG, String.format("mService.startLineFollower"));
                     } catch (RemoteException e) {
                         e.printStackTrace();
@@ -200,11 +202,16 @@ public class Calibration_Frag extends Fragment{
             mHandlerSensor.postDelayed(updateCommand, 100);
             ColorInfo ="";
 //            mHandlerbehavior.removeCallbacks(ColorRunnable);
-            try {
-                mService.stopLineFollower();
-            } catch (RemoteException e) {
-                e.printStackTrace();
-            }
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        mService.stopLineFollower();
+                    } catch (RemoteException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }).start();
         }
     };
 
@@ -319,32 +326,17 @@ public class Calibration_Frag extends Fragment{
     private Runnable ColorRunnable = new Runnable() {
         @Override
         public void run() {
-            mHandlerbehavior.postDelayed(this, 100);  // Update rate 100 msec
             int color = mLineFollower.lineFollowingColor();
-            int behavior = mLineFollower.decideBehavior(color);
-            int thread_time =0;
-            try {
-                if (behavior == mLineFollower.mParam.e_behavior_stop) {
-                    ColorInfo = "behavior =  stop";
-                    thread_time = 1000;
-                } else if (behavior == mLineFollower.mParam.e_behavior_left_turn) {
-                    ColorInfo = "behavior =  left_turn";
-                    thread_time = 1000;
-                } else if (behavior == mLineFollower.mParam.e_behavior_right_turn) {
-                    ColorInfo = "behavior =  right_turn";
-                    thread_time = 1000;
-                } else if (behavior == mLineFollower.mParam.e_behavior_u_turn) {
-                    ColorInfo = "behavior =  u_turn";
-                    thread_time = 1000;
-                } else {
-                    ColorInfo = "behavior =  line_tracking";
-                    thread_time = 0;
+            String ColorInfo = mLineFollower.decideBehavior(color);
+            Log.i(TAG, String.format(" ColorInfo = " +  ColorInfo));
+            mTxtColorInfo.setText(ColorInfo);
+            if(ColorInfo != null) {
+                try {
+                    mHandlerbehavior.postDelayed(this, 10);  // Update rate 100 msec
+                    Thread.sleep(3000);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
                 }
-                Log.i(TAG, String.format(ColorInfo));
-                mTxtColorInfo.setText(ColorInfo);
-                Thread.sleep(thread_time);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
             }
         }
     };
