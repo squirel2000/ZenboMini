@@ -937,7 +937,6 @@ public class MotionAPI implements SensorListener {
                     Thread.sleep(20);
                     sendRawDataBridge(0x40, iCmdWhiteData2);
                     Thread.sleep(20);
-
                     Log.i(TAG + " calLineFollowing", "WhiteData");
                     break;
                 case 1:
@@ -1010,15 +1009,25 @@ public class MotionAPI implements SensorListener {
     }
 
     private int startLineFollower(float refDistance, float refIntensity, int avoidanceMode) {
-        Log.i(TAG, "Trigger startLineFollower");
         // set lineFollowing_flag true
         bLineFollowingFlag = true;
         int result = e_rtn.Pass;
         // initialize line follower
         mLineFollower.initLineFlower();
+        float odom_x = SensorData[e_Sensor.Odometry_X];
+        float odom_y = SensorData[e_Sensor.Odometry_Y];
+        float odom_theta = SensorData[e_Sensor.Odometry_Theta];
+        Log.i(TAG, String.format("Trigger startLineFollower: Log Odometry. odom_x, odom_y, odom_theta = %.3f, %.3f, %.5f", odom_x, odom_y, odom_theta));
         try {
             while (bLineFollowingFlag) {
-                Log.i(TAG, String.format("Continue startLineFollower: odom_x, odom_y, odom_theta = %.3f, %.3f, %.5f", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]));
+                // log odometry
+//                Log.i(TAG, String.format("startLineFollowing: Log Odometry. odom_x, odom_y, odom_theta = %.3f, %.3f, %.5f", odom_x, odom_y, odom_theta));
+                if((odom_x != SensorData[e_Sensor.Odometry_X]) || (odom_y != SensorData[e_Sensor.Odometry_Y]) || (odom_theta != SensorData[e_Sensor.Odometry_Theta])){
+                    odom_x = SensorData[e_Sensor.Odometry_X];
+                    odom_y = SensorData[e_Sensor.Odometry_Y];
+                    odom_theta = SensorData[e_Sensor.Odometry_Theta];
+                    Log.i(TAG, String.format("startLineFollowing: change odom_x, odom_y, odom_theta = %.3f, %.3f, %.5f", odom_x, odom_y, odom_theta));
+                }
                 // compute hsl and gray for each sensor
                 mLineFollower.computeAllSensors();
                 // check behavior
@@ -1042,6 +1051,7 @@ public class MotionAPI implements SensorListener {
                     StopBridge(e_MotorNo.AllWheel, 0.5f);
                     break;
                 }
+                Log.i(TAG, String.format("Continue startLineFollower"));
                 Thread.sleep(10);
             }
         } catch (RemoteException e) {

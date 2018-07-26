@@ -184,8 +184,8 @@ public class Calibration_Frag extends Fragment{
                 public void run() {
                     try {
 //                        mHandlerbehavior.postDelayed(ColorRunnable, 100);
-                        mService.startLineFollower(1f,1f,0);
-                        Log.i(TAG, String.format("mService.startLineFollower"));
+                        int result = mService.startLineFollower(1f,1f,0);
+                        Log.i(TAG, String.format("mService.startLineFollower = %d",result));
                     } catch (RemoteException e) {
                         e.printStackTrace();
                     }

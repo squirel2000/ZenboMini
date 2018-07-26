@@ -109,7 +109,7 @@ public class LineFollower {
             fError = nor_gray_r - nor_gray_l; //P
             fErrorDot = fError - fLastError; //D
             fLastError = fError;
-            fError = 1.0f * fError + 1.5f * fErrorDot; //PD
+            fError = mParam.Kp * fError + mParam.Kd * fErrorDot; //PD
 
             // recovery
             if (mRGBCenter.changed == true) {
@@ -421,5 +421,8 @@ public class LineFollower {
         float vx_ratio_yc = 1.0f;
         // recovery parameters : vx_recovery
         float vx_recovery = -0.03f;
+        //PD-Control parameter
+        float Kp = 1.0f;
+        float Kd = 1.5f;
     }
 }
