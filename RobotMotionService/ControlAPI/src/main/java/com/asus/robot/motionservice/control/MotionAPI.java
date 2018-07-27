@@ -1035,6 +1035,10 @@ public class MotionAPI implements SensorListener {
                 if (behavior == mLineFollower.mParam.e_behavior_left_turn) result = relMoveToBridge(0.05f, 0.0f, 1.57f, avoidanceMode);
                 else if (behavior == mLineFollower.mParam.e_behavior_right_turn) result = relMoveToBridge(0.05f, 0.0f, -1.57f, avoidanceMode);
                 else if (behavior == mLineFollower.mParam.e_behavior_u_turn) result = relMoveToBridge(0.0f, 0.0f, 3.14f, avoidanceMode);
+                else if (behavior == mLineFollower.mParam.e_behavior_stop) {
+                    StopBridge(e_MotorNo.AllWheel, 0.5f);
+                    Thread.sleep(1000);
+                }
                 else {
                     // change speed
                      mLineFollower.changeSpeed(behavior);
@@ -1046,7 +1050,7 @@ public class MotionAPI implements SensorListener {
                 // result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL);
                 // check line following error
                 result = mLineFollower.lineFollowingStatus();
-                if (result < e_rtn.Initial || behavior == mLineFollower.mParam.e_behavior_stop) {
+                if (result < e_rtn.Initial) {//|| behavior == mLineFollower.mParam.e_behavior_stop
                     bLineFollowingFlag = false;
                     StopBridge(e_MotorNo.AllWheel, 0.5f);
                     break;

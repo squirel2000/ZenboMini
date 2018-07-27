@@ -43,8 +43,11 @@ public class LineFollower {
     }
 
     private RGBSensor mRGBCenter = new LineFollower.RGBSensor();
-    private RGBSensor mRGBLeft   = new LineFollower.RGBSensor();
-    private RGBSensor mRGBRight  = new LineFollower.RGBSensor();
+    private RGBSensor mRGBLeft = new LineFollower.RGBSensor();
+    private RGBSensor mRGBRight = new LineFollower.RGBSensor();
+    private RGBSensor mRGBRawCenter = new LineFollower.RGBSensor();
+    private RGBSensor mRGBRawLeft = new LineFollower.RGBSensor();
+    private RGBSensor mRGBRawRight = new LineFollower.RGBSensor();
 
 
     public static int[]  getFirmwareInfo() {
@@ -235,9 +238,8 @@ public class LineFollower {
         else if (hsl[mParam.e_h] > 200.0f && hsl[mParam.e_h] < 255.0f && hsl[mParam.e_s] > 0.30f && hsl[mParam.e_l] > 0.20f && hsl[mParam.e_l] < 0.80f)
             color = mParam.e_color_b;
         else if (hsl[mParam.e_l] < 0.5f || hsl[mParam.e_s] < 0.50f) {
-
+            color = mParam.e_color_other;
         }
-            color = mParam.e_color_k;
 //        Log.i(TAG, "recognizeColor, output color = " + String.format("%d", color));
         return color;
     }

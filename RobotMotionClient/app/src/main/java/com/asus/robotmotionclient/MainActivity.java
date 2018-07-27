@@ -16,6 +16,7 @@ import android.support.v7.widget.Toolbar;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.WindowManager;
 import android.view.animation.AnimationUtils;
 
 import com.asus.android.robot.RobotControlCallback;
@@ -78,7 +79,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         mRobotControlManager.registerFeedbackPacketCallback(robotControlCallback);
         initSensorManager();
         sensorManagerRegister();
-
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Log.i(TAG, "onCreate");
     }
 

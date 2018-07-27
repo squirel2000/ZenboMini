@@ -32,9 +32,22 @@ public class Calibration_Frag extends Fragment{
         // Required empty public constructor
     }
     private View mCalibrationView;
+
     private Handler mHandlerSensor = new Handler();
+
     private Handler mHandlerCheck = new Handler();
+
     private Handler mHandlerbehavior = new Handler();
+
+    private int[] mFirmwareInfo;
+
+    private LineFollower mLineFollower = new LineFollower();
+
+    private String calInfo = "";
+
+    private String ColorInfo = "";
+
+    private int color_count = 0;
     /**
      * To ensure that service has been bound
      */
@@ -121,12 +134,6 @@ public class Calibration_Frag extends Fragment{
             }
         }
     };
-
-    private int[] mFirmwareInfo;
-    String calInfo = "";
-    String ColorInfo = "";
-    int color_count = 0;
-    private LineFollower mLineFollower = new LineFollower();
 
     private View.OnClickListener BtnInitLFOnClick = new View.OnClickListener() {
         @Override
@@ -273,12 +280,15 @@ public class Calibration_Frag extends Fragment{
             float gray_l = (LR_c + LG_c + LB_c)/(3f*255f);
             float gray_r =((RR_c + RG_c + RB_c)/(3f*255f));
             float gray_c =((CR_c + CG_c + CB_c)/(3f*255f));
+
             String CenterRGBInfo = String.format(" Cent_raw = %d, %d, %d" +"   Cent_cal = %d, %d, %d, "+"  %.2f", CR, CG, CB, CR_c, CG_c, CB_c, gray_c);
             String LeftRGBInfo = String.format(" Left_raw = %d, %d, %d" +"    Left_cal = %d, %d, %d, "+"  %.2f", LR, LG, LB, LR_c, LG_c, LB_c, gray_l);
             String RightRGBInfo = String.format(" Right_raw = %d, %d, %d" +"  Right_cal = %d, %d, %d, "+"  %.2f", RR, RG, RB, RR_c, RG_c, RB_c, gray_r);
+
             mTxtCenterRGBInfo.setText(CenterRGBInfo);
             mTxtLeftRGBInfo.setText(LeftRGBInfo);
             mTxtRightRGBInfo.setText(RightRGBInfo);
+
         }
     };
 
