@@ -998,17 +998,16 @@ public class MotionAPI implements SensorListener {
     /**
      * Given the black line, control robot to follow the line
      *
-     * @param refDistance
-     * @param refIntensity
      * @param avoidanceMode set enable/disable avoidanceMode
      * @return >0 Pass; <0 Fail/Warning
      */
 
-    public int startLineFollowerBridge(float refDistance, float refIntensity, int avoidanceMode) {
-        return startLineFollower(refDistance, refIntensity, avoidanceMode);
+    public int startLineFollowerBridge(int avoidanceMode) {
+        return startLineFollower(avoidanceMode);
     }
 
-    private int startLineFollower(float refDistance, float refIntensity, int avoidanceMode) {
+    private int startLineFollower(int avoidanceMode) {
+        // adb shell "echo 1 > sys/mcu/hard_reset" //RESTART MCU
         // set lineFollowing_flag true
         bLineFollowingFlag = true;
         int result = e_rtn.Pass;
@@ -1029,7 +1028,7 @@ public class MotionAPI implements SensorListener {
                     Log.i(TAG, String.format("startLineFollowing: change odom_x, odom_y, odom_theta = %.3f, %.3f, %.5f", odom_x, odom_y, odom_theta));
                 }
                 // compute hsl and gray for each sensor
-                mLineFollower.computeAllSensors();
+                mLineFollower.computeAllSensors(SensorData);
                 // check behavior
                 int behavior = mLineFollower.lineFollowingBehavior();
                 if (behavior == mLineFollower.mParam.e_behavior_left_turn) result = relMoveToBridge(0.05f, 0.0f, 1.57f, avoidanceMode);

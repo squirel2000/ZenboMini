@@ -202,6 +202,7 @@ public class StatusParser {
                         iRawData += segPacketSize;
                     }
                     index = iRawData;
+                    Log.i(TAG, String.format("COLOR_CALIBRATED_DATA"));
                     break;
 
                 case COLOR_RAW_DATA:
