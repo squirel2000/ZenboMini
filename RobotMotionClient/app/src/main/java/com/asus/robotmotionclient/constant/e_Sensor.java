@@ -48,4 +48,14 @@ public class e_Sensor {
     // The reference speeds for the left and right wheels
     public final static int RefSpeed_LeftWheel = 30;
     public final static int RefSpeed_RightWheel = 31;
+    // Color(RGB) sensor
+    public final static int Color_CR = 32;
+    public final static int Color_CG = 33;
+    public final static int Color_CB = 34;
+    public final static int Color_LR = 35;
+    public final static int Color_LG = 36;
+    public final static int Color_LB = 37;
+    public final static int Color_RR = 38;
+    public final static int Color_RG = 39;
+    public final static int Color_RB = 40;
 }

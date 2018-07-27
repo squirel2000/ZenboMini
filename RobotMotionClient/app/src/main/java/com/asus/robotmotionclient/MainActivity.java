@@ -196,7 +196,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     };
 
     // Sensor manager
-    Sensor mSonar, mDropIR, mOdometry, mNeckEncoder, mWheelEncoder;
+    Sensor mSonar, mDropIR, mOdometry, mNeckEncoder, mWheelEncoder, mColor;
     Sensor mAccelerometerRaw, mGyroscopeRaw, mMotor, mNeckTrajectory, mWheelTrajectory;
 
     public void initSensorManager() {
@@ -210,6 +210,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         mMotor = mSensorManager.getDefaultSensor(Sensor.TYPE_ROBOT_MOTOR);
         mNeckTrajectory = mSensorManager.getDefaultSensor(Sensor.TYPE_ROBOT_NECK_TRAJECTORY);
         mWheelTrajectory = mSensorManager.getDefaultSensor(Sensor.TYPE_ROBOT_WHEEL_TRAJECTORY);
+        mColor = mSensorManager.getDefaultSensor(Sensor.TYPE_ROBOT_COLOR);
     }
 
     public void sensorManagerRegister() {
@@ -223,6 +224,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         mSensorManager.registerListener(this, mMotor, SensorManager.SENSOR_DELAY_FASTEST);
         mSensorManager.registerListener(this, mNeckTrajectory, SensorManager.SENSOR_DELAY_FASTEST);
         mSensorManager.registerListener(this, mWheelTrajectory, SensorManager.SENSOR_DELAY_FASTEST);
+        mSensorManager.registerListener(this, mColor, SensorManager.SENSOR_DELAY_FASTEST);
 
     }
 
@@ -268,6 +270,16 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         } else if (event.sensor.getType() == Sensor.TYPE_ROBOT_WHEEL_TRAJECTORY) {
             SensorData[e_Sensor.RefSpeed_LeftWheel] = event.values[0];              // Ref. speed of wheels in m/s
             SensorData[e_Sensor.RefSpeed_RightWheel] = event.values[1];
+        } else if (event.sensor.getType() == Sensor.TYPE_ROBOT_COLOR) {
+            SensorData[e_Sensor.Color_CR] = event.values[0];
+            SensorData[e_Sensor.Color_CG] = event.values[1];
+            SensorData[e_Sensor.Color_CB] = event.values[2];
+            SensorData[e_Sensor.Color_LR] = event.values[3];
+            SensorData[e_Sensor.Color_LG] = event.values[4];
+            SensorData[e_Sensor.Color_LB] = event.values[5];
+            SensorData[e_Sensor.Color_RR] = event.values[6];
+            SensorData[e_Sensor.Color_RG] = event.values[7];
+            SensorData[e_Sensor.Color_RB] = event.values[8];
         }
     }
 

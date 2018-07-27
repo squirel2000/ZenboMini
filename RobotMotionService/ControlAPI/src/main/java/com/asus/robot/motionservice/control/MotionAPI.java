@@ -1041,7 +1041,7 @@ public class MotionAPI implements SensorListener {
                 }
                 else {
                     // change speed
-                     mLineFollower.changeSpeed(behavior);
+                    mLineFollower.changeSpeed(behavior);
                     // lineTrackingVelocity
                     float[] vel = mLineFollower.lineTrackingVelocity();
                     setTaskSpaceVel(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.005f, avoidanceMode);
