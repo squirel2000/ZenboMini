@@ -22,7 +22,6 @@ import android.util.Log;
 
 import com.asus.android.robot.RobotControlCallback;
 import com.asus.android.robot.RobotControlManager;
-
 import com.asus.robot.datascience.aidl.IRobotDataScienceServiceCallBack;
 import com.asus.robot.datascience.aidl.IRobotDataScienceServiceInterface;
 import com.asus.robot.motionservice.aidl.IMotionControl;
@@ -138,11 +137,11 @@ public class RobotMotionService extends Service implements SensorEventListener {
         public int relMoveTo(float relX, float relY, float relTheta, float time, int AvoidMode) throws RemoteException {
             // block the command that under the tolerance of MCU
             int returnValue = mMotionAPI.blockNonsenseCommand(relX, relY, relTheta);
-            if(returnValue == e_rtn.BlockCommand)
+            if (returnValue == e_rtn.BlockCommand)
                 return e_rtn.Pass;
             if (time == 0) {
                 return mMotionAPI.relMoveToBridge(relX, relY, relTheta, AvoidMode);
-            }else{
+            } else {
                 return mMotionAPI.basePosCtrlBridge(relX, relY, relTheta, time, AvoidMode);
             }
         }
@@ -493,6 +492,16 @@ public class RobotMotionService extends Service implements SensorEventListener {
         } else if (event.sensor.getType() == Sensor.TYPE_ROBOT_WHEEL_TRAJECTORY) {
             SensorData[e_Sensor.RefSpeed_LeftWheel] = event.values[0];              // Ref. speed of wheels in m/s
             SensorData[e_Sensor.RefSpeed_RightWheel] = event.values[1];
+        } else if (event.sensor.getType() == Sensor.TYPE_ROBOT_COLOR) {
+            SensorData[e_Sensor.Color_CR] = event.values[0];
+            SensorData[e_Sensor.Color_CG] = event.values[1];
+            SensorData[e_Sensor.Color_CB] = event.values[2];
+            SensorData[e_Sensor.Color_LR] = event.values[3];
+            SensorData[e_Sensor.Color_LG] = event.values[4];
+            SensorData[e_Sensor.Color_LB] = event.values[5];
+            SensorData[e_Sensor.Color_RR] = event.values[6];
+            SensorData[e_Sensor.Color_RG] = event.values[7];
+            SensorData[e_Sensor.Color_RB] = event.values[8];
         }
         mMotionAPI.onSensorChanged(SensorData);
     }
@@ -514,7 +523,7 @@ public class RobotMotionService extends Service implements SensorEventListener {
 
     // Initialize Sensor Manager
     // Sensors
-    Sensor mSonar, mDropIR, mOdometry, mNeckEncoder, mWheelEncoder;
+    Sensor mSonar, mDropIR, mOdometry, mNeckEncoder, mWheelEncoder, mColor;
     Sensor mAccelerometerRaw, mGyroscopeRaw, mMotor, mNeckTrajectory, mWheelTrajectory;
 
     public void initSensorManager() {
@@ -528,6 +537,7 @@ public class RobotMotionService extends Service implements SensorEventListener {
         mMotor = mSensorManager.getDefaultSensor(Sensor.TYPE_ROBOT_MOTOR);
         mNeckTrajectory = mSensorManager.getDefaultSensor(Sensor.TYPE_ROBOT_NECK_TRAJECTORY);
         mWheelTrajectory = mSensorManager.getDefaultSensor(Sensor.TYPE_ROBOT_WHEEL_TRAJECTORY);
+        mColor = mSensorManager.getDefaultSensor(Sensor.TYPE_ROBOT_COLOR);
     }
 
     // Register Sensor Manager
@@ -542,5 +552,6 @@ public class RobotMotionService extends Service implements SensorEventListener {
         mSensorManager.registerListener(this, mMotor, SensorManager.SENSOR_DELAY_FASTEST);
         mSensorManager.registerListener(this, mNeckTrajectory, SensorManager.SENSOR_DELAY_FASTEST);
         mSensorManager.registerListener(this, mWheelTrajectory, SensorManager.SENSOR_DELAY_FASTEST);
+        mSensorManager.registerListener(this, mColor, SensorManager.SENSOR_DELAY_FASTEST);
     }
 }

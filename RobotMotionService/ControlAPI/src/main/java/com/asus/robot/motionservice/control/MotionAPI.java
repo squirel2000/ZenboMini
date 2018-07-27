@@ -1028,7 +1028,7 @@ public class MotionAPI implements SensorListener {
                 else if (behavior == mLineFollower.mParam.e_behavior_u_turn) result = relMoveToBridge(0.0f, 0.0f, 3.14f, avoidanceMode);
                 else {
                     // change speed
-                     mLineFollower.changeSpeed(behavior);
+                    mLineFollower.changeSpeed(behavior);
                     // lineTrackingVelocity
                     float[] vel = mLineFollower.lineTrackingVelocity();
                     setTaskSpaceVel(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.005f, avoidanceMode);
