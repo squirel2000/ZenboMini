@@ -31,6 +31,7 @@ public class Advance_Frag extends Fragment {
     private static final String TAG = Advance_Frag.class.getSimpleName();
     private static String msgs = "";
     private static String commands = "";
+    private boolean bCanStop = true;
 
     private View mAdvanceView;
 
@@ -133,14 +134,20 @@ public class Advance_Frag extends Fragment {
             new Thread(new Runnable() {
                 @Override
                 public void run() {
+                    int iActionCycle = Integer.parseInt(mEdtActionCycle.getText().toString());
+                    int iCycle = 1;
+                    boolean bCanStop = false;
                     try {
-                        commands = String.format("SPECIFIC ACTION # %d", iNeckItemNo);
-                        getActivity().runOnUiThread(updateCommand);
-                        msgs = "Specific action is executed now";
-                        getActivity().runOnUiThread(updateMSG);
-                        int result = mService.controlSpecificAction(iNeckItemNo, mCB_ChargingStatus.isChecked());
-                        msgs = String.format("Specific action result: %d", result);
-                        getActivity().runOnUiThread(updateMSG);
+                        while (iCycle <= iActionCycle && !bCanStop) {
+                            commands = String.format("No. %d. SPECIFIC ACTION # %d", iCycle, iNeckItemNo);
+                            getActivity().runOnUiThread(updateCommand);
+                            msgs = "Specific action is executed now";
+                            getActivity().runOnUiThread(updateMSG);
+                            int result = mService.controlSpecificAction(iNeckItemNo, mCB_ChargingStatus.isChecked());
+                            msgs = String.format("Specific action result: %d", result);
+                            getActivity().runOnUiThread(updateMSG);
+                            iCycle++;
+                        }
                     } catch (RemoteException e) {
                         e.printStackTrace();
                     }
@@ -157,6 +164,7 @@ public class Advance_Frag extends Fragment {
             new Thread(new Runnable() {
                 @Override
                 public void run() {
+                    bCanStop = true;
                     try {
                         commands = "STOP SPECIFIC ACTION";
                         getActivity().runOnUiThread(updateCommand);
@@ -254,6 +262,7 @@ public class Advance_Frag extends Fragment {
         mBtnSpecificAction = (Button) mAdvanceView.findViewById(R.id.btnSpecificAction);
         mBtnCanStop = (Button) mAdvanceView.findViewById(R.id.btnCanStop);
         mEdtSpecificAction = (EditText) mAdvanceView.findViewById(R.id.edtSpecificItemNo);
+        mEdtActionCycle = (EditText) mAdvanceView.findViewById(R.id.edt_ActionCycle);
         mCB_ChargingStatus = (CheckBox) mAdvanceView.findViewById(R.id.CB_ChargingStatus);
         mBtnTempo = (Button) mAdvanceView.findViewById(R.id.btnTempo);
         mEdtTempo = (EditText) mAdvanceView.findViewById(R.id.edtTempo);
@@ -280,6 +289,6 @@ public class Advance_Frag extends Fragment {
 
     private TextView mTxtStatusUpdate, mTxtCommandInfo;
     private Button mBtnSpecificAction, mBtnCanStop, mBtnTempo, mBtnInitFollowObject, mBtnFollowObject, mBtnStopFollowObject;
-    private EditText mEdtSpecificAction, mEdtTempo, mEdt_Vmax, mEdt_Amax;
+    private EditText mEdtSpecificAction, mEdtActionCycle, mEdtTempo, mEdt_Vmax, mEdt_Amax;
     private CheckBox mCB_ChargingStatus;
 }
