@@ -366,7 +366,7 @@ public class MotionAPI implements SensorListener {
 
         int result = sendCommand(ctrlNeckVel(yawVel, AccTime, pitchVel, AccTime));
         if (result >= e_rtn.Pass) {
-            mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CONTRL_NECK);
+            result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CONTRL_NECK);
 
             if (!(result == e_rtn.OC_Neck_Pitch || result == e_rtn.OL_Neck_Pitch)) {
                 result = e_rtn.Pass; //Just return status about neck motors
