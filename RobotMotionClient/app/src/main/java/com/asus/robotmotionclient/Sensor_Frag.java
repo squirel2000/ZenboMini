@@ -148,7 +148,7 @@ public class Sensor_Frag extends Fragment {
                             " FW.No: %d.%d.%d.%d",
                     (float) (mStatusData[e_Status.TimeStamp] * 0.001),
                     mStatusData[e_Status.CurrentFlag], mStatusData[e_Status.TempFlag], mStatusData[e_Status.DropIRFlag], mStatusData[e_Status.DropIRFlagSensorLevel], mStatusData[e_Status.SonarFlag], mStatusData[e_Status.NeckStatus], mStatusData[e_Status.BaseStatus], mStatusData[e_Status.DockingStatus], mStatusData[e_Status.NeckBufferFlag], mStatusData[e_Status.ExceedVelBound],
-                    Math.toDegrees(mSensorData[e_Sensor.LeftWheelEnc]) * 0.01, Math.toDegrees(mSensorData[e_Sensor.RightWheelEnc]) * 0.01, Math.toDegrees(mSensorData[e_Sensor.NeckYawEnc]), Math.toDegrees(mSensorData[e_Sensor.NeckPitchEnc]),
+                    Math.toDegrees(mSensorData[e_Sensor.LeftWheelEnc]), Math.toDegrees(mSensorData[e_Sensor.RightWheelEnc]), Math.toDegrees(mSensorData[e_Sensor.NeckYawEnc]), Math.toDegrees(mSensorData[e_Sensor.NeckPitchEnc]),
                     mSensorData[e_Sensor.Odometry_X], mSensorData[e_Sensor.Odometry_Y], Math.toDegrees(mSensorData[e_Sensor.Odometry_Theta]),
                     mSensorData[e_Sensor.DropIR_Dist_L60], mSensorData[e_Sensor.DropIR_Rate_L60], mSensorData[e_Sensor.DropIR_Dist_C60], mSensorData[e_Sensor.DropIR_Rate_C60], mSensorData[e_Sensor.DropIR_Dist_R60], mSensorData[e_Sensor.DropIR_Rate_R60],
                     mSensorData[e_Sensor.AccelBody_X], mSensorData[e_Sensor.AccelBody_Y], mSensorData[e_Sensor.AccelBody_Z], Math.toDegrees(mSensorData[e_Sensor.GyroBody_X]), Math.toDegrees(mSensorData[e_Sensor.GyroBody_Y]), Math.toDegrees(mSensorData[e_Sensor.GyroBody_Z]),
