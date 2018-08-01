@@ -140,7 +140,7 @@ public class Vendor_Frag extends Fragment {
                     SensorInfo = String.format(" TimeStamp: %.3f(sec), OverCurrent: %d, Drop: %d/%d, Sonar: %d, OverTemp: %d, Neck: %d, Mobile: %d, Docking: %d, Buffer: %d, EVB: %d\n" +
                                     " Task.x: %3.3f(m), y: %3.3f(m), theta: %3.1f(deg), IR_Dist: L60: %.3f(m), C60: %.3f(m), R60: %.3f(m)",
                             (float) (mStatusData[e_Status.TimeStamp] * 0.001),
-                            mStatusData[e_Status.CurrentFlag], mStatusData[e_Status.DropIRFlag], mStatusData[e_Status.SonarFlag], mStatusData[e_Status.DropIRFlagSensorLevel], mStatusData[e_Status.TempFlag], mStatusData[e_Status.NeckStatus], mStatusData[e_Status.BaseStatus], mStatusData[e_Status.DockingStatus], mStatusData[e_Status.NeckBufferFlag], mStatusData[e_Status.ExceedVelBound],
+                            mStatusData[e_Status.CurrentFlag], mStatusData[e_Status.DropIRFlag], mStatusData[e_Status.DropIRFlagSensorLevel], mStatusData[e_Status.SonarFlag], mStatusData[e_Status.TempFlag], mStatusData[e_Status.NeckStatus], mStatusData[e_Status.BaseStatus], mStatusData[e_Status.DockingStatus], mStatusData[e_Status.NeckBufferFlag], mStatusData[e_Status.ExceedVelBound],
                             mSensorData[e_Sensor.Odometry_X], mSensorData[e_Sensor.Odometry_Y], Math.toDegrees(mSensorData[e_Sensor.Odometry_Theta]),
                             mSensorData[e_Sensor.DropIR_Dist_L60], mSensorData[e_Sensor.DropIR_Dist_C60], mSensorData[e_Sensor.DropIR_Dist_R60]);
 //                    mTxtSensorInfo.setText(SensorInfo);
