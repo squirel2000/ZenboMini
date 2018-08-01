@@ -290,7 +290,8 @@ public class Basic_Frag extends Fragment {
         mBtnReleaseNeck = (ImageButton) mBasicView.findViewById(R.id.btnReleaseNeck);
         mBtnReleaseBase = (ImageButton) mBasicView.findViewById(R.id.btnReleaseBase);
         mBtnNeckStop = (ImageButton) mBasicView.findViewById(R.id.btnNeckStop);
-        mBtnBaseStop = (ImageButton) mBasicView.findViewById(R.id.btnChevronDoubleDown);
+        mBtnCheveronDoubleDown = (ImageButton) mBasicView.findViewById(R.id.btnChevronDoubleDown);
+        mBtnBaseStop = (ImageButton) mBasicView.findViewById(R.id.btnBaseStop);
         mEdtStopTime = (EditText) mBasicView.findViewById(R.id.edt_stopTime);
         mCB_AvoidMode = (CheckBox) mBasicView.findViewById(R.id.CB_AvoidMode);
     }
@@ -301,6 +302,7 @@ public class Basic_Frag extends Fragment {
         mBtnArrowRight.setOnClickListener(mBtnArrowRightOnClick);
         mBtnArrowDown.setOnClickListener(mBtnArrowDownOnClick);
         mBtnNeckStop.setOnClickListener(mBtnNeckStopOnClick);
+        mBtnCheveronDoubleDown.setOnClickListener(mBtnBaseStopOnclick);
         mBtnBaseStop.setOnClickListener(mBtnBaseStopOnclick);
         mBtnReleaseNeck.setOnClickListener(mBtnReleaseNeckOnClick);
         mBtnReleaseBase.setOnClickListener(mBtnReleaseBaseOnClick);
@@ -308,7 +310,7 @@ public class Basic_Frag extends Fragment {
     }
 
     private TextView mTxtStatusUpdate, mTxtCommandInfo;
-    private ImageButton mBtnArrowLeft, mBtnArrowRight, mBtnArrowUp, mBtnArrowDown, mBtnNeckStop, mBtnBaseStop, mBtnReleaseNeck, mBtnReleaseBase;
+    private ImageButton mBtnArrowLeft, mBtnArrowRight, mBtnArrowUp, mBtnArrowDown, mBtnNeckStop, mBtnCheveronDoubleDown, mBtnBaseStop, mBtnReleaseNeck, mBtnReleaseBase;
     private EditText mEdtStopTime;
     private CheckBox mCB_AvoidMode;
 }

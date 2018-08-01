@@ -134,17 +134,17 @@ public class Vendor_Frag extends Fragment {
 
                 if (countSensorInfo >= 10) {
                     countSensorInfo = 0;
-                    SensorInfo = String.format(" TimeStamp: %.3f(sec), OverCurrent: %d, Drop: %d, Sonar: %d, OverTemp: %d, Neck: %d, Mobile: %d, Docking: %d, Buffer: %d, EVB: %d\n" +
+                    SensorInfo = String.format(" TimeStamp: %.3f(sec), OverCurrent: %d, Drop: %d/%d, Sonar: %d, OverTemp: %d, Neck: %d, Mobile: %d, Docking: %d, Buffer: %d, EVB: %d\n" +
                                     " Task.x: %3.3f(m), y: %3.3f(m), theta: %3.1f(deg), IR_Dist: L60: %.3f(m), C60: %.3f(m), R60: %.3f(m)",
                             (float) (mStatusData[e_Status.TimeStamp] * 0.001),
-                            mStatusData[e_Status.CurrentFlag], mStatusData[e_Status.DropIRFlag], mStatusData[e_Status.SonarFlag], mStatusData[e_Status.TempFlag], mStatusData[e_Status.NeckStatus], mStatusData[e_Status.BaseStatus], mStatusData[e_Status.DockingStatus], mStatusData[e_Status.NeckBufferFlag], mStatusData[e_Status.ExceedVelBound],
+                            mStatusData[e_Status.CurrentFlag], mStatusData[e_Status.DropIRFlag], mStatusData[e_Status.SonarFlag], mStatusData[e_Status.DropIRFlagSensorLevel], mStatusData[e_Status.TempFlag], mStatusData[e_Status.NeckStatus], mStatusData[e_Status.BaseStatus], mStatusData[e_Status.DockingStatus], mStatusData[e_Status.NeckBufferFlag], mStatusData[e_Status.ExceedVelBound],
                             mSensorData[e_Sensor.Odometry_X], mSensorData[e_Sensor.Odometry_Y], Math.toDegrees(mSensorData[e_Sensor.Odometry_Theta]),
                             mSensorData[e_Sensor.DropIR_Dist_L60], mSensorData[e_Sensor.DropIR_Dist_C60], mSensorData[e_Sensor.DropIR_Dist_R60]);
 //                    mTxtSensorInfo.setText(SensorInfo);
                     displaySonarBar(mSensorData);
 
 
-                    if ((mStatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_L60) > 0) {
+                    if ((mStatusData[e_Status.DropIRFlagSensorLevel] & e_Status.DropIR_Flag_L60) > 0) {
                         mImageViewJoker_L60.setVisibility(View.VISIBLE);
                         if (ReadAngleFlagL45) {
                             rotate_angle = Math.toDegrees(mSensorData[e_Sensor.Odometry_Theta]);
@@ -155,12 +155,12 @@ public class Vendor_Frag extends Fragment {
                         mImageViewJoker_L60.setVisibility(View.INVISIBLE);
                         ReadAngleFlagL45 = true;
                     }
-                    if ((mStatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_C60) > 0) {
+                    if ((mStatusData[e_Status.DropIRFlagSensorLevel] & e_Status.DropIR_Flag_C60) > 0) {
                         mImageViewJoker_C60.setVisibility(View.VISIBLE);
                     } else {
                         mImageViewJoker_C60.setVisibility(View.INVISIBLE);
                     }
-                    if ((mStatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_R60) > 0) {
+                    if ((mStatusData[e_Status.DropIRFlagSensorLevel] & e_Status.DropIR_Flag_R60) > 0) {
                         mImageViewJoker_R60.setVisibility(View.VISIBLE);
                         if (ReadAngleFlagR45) {
                             rotate_angle = Math.toDegrees(mSensorData[e_Sensor.Odometry_Theta]);

@@ -121,10 +121,10 @@ public class Moderate_Frag extends Fragment {
             mHandlerSensor.postDelayed(this, 100);  // Update rate 20 msec
             SensorData = ((MainActivity) getActivity()).getSensorData();
             StatusData = ((MainActivity) getActivity()).getStatusData();
-            String sensorInfo = String.format(" Time: %.2f(sec), OCP: %d, OTP: %d, Drop: %d, Sonar: %d, Neck: %d, Mobile: %d, EVB: %d, PWM(Y/P): %d, (L/R): %d, %d\n" +
+            String sensorInfo = String.format(" Time: %.2f(sec), OCP: %d, OTP: %d, Drop: %d/%d, Sonar: %d, Neck: %d, Mobile: %d, EVB: %d, PWM(Y/P): %d, (L/R): %d, %d\n" +
                             " Task.x/y/theta: %.3f(m), %.3f(m), %.1f(deg), IR_60: L: %.3f(%.2f); C: %.3f(%.2f); R: %.3f(%.2f)",
                     (float) (StatusData[e_Status.TimeStamp] * 0.001),
-                    StatusData[e_Status.CurrentFlag], StatusData[e_Status.TempFlag], StatusData[e_Status.DropIRFlag], StatusData[e_Status.SonarFlag], StatusData[e_Status.NeckStatus], StatusData[e_Status.BaseStatus], StatusData[e_Status.ExceedVelBound],
+                    StatusData[e_Status.CurrentFlag], StatusData[e_Status.TempFlag], StatusData[e_Status.DropIRFlag], StatusData[e_Status.DropIRFlagSensorLevel], StatusData[e_Status.SonarFlag], StatusData[e_Status.NeckStatus], StatusData[e_Status.BaseStatus], StatusData[e_Status.ExceedVelBound],
                     (int) SensorData[e_Sensor.MotorPWM_Pitch], (int) SensorData[e_Sensor.MotorPWM_LeftWheel], (int) SensorData[e_Sensor.MotorPWM_RightWheel],
                     SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], Math.toDegrees(SensorData[e_Sensor.Odometry_Theta]),
                     SensorData[e_Sensor.DropIR_Dist_L60], SensorData[e_Sensor.DropIR_Rate_L60], SensorData[e_Sensor.DropIR_Dist_C60], SensorData[e_Sensor.DropIR_Rate_C60], SensorData[e_Sensor.DropIR_Dist_R60], SensorData[e_Sensor.DropIR_Rate_R60]);
@@ -308,17 +308,17 @@ public class Moderate_Frag extends Fragment {
     }
 
     private void displayDropIRImage() {
-        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_L60) > 0) {
+        if ((StatusData[e_Status.DropIRFlagSensorLevel] & e_Status.DropIR_Flag_L60) > 0) {
             mImageViewJoker_L60.setVisibility(View.VISIBLE);
         } else {
             mImageViewJoker_L60.setVisibility(View.INVISIBLE);
         }
-        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_C60) > 0) {
+        if ((StatusData[e_Status.DropIRFlagSensorLevel] & e_Status.DropIR_Flag_C60) > 0) {
             mImageViewJoker_C60.setVisibility(View.VISIBLE);
         } else {
             mImageViewJoker_C60.setVisibility(View.INVISIBLE);
         }
-        if ((StatusData[e_Status.DropIRFlag] & e_Status.DropIR_Flag_R60) > 0) {
+        if ((StatusData[e_Status.DropIRFlagSensorLevel] & e_Status.DropIR_Flag_R60) > 0) {
             mImageViewJoker_R60.setVisibility(View.VISIBLE);
         } else {
             mImageViewJoker_R60.setVisibility(View.INVISIBLE);
