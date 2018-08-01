@@ -1014,20 +1014,21 @@ public class MotionAPI implements SensorListener {
         int result = e_rtn.Pass;
         // initialize line follower
         mLineFollower.initLineFlower();
-        float odom_x = SensorData[e_Sensor.Odometry_X];
-        float odom_y = SensorData[e_Sensor.Odometry_Y];
-        float odom_theta = SensorData[e_Sensor.Odometry_Theta];
-        Log.i(TAG, String.format("Trigger startLineFollower: Log Odometry. odom_x, odom_y, odom_theta = %.3f, %.3f, %.5f", odom_x, odom_y, odom_theta));
+        // float odom_x = SensorData[e_Sensor.Odometry_X];
+        // float odom_y = SensorData[e_Sensor.Odometry_Y];
+        // float odom_theta = SensorData[e_Sensor.Odometry_Theta];
+        Log.i(TAG, String.format("Start startLineFollower, log odometry odom_x, odom_y, odom_theta = %.3f, %.3f, %.3f", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]));
         try {
             while (bLineFollowingFlag) {
                 // log odometry
-//                Log.i(TAG, String.format("startLineFollowing: Log Odometry. odom_x, odom_y, odom_theta = %.3f, %.3f, %.5f", odom_x, odom_y, odom_theta));
+                // Log.i(TAG, String.format("startLineFollowing: Log Odometry. odom_x, odom_y, odom_theta = %.3f, %.3f, %.5f", odom_x, odom_y, odom_theta));
+                /*
                 if((odom_x != SensorData[e_Sensor.Odometry_X]) || (odom_y != SensorData[e_Sensor.Odometry_Y]) || (odom_theta != SensorData[e_Sensor.Odometry_Theta])){
                     odom_x = SensorData[e_Sensor.Odometry_X];
                     odom_y = SensorData[e_Sensor.Odometry_Y];
                     odom_theta = SensorData[e_Sensor.Odometry_Theta];
                     Log.i(TAG, String.format("startLineFollowing: change odom_x, odom_y, odom_theta = %.3f, %.3f, %.5f", odom_x, odom_y, odom_theta));
-                }
+                }*/
                 // compute hsl and gray for each sensor
                 mLineFollower.computeAllSensors();
                 // check behavior
@@ -1039,7 +1040,7 @@ public class MotionAPI implements SensorListener {
                     // change speed
                      mLineFollower.changeSpeed(behavior);
                     // lineTrackingVelocity
-                    float[] vel = mLineFollower.lineTrackingVelocity();
+                    float[] vel = mLineFollower.lineTrackingVelocity(SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]);
                     setTaskSpaceVel(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.005f, avoidanceMode);
                 }
                 // check safety
@@ -1051,7 +1052,7 @@ public class MotionAPI implements SensorListener {
                     StopBridge(e_MotorNo.AllWheel, 0.5f);
                     break;
                 }
-                Log.i(TAG, String.format("Continue startLineFollower"));
+                // Log.i(TAG, String.format("Continue startLineFollower"));
                 Thread.sleep(10);
             }
         } catch (RemoteException e) {
@@ -1060,7 +1061,7 @@ public class MotionAPI implements SensorListener {
             e.printStackTrace();
         }
         setTaskSpaceVel(0.0f, 0.0f, 0.005f, avoidanceMode);
-        Log.i(TAG, String.format("Break startLinefollowing, result: %d", result));
+        Log.i(TAG, String.format("Terminate startLineFollower, result: %d", result));
         return result;
     }
 
