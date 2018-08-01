@@ -2,6 +2,7 @@ package com.asus.robotmotionclient;
 
 import android.Manifest;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
@@ -9,18 +10,25 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.Bundle;
 import android.support.design.widget.TabLayout;
+import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentPagerAdapter;
 import android.support.v4.view.ViewPager;
+import android.support.v7.app.AlertDialog;
 import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.Toolbar;
 import android.util.Log;
+import android.view.InputDevice;
+import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.animation.AnimationUtils;
 
 import com.asus.android.robot.RobotControlCallback;
 import com.asus.android.robot.RobotControlManager;
 import com.asus.robotmotionclient.constant.e_Sensor;
+
+import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity implements SensorEventListener {
     /**
@@ -67,6 +75,11 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     private static final int receivedSensorDataSize = 50;
     private static float[] SensorData = new float[receivedSensorDataSize];
 
+    /**
+     * Store devices if them are detected
+     */
+    private ArrayList gamePadDeviceIDs = new ArrayList();
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -78,6 +91,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         mRobotControlManager.registerFeedbackPacketCallback(robotControlCallback);
         initSensorManager();
         sensorManagerRegister();
+        ensureConnectToGamePadDialog();
 
         Log.i(TAG, "onCreate");
     }
@@ -123,6 +137,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     // Create the adapter that will return a fragment for each of the three primary sections of the activity.
     private int NumOfTabs = 7;
     final TabPagerAdapter mTabPagerAdapter = new TabPagerAdapter(getSupportFragmentManager(), NumOfTabs);//tabLayout.getTabCount()
+    private Fragment mCurrentFragment;
 
     /**
      * The {@link ViewPager} that will host the section contents.
@@ -156,6 +171,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
             public void onTabSelected(TabLayout.Tab tab) {
                 mViewPager.setCurrentItem(tab.getPosition());
                 // figure out which fragment is shown to user
+                mCurrentFragment = mTabPagerAdapter.getItem(tab.getPosition());
             }
 
             @Override
@@ -168,6 +184,56 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
 
             }
         });
+    }
+
+    public ArrayList getGameControllerIds() {
+        ArrayList gameControllerDeviceIds = new ArrayList();
+        int[] deviceIds = InputDevice.getDeviceIds();
+        for (int deviceId : deviceIds) {
+            InputDevice dev = InputDevice.getDevice(deviceId);
+            int sources = dev.getSources();
+
+            // Verify that the device has game pad buttons, control sticks, or both.
+            if (((sources & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD)
+                    || ((sources & InputDevice.SOURCE_JOYSTICK)
+                    == InputDevice.SOURCE_JOYSTICK)) {
+                // This device is a game controller. Store its device ID.
+                if (!gameControllerDeviceIds.contains(deviceId)) {
+                    gameControllerDeviceIds.add(deviceId);
+                    Log.i(TAG, String.format("GamePad device ID: %d", deviceId));
+                }
+            }
+        }
+        return gameControllerDeviceIds;
+    }
+
+    private void ensureConnectToGamePadDialog() {
+        if (gamePadDeviceIDs != null) return;
+
+        AlertDialog.Builder gamePadDialog = new AlertDialog.Builder(this, R.style.GamePadStyle);
+        gamePadDialog.setTitle("Ensure game pad has been connected to this device if you want to control");
+        gamePadDialog.setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                gamePadDeviceIDs = getGameControllerIds();
+            }
+        });
+        gamePadDialog.setNegativeButton("No", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                gamePadDeviceIDs = null;
+            }
+        });
+        gamePadDialog.show();
+    }
+
+    @Override
+    public boolean onGenericMotionEvent(MotionEvent event) {
+        if (gamePadDeviceIDs == null) return false;
+        if (mCurrentFragment instanceof Basic_Frag) {
+            return Basic_Frag.onGenericMotionEvent(event);
+        }
+        return false;
     }
 
     public float[] getSensorData() {

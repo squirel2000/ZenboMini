@@ -7,6 +7,7 @@ import android.support.v4.app.Fragment;
 import android.support.v7.app.AlertDialog;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
@@ -17,6 +18,8 @@ import android.widget.TextView;
 import com.asus.robotmotionclient.constant.e_MotorNo;
 import com.asus.robotmotionclient.listener.ServiceConnectListener;
 import com.asus.robot.motionservice.aidl.IMotionControl;
+
+import java.util.Arrays;
 
 /**
  * Created by Justin_Liang on 2018/5/10.
@@ -41,10 +44,20 @@ public class Basic_Frag extends Fragment {
     private final static int DIR_FORWARD = 1, DIR_BACK = 2, DIR_LEFT = 3, DIR_RIGHT = 4;
 
     /**
+     * Fixed step velocity and upper bound for remote control
+     */
+    private static final float STEP_VX = 0.1f;
+    private static final float STEP_WZ = 0.1f;
+    private static final float ACCETIME = 1;
+    private static float linearVelUpperBound = 0.1f, angularVelUpperBound = 0.25f;
+    private static final float MAX_LINEAR_VELOCITY = 0.3f;
+    private static final float MAX_ANGULAR_VELOCITY = 3.49f;
+
+    /**
      * To ensure that service has been bound
      */
     private ServiceConnector mServiceConnector;
-    private IMotionControl mService;
+    private static IMotionControl mService;
     private final InternalServiceListener internalServiceListener = new InternalServiceListener();
 
     private class InternalServiceListener implements ServiceConnectListener {
@@ -100,6 +113,47 @@ public class Basic_Frag extends Fragment {
         super.onDestroyView();
         mServiceConnector.release();
         Log.i(TAG, "onDestroyView()");
+    }
+
+    public static boolean onGenericMotionEvent(MotionEvent event) {
+        GamePadHelper mGamePadHelper = new GamePadHelper();
+        final int historySize = event.getHistorySize();
+        // Process the movements starting from the
+        // earliest historical position in the batch
+        //        for (int i = 0; i < historySize; i++) {
+        //            // Process the event at historical position i
+        //            mGamePadHelper.processJoystickInput(event, i);
+        //        }
+
+        float vx, wz;
+        // Process the current movement sample in the batch (position -1)
+        float[] joystickCoord = normalize(mGamePadHelper.processJoystickInput(event, -1));
+        if (Float.compare(joystickCoord[0], 0.0f) == 0 && Float.compare(joystickCoord[1], 0.0f) == 0) {
+            //TODO slow down util stop
+            vx = 0;
+            wz = 0;
+        } else {
+            vx = (-1) * joystickCoord[1] * MAX_LINEAR_VELOCITY;
+            wz = (-1) * joystickCoord[0] * MAX_ANGULAR_VELOCITY;
+//            vx = Math.min(vx, linearVelUpperBound);
+            wz = (Math.signum(wz)) * Math.min(Math.abs(wz), angularVelUpperBound);
+            Log.i(TAG, String.format("(vx, wz) = (%3.3f, %3.3f), (linearVelUpperBound, angularVelUpperBound) = (%3.3f, %3.3f)", vx, wz, linearVelUpperBound, angularVelUpperBound));
+        }
+        try {
+            mService.ctrlBaseVel(vx, wz, ACCETIME/2, 1);
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
+
+        return true;
+    }
+
+    private static float[] normalize(float[] src) {
+        float[] dest = new float[]{(float) (src[0] / Math.hypot(src[0], src[1])), (float) (src[1] / Math.hypot(src[0], src[1]))};
+        if(Float.isNaN(dest[0]) && Float.isNaN(dest[1]))
+            dest = new float[]{0, 0};
+
+        return dest;
     }
 
     Runnable updateMSG = new Runnable() {

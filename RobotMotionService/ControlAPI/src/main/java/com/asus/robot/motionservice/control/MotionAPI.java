@@ -154,7 +154,7 @@ public class MotionAPI implements SensorListener {
                 vx = wz = 0;
                 ctrlBaseVelFrontSafety = true;
                 ctrlBaseVelRearSafety = true;
-                result = setTaskSpaceVel(0, 0, stopTime, e_AvoidMode.Normal);        // mRobotStatus.setBaseJointSPD(new float[] {0, 0});
+                result = setTaskSpaceVel(0, 0, stopTime, e_AvoidMode.ByPass);        // mRobotStatus.setBaseJointSPD(new float[] {0, 0});
                 break;
             default:
                 break;
