@@ -14,6 +14,7 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import com.asus.robotmotionclient.constant.e_MotorNo;
 import com.asus.robotmotionclient.listener.ServiceConnectListener;
 import com.asus.robot.motionservice.aidl.IMotionControl;
 
@@ -266,6 +267,29 @@ public class Setting_Frag extends Fragment {
         }
     };
 
+    private View.OnClickListener mBtnSetBaseAccOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        float MaxBaseAcc = Float.parseFloat(mEdt_MaxBaseAcc.getText().toString());
+                        commands = "SET MAX ACC LIMITATION";
+                        getActivity().runOnUiThread(updateCommand);
+                        msgs = String.format("Limitation is: (%.3f)", MaxBaseAcc);
+                        getActivity().runOnUiThread(updateMSG);
+                        mService.setMotorAcceleration(e_MotorNo.Wheel_L, new float[]{MaxBaseAcc, -MaxBaseAcc});
+                        mService.setMotorAcceleration(e_MotorNo.Wheel_R, new float[]{MaxBaseAcc, -MaxBaseAcc});
+                    } catch (RemoteException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }).start();
+        }
+    };
+
     private View.OnClickListener mBtnSetOdometryOnClick = new View.OnClickListener() {
 
         @Override
@@ -377,6 +401,10 @@ public class Setting_Frag extends Fragment {
         // Choose firmware information(spinner)
         mSpnFirmware = (Spinner) mSettingView.findViewById(R.id.spnFirmware);
         mBtnFirmware = (Button) mSettingView.findViewById(R.id.btnFirmware);
+
+        // set base acc limitation
+        mEdt_MaxBaseAcc = (EditText) mSettingView.findViewById(R.id.edt_MaxBaseAcc);
+        mBtnSetBaseAcc = (Button) mSettingView.findViewById(R.id.btnSetBaseAcc);
     }
 
     private void setButtonOnClick() {
@@ -398,14 +426,17 @@ public class Setting_Frag extends Fragment {
         //TODO Choose firmware information(spinner)
 //        mBtnFirmware.setOnClickListener(mBtnFirmwareOnClick);
 //        mSpnFirmware.setOnItemSelectedListener(mBtnFirmwareOnItemSelected);
+
+        // set base acc limitation
+        mBtnSetBaseAcc.setOnClickListener(mBtnSetBaseAccOnClick);
     }
 
     private TextView mTxtStatusUpdate, mTxtCommandInfo;
     EditText mEdt_CmdID, mEdt_CmdData0, mEdt_CmdData1, mEdt_CmdData2, mEdt_CmdData3, mEdt_CmdData4, mEdt_CmdData5, mEdt_CmdData6, mEdt_CmdData7, mEdt_CmdData8, mEdt_CmdData9, mEdtStopTime;
     Button mBtnCommandSend;
     // Set
-    EditText mEdt_SelDropIR, mEdt_AvoidMode, mEdt_MaxBaseVel;
-    Button mBtnDropEnable, mBtnDropDisable, mBtnAvoidMode, mBtnSetBaseVelocity;
+    EditText mEdt_SelDropIR, mEdt_AvoidMode, mEdt_MaxBaseVel, mEdt_MaxBaseAcc;
+    Button mBtnDropEnable, mBtnDropDisable, mBtnAvoidMode, mBtnSetBaseVelocity, mBtnSetBaseAcc;
     // Set odometry
     EditText mEdt_Odometry_X, mEdt_Odometry_Y, mEdt_Odometry_Theta;
     Button mBtnSetOdometry;

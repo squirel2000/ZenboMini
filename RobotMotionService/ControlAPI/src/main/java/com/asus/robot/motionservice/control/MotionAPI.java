@@ -154,7 +154,7 @@ public class MotionAPI implements SensorListener {
                 vx = wz = 0;
                 ctrlBaseVelFrontSafety = true;
                 ctrlBaseVelRearSafety = true;
-                result = setTaskSpaceVel(0, 0, stopTime, e_AvoidMode.Normal);        // mRobotStatus.setBaseJointSPD(new float[] {0, 0});
+                result = setTaskSpaceVel(0, 0, stopTime, e_AvoidMode.ByPass);        // mRobotStatus.setBaseJointSPD(new float[] {0, 0});
                 break;
             default:
                 break;
@@ -366,7 +366,7 @@ public class MotionAPI implements SensorListener {
 
         int result = sendCommand(ctrlNeckVel(yawVel, AccTime, pitchVel, AccTime));
         if (result >= e_rtn.Pass) {
-            mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CONTRL_NECK);
+            result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CONTRL_NECK);
 
             if (!(result == e_rtn.OC_Neck_Pitch || result == e_rtn.OL_Neck_Pitch)) {
                 result = e_rtn.Pass; //Just return status about neck motors
@@ -569,7 +569,7 @@ public class MotionAPI implements SensorListener {
                         Acce_Pitch = true;
                         Log.i(TAG, String.format("setMCUPara Neck Pitch Acceleration: %3.3f", CmdData[0]));
                     } else if (Acce_Pitch) {
-                        CmdData = new float[]{(float) Math.toRadians(280), (float) -Math.toRadians(280)};
+                        CmdData = new float[]{RobotSpec.pitchAccMax, -RobotSpec.pitchAccMax};
                         result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, (short) e_MotorNo.NeckPitch, e_MCUPara.Acceleration, CmdData));
                         Acce_Pitch = false;
                         Log.i(TAG, String.format("setMCUPara Neck Pitch Acceleration: %3.3f", CmdData[0]));
@@ -605,7 +605,7 @@ public class MotionAPI implements SensorListener {
                         Acce_Base = true;
                         Log.i(TAG, String.format("setMCUPara Base Acceleration: %3.3f", CmdData[0]));
                     } else if (Acce_Base) {
-                        CmdData = new float[]{0.5f, -0.5f};
+                        CmdData = new float[]{RobotSpec.motorAccMax, -RobotSpec.motorAccMax};
                         result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, e_MotorNo.Wheel_L, e_MCUPara.Acceleration, CmdData));
                         result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, e_MotorNo.Wheel_R, e_MCUPara.Acceleration, CmdData));
                         Acce_Base = false;
@@ -674,10 +674,10 @@ public class MotionAPI implements SensorListener {
             Log.i(TAG, String.format("Reset default acceleration of neck"));
             CmdData = new float[]{(float) Math.toRadians(250), (float) -Math.toRadians(250)};
             result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, (short) e_MotorNo.NeckYaw, e_MCUPara.Acceleration, CmdData));
-            CmdData = new float[]{(float) Math.toRadians(280), (float) -Math.toRadians(280)};
+            CmdData = new float[]{RobotSpec.pitchAccMax, -RobotSpec.pitchAccMax};
             result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, (short) e_MotorNo.NeckPitch, e_MCUPara.Acceleration, CmdData));
             Log.i(TAG, String.format("Reset default acceleration of Base"));
-            CmdData = new float[]{0.5f, -0.5f};
+            CmdData = new float[]{RobotSpec.motorAccMax, -RobotSpec.motorAccMax};
             result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, e_MotorNo.Wheel_L, e_MCUPara.Acceleration, CmdData));
             result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, e_MotorNo.Wheel_R, e_MCUPara.Acceleration, CmdData));
             TempoGain = 1;

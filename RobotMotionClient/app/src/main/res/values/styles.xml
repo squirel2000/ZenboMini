@@ -33,4 +33,9 @@
         <item name="android:textSize">20sp</item>
     </style>
 
+    <style name="GamePadStyle" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="android:textColor">@color/colorPrimaryDark</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
 </resources>
