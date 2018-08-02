@@ -1017,7 +1017,7 @@ public class MotionAPI implements SensorListener {
         try {
             while (bLineFollowingFlag) {
                 // compute hsl and gray for each sensor
-                mLineFollower.computeAllSensors(SensorData);
+                mLineFollower.updateAllSensors(SensorData);
                 // check behavior
                 int behavior = mLineFollower.lineFollowingBehavior();
                 if (behavior == mLineFollower.mParam.e_behavior_left_turn) result = basePosCtrlBridge(0.0f, 0.05f, 1.57f,1.5f, avoidanceMode);
@@ -1028,7 +1028,7 @@ public class MotionAPI implements SensorListener {
                     // change speed
                     mLineFollower.changeSpeed(behavior);
                     // lineTrackingVelocity
-                    float[] vel = mLineFollower.lineTrackingVelocity(SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]);
+                    float[] vel = mLineFollower.lineTrackingVelocity();
                     setTaskSpaceVel(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.005f, avoidanceMode);
                 }
                 // check safety

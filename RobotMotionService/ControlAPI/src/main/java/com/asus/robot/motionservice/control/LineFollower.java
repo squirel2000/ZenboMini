@@ -43,19 +43,11 @@ public class LineFollower {
     private float fError = 0;
     private float fErrorDot = 0;
     private float fLastError = 0;
-    private long lLastCountTime;
-
-    //Stress Test
-    private int iCount = 0;
-    private int iStopCount = 0;
 
     // RGBSensors
     private RGBSensor mRGBCenter = new LineFollower.RGBSensor();
     private RGBSensor mRGBLeft = new LineFollower.RGBSensor();
     private RGBSensor mRGBRight = new LineFollower.RGBSensor();
-    private RGBSensor mRGBRawCenter = new LineFollower.RGBSensor();
-    private RGBSensor mRGBRawLeft = new LineFollower.RGBSensor();
-    private RGBSensor mRGBRawRight = new LineFollower.RGBSensor();
 
     public static class RGBSensor {
         // Center, Left, Right
@@ -72,12 +64,8 @@ public class LineFollower {
         mRGBCenter.label = mParam.e_center;
         mRGBLeft.label = mParam.e_left;
         mRGBRight.label = mParam.e_right;
-        mRGBRawCenter.label = mParam.e_center;
-        mRGBRawLeft.label = mParam.e_left;
-        mRGBRawRight.label = mParam.e_right;
         lLastOnLineTime = System.currentTimeMillis();
         lLastColorTime = System.currentTimeMillis();
-        lLastCountTime = System.currentTimeMillis();
         fCtrlVel[mParam.e_vx] = 0.0f;
         fCtrlVel[mParam.e_vz] = 0.0f;
         fVxRatio = 1.0f;
@@ -109,7 +97,7 @@ public class LineFollower {
     }
 
 
-    public float[] lineTrackingVelocity(float odom_x, float odom_y, float odom_theta) {
+    public float[] lineTrackingVelocity() {
         float[] vel = new float[2];
         if (mRGBLeft.changed == true || mRGBRight.changed == true) {
 
@@ -119,7 +107,7 @@ public class LineFollower {
             fError = nor_gray_r - nor_gray_l; //P
             fErrorDot = fError - fLastError; //D
             fLastError = fError;
-            fError = fError + mParam.Kd * fErrorDot; //PD
+            fError = mParam.Kp * fError + mParam.Kd * fErrorDot; //PD
 
             // recovery
             if (mRGBCenter.changed == true) {
@@ -146,14 +134,14 @@ public class LineFollower {
                 fCtrlVel[mParam.e_vz] = mMotionUtil.Bound(vz, fCtrlVel[mParam.e_vz] - Float.MAX_VALUE, fCtrlVel[mParam.e_vz] + Float.MAX_VALUE);
             }
             // print log
-            Log.i(TAG, String.format("lineTrackingVelocity: odom_x, odom_y, odom_theta, bRecovery, vx, vz, nor_gray_r, nor_gray_l, fError, avg_pr_pl, fVxRatio, color_center, color_left, color_right = %.3f, %.3f, %.3f, %b, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %d, %d, %d", odom_x, odom_y, odom_theta, bRecovery, fCtrlVel[mParam.e_vx], fCtrlVel[mParam.e_vz], nor_gray_r, nor_gray_l, fError, avg_pr_pl, fVxRatio, mRGBCenter.color, mRGBLeft.color, mRGBRight.color));
+            Log.i(TAG, String.format("lineTrackingVelocity: odom_x, odom_y, odom_theta, bRecovery, vx, vz, nor_gray_r, nor_gray_l, fError, avg_pr_pl, fVxRatio, color_center, color_left, color_right = %.3f, %.3f, %.3f, %b, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %d, %d, %d", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta], bRecovery, fCtrlVel[mParam.e_vx], fCtrlVel[mParam.e_vz], nor_gray_r, nor_gray_l, fError, avg_pr_pl, fVxRatio, mRGBCenter.color, mRGBLeft.color, mRGBRight.color));
         }
         vel[mParam.e_vx] = fCtrlVel[mParam.e_vx];
         vel[mParam.e_vz] = fCtrlVel[mParam.e_vz];
         return vel;
     }
 
-    public void computeAllSensors(float[] mSensorData) {
+    public void updateAllSensors(float[] mSensorData) {
         this.SensorData = mSensorData;
         getUpdatedRGBValue(mRGBCenter);
         getUpdatedRGBValue(mRGBLeft);
@@ -176,42 +164,7 @@ public class LineFollower {
             mRGBRight.color = recognizeColor(hsl_r);
             // Log.i(TAG, String.format("computeAllSensors: Right change,  (R, G, B, gray, color, change) = (%.2f, %.2f, %.2f, %.2f, %d)", mRGBRight.r, mRGBRight.g, mRGBRight.b, mRGBRight.gray/255f, mRGBRight.color));
         }
-        //Stress Test
-//        if(mRGBCenter.color == mParam.e_color_b && mRGBLeft.color == mParam.e_color_b && mRGBRight.color == mParam.e_color_b){
-//            if ((System.currentTimeMillis() - lLastCountTime) > 5000) Log.i(TAG, String.format("Stress Test: iCount++ = " + ++iCount));
-//            lLastCountTime = System.currentTimeMillis();
-//        }
     }
-
-//   getUpdateRGB by FirmwareInfo
-//    public RGBSensor getUpdatedRGBValue(RGBSensor rgb) {
-//        mFirmwareInfo = this.getFirmwareInfo();
-//        // Log.i(TAG, "getUpdatedRGBValue, " + String.format("input %s = %b, %.3f, %.3f, %.3f", rgb.label, rgb.changed, rgb.r, rgb.g, rgb.b));
-//        if (rgb.label == mParam.e_center) {
-//            if (rgb.r != mFirmwareInfo[e_MCUIndex.Color_Center_Red] || rgb.g != mFirmwareInfo[e_MCUIndex.Color_Center_Green] || rgb.b != mFirmwareInfo[e_MCUIndex.Color_Center_Blue]) {
-//                rgb.changed = true;
-//                rgb.r = mFirmwareInfo[e_MCUIndex.Color_Center_Red];
-//                rgb.g = mFirmwareInfo[e_MCUIndex.Color_Center_Green];
-//                rgb.b = mFirmwareInfo[e_MCUIndex.Color_Center_Blue];
-//            } else rgb.changed = false;
-//        } else if (rgb.label == mParam.e_left) {
-//            if (rgb.r != mFirmwareInfo[e_MCUIndex.Color_Left_Red] || rgb.g != mFirmwareInfo[e_MCUIndex.Color_Left_Green] || rgb.b != mFirmwareInfo[e_MCUIndex.Color_Left_Blue]) {
-//                rgb.changed = true;
-//                rgb.r = mFirmwareInfo[e_MCUIndex.Color_Left_Red];
-//                rgb.g = mFirmwareInfo[e_MCUIndex.Color_Left_Green];
-//                rgb.b = mFirmwareInfo[e_MCUIndex.Color_Left_Blue];
-//            } else rgb.changed = false;
-//        } else if (rgb.label == mParam.e_right) {
-//            if (rgb.r != mFirmwareInfo[e_MCUIndex.Color_Right_Red] || rgb.g != mFirmwareInfo[e_MCUIndex.Color_Right_Green] || rgb.b != mFirmwareInfo[e_MCUIndex.Color_Right_Blue]) {
-//                rgb.changed = true;
-//                rgb.r = mFirmwareInfo[e_MCUIndex.Color_Right_Red];
-//                rgb.g = mFirmwareInfo[e_MCUIndex.Color_Right_Green];
-//                rgb.b = mFirmwareInfo[e_MCUIndex.Color_Right_Blue];
-//            } else rgb.changed = false;
-//        } else Log.i(TAG, String.format("rgb_name = %d", rgb.label ) + " Please Define it");
-////         Log.i(TAG, "getUpdatedRGBValue, " + String.format("output %d = %b, %.3f, %.3f, %.3f", rgb.label, rgb.changed, rgb.r, rgb.g, rgb.b));
-//        return rgb;
-//    }
 
     //   getUpdateRGB by SensorManager
     public RGBSensor getUpdatedRGBValue(RGBSensor rgb) {
@@ -397,8 +350,6 @@ public class LineFollower {
                 behavior = mParam.e_behavior_speed_normal;
             else if (color_tmp.equals("123")){
                 behavior = mParam.e_behavior_stop;
-                //Stress Test
-//                Log.i(TAG, String.format("Stress Test: iStopCount++ = " + ++iStopCount));
             }
             Log.i(TAG, String.format("decideBehavior: RGB_temp size = %d, color_tmp = %s, behavior = %d", RGB_temp.size(), color_tmp, behavior));
             RGB_temp.clear();
@@ -449,7 +400,7 @@ public class LineFollower {
         float vz_ratio_xa = 0.20f;
         float vz_ratio_xb = 0.25f;
         float vz_ratio_xc = 0.30f;
-        float vz_ratio_xd = 0.70f;
+        float vz_ratio_xd = 0.50f;
         float vz_ratio_ya = 4.0f;
         float vz_ratio_yb = 3.0f;
         float vz_ratio_yc = 1.0f;
@@ -462,13 +413,14 @@ public class LineFollower {
         float vx_ratio_xa = 0.20f;
         float vx_ratio_xb = 0.25f;
         float vx_ratio_xc = 0.30f;
-        float vx_ratio_xd = 0.70f;
+        float vx_ratio_xd = 0.50f;
         float vx_ratio_ya = 0.05f;
-        float vx_ratio_yb = 0.7f;
+        float vx_ratio_yb = 0.8f;
         float vx_ratio_yc = 1.0f;
         // recovery parameters : vx_recovery
         float vx_recovery = -0.03f;
         //PD-Control parameter
+        float Kp = 1.0f;
         float Kd = 4.0f;
     }
 }
