@@ -1013,21 +1013,9 @@ public class MotionAPI implements SensorListener {
         int result = e_rtn.Pass;
         // initialize line follower
         mLineFollower.initLineFlower();
-        // float odom_x = SensorData[e_Sensor.Odometry_X];
-        // float odom_y = SensorData[e_Sensor.Odometry_Y];
-        // float odom_theta = SensorData[e_Sensor.Odometry_Theta];
         Log.i(TAG, String.format("Start startLineFollower, log odometry odom_x, odom_y, odom_theta = %.3f, %.3f, %.3f", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]));
         try {
             while (bLineFollowingFlag) {
-                // log odometry
-                // Log.i(TAG, String.format("startLineFollowing: Log Odometry. odom_x, odom_y, odom_theta = %.3f, %.3f, %.5f", odom_x, odom_y, odom_theta));
-                /*
-                if((odom_x != SensorData[e_Sensor.Odometry_X]) || (odom_y != SensorData[e_Sensor.Odometry_Y]) || (odom_theta != SensorData[e_Sensor.Odometry_Theta])){
-                    odom_x = SensorData[e_Sensor.Odometry_X];
-                    odom_y = SensorData[e_Sensor.Odometry_Y];
-                    odom_theta = SensorData[e_Sensor.Odometry_Theta];
-                    Log.i(TAG, String.format("startLineFollowing: change odom_x, odom_y, odom_theta = %.3f, %.3f, %.5f", odom_x, odom_y, odom_theta));
-                }*/
                 // compute hsl and gray for each sensor
                 mLineFollower.computeAllSensors(SensorData);
                 // check behavior
