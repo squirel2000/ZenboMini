@@ -45,6 +45,8 @@ public class Calibration_Frag extends Fragment{
 
     private int[] mFirmwareInfo;
 
+    private float[] mSensorData;
+
     private LineFollower mLineFollower = new LineFollower();
 
     private String calInfo = "";
@@ -102,7 +104,6 @@ public class Calibration_Frag extends Fragment{
         mServiceConnector = ServiceConnector.createServiceConnector(getActivity().getApplicationContext());
         mServiceConnector.setServiceListener(internalServiceListener);
         mHandlercompute.postDelayed(RGBDataRunnable, 100);
-//        mHandlerbehavior.postDelayed(BehaviorRunnable, 100);
         mHandlerSensor.postDelayed(HSLRunnable, 100);
         mHandlercompute.postDelayed(ComputeAllDataRunnable, 20);
         mLineFollower.initLineFlower();
@@ -115,8 +116,7 @@ public class Calibration_Frag extends Fragment{
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mHandlercompute.removeCallbacks(RGBDataRunnable); //for Sensor timer
-//        mHandlerbehavior.removeCallbacks(ColorRunnable);
+        mHandlercompute.removeCallbacks(RGBDataRunnable);
         mHandlerCheck.removeCallbacks(initRunnable);
         mHandlerSensor.removeCallbacks(HSLRunnable);
         mHandlerbehavior.removeCallbacks(BehaviorRunnable);
@@ -239,14 +239,12 @@ public class Calibration_Frag extends Fragment{
         public void run() {
             mHandlercompute.postDelayed(this, 20);  // Update rate 100 msec
             if (getActivity() != null) {
-                mFirmwareInfo = ((MainActivity) getActivity()).getFirmwareInfo();
-                Log.i(TAG, String.format("getFirmwareInfo" + mFirmwareInfo[e_MCUIndex.Color_Center_Raw_Red]));
+                mSensorData = ((MainActivity) getActivity()).getSensorData();
             }
-            mLineFollower.computeAllSensors(mFirmwareInfo);
+            mLineFollower.computeAllSensors(mSensorData);
             mRGBCenter = mLineFollower.returnRGBValue(mLineFollower.mParam.e_center);
             mRGBRight = mLineFollower.returnRGBValue(mLineFollower.mParam.e_right);
             mRGBLeft = mLineFollower.returnRGBValue(mLineFollower.mParam.e_left);
-            Log.i(TAG, String.format("ComputeAllDataRunnable"));
         }
     };
 
@@ -262,9 +260,8 @@ public class Calibration_Frag extends Fragment{
             for(int i = 0; i < 9; i++) RGB_rawdata.add(mFirmwareInfo[e_MCUIndex.Color_Center_Raw_Red + i]);
 
             String CenterRGBInfo = String.format("Center_raw = %d, %d, %d" +" Center_cal = %.0f, %.0f, %.0f, "+"  %.2f", RGB_rawdata.get(0), RGB_rawdata.get(1), RGB_rawdata.get(2), mRGBCenter.r, mRGBCenter.g, mRGBCenter.b, mRGBCenter.gray/255);
-            String LeftRGBInfo = String.format("Left_raw = %d, %d, %d" +"  Left_cal = %.0f, %.0f, %.0f, "+"  %.2f", RGB_rawdata.get(3), RGB_rawdata.get(4), RGB_rawdata.get(5), mRGBLeft.r, mRGBLeft.g, mRGBLeft.b, mRGBLeft.gray/255);
-            String RightRGBInfo = String.format("Right_raw = %d, %d, %d" +" Right_cal = %.0f, %.0f, %.0f, "+"  %.2f", RGB_rawdata.get(6), RGB_rawdata.get(7), RGB_rawdata.get(8), mRGBRight.r, mRGBRight.g, mRGBRight.b, mRGBRight.gray/255);
-            Log.i(TAG, String.format("RGBDataRunnable"));
+            String LeftRGBInfo = String.format("Left_raw = %d, %d, %d" +"     Left_cal = %.0f, %.0f, %.0f, "+"  %.2f", RGB_rawdata.get(3), RGB_rawdata.get(4), RGB_rawdata.get(5), mRGBLeft.r, mRGBLeft.g, mRGBLeft.b, mRGBLeft.gray/255);
+            String RightRGBInfo = String.format("Right_raw = %d, %d, %d" +"    Right_cal = %.0f, %.0f, %.0f, "+"  %.2f", RGB_rawdata.get(6), RGB_rawdata.get(7), RGB_rawdata.get(8), mRGBRight.r, mRGBRight.g, mRGBRight.b, mRGBRight.gray/255);
             mTxtCenterRGBInfo.setText(CenterRGBInfo);
             mTxtLeftRGBInfo.setText(LeftRGBInfo);
             mTxtRightRGBInfo.setText(RightRGBInfo);
@@ -354,14 +351,6 @@ public class Calibration_Frag extends Fragment{
                 long check_time_out =  System.currentTimeMillis();
 
                 mFirmwareInfo = ((MainActivity) getActivity()).getFirmwareInfo();
-
-                cmdData = new byte[]{(byte)0xFF, (byte) 0xFF};
-
-                mService.sendRawData(0x09, cmdData);
-                Thread.sleep(20);
-                mService.sendRawData(0x08, cmdData);
-                Thread.sleep(20);
-
                 for(int j = 0; j <= 3; j++) {
                     for (int i = 0; i <= 2; i++) {
 
@@ -395,6 +384,8 @@ public class Calibration_Frag extends Fragment{
                         }
                     }
                 }
+                cmdData = new byte[]{(byte)0x00, (byte) 0x40};
+                mService.sendRawData(0x09, cmdData);
             } catch (RemoteException e) {
                 e.printStackTrace();
             } catch (InterruptedException e) {
