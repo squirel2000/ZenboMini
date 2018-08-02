@@ -1023,7 +1023,7 @@ public class MotionAPI implements SensorListener {
                 if (behavior == mLineFollower.mParam.e_behavior_left_turn) result = basePosCtrlBridge(0.0f, 0.05f, 1.57f,1.5f, avoidanceMode);
                 else if (behavior == mLineFollower.mParam.e_behavior_right_turn) result = basePosCtrlBridge(0.0f, -0.05f, -1.57f,1.5f, avoidanceMode);
                 else if (behavior == mLineFollower.mParam.e_behavior_u_turn) result = basePosCtrlBridge(-0.05f, 0.0f, 3.14f,3.0f, avoidanceMode);
-                else if (behavior == mLineFollower.mParam.e_behavior_go_straight) result = basePosCtrlBridge(0.03f,0.0f,0.0f,0.5f,avoidanceMode);
+                else if (behavior == mLineFollower.mParam.e_behavior_go_straight) result = basePosCtrlBridge(0.03f, 0.0f, 0.0f, 0.5f, avoidanceMode);
                 else {
                     // change speed
                     mLineFollower.changeSpeed(behavior);

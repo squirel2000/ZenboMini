@@ -69,9 +69,9 @@ public class LineFollower {
         fCtrlVel[mParam.e_vx] = 0.0f;
         fCtrlVel[mParam.e_vz] = 0.0f;
         fVxRatio = 1.0f;
-        fError = 0;
-        fErrorDot = 0;
-        fLastError = 0;
+        fError = 0.0f;
+        fErrorDot = 0.0f;
+        fLastError = 0.0f;
         if (RGB_temp.size() > 0) RGB_temp.clear();
         bRecovery = false;
     }
@@ -184,7 +184,7 @@ public class LineFollower {
                 rgb.b = SensorData[e_Sensor.Color_LB];
             } else rgb.changed = false;
         } else if (rgb.label == mParam.e_right) {
-            if ((rgb.r != SensorData[e_Sensor.Color_LR]) || (rgb.g != SensorData[e_Sensor.Color_LG]) || (rgb.b !=  SensorData[e_Sensor.Color_LB])) {
+            if ((rgb.r != SensorData[e_Sensor.Color_RR]) || (rgb.g != SensorData[e_Sensor.Color_RG]) || (rgb.b !=  SensorData[e_Sensor.Color_RB])) {
                 rgb.changed = true;
                 rgb.r = SensorData[e_Sensor.Color_RR];
                 rgb.g = SensorData[e_Sensor.Color_RG];
