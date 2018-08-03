@@ -56,13 +56,13 @@ public class FollowObject {
      * @param mSensorData
      * @return
      */
-    public String followObject(float[] mSensorData) {
+    public String followObject(float[] mSensorData, boolean ACFlag) {
         this.SensorData = mSensorData;
         float[] Vel = {0.0f, 0.0f}, BaseTaskSPD = {0.0f, 0.0f};
         float[] dSonar = new float[]{0, 0, 0};  // L, C, R
 
 
-        if (!isSonarSafety()) {
+        if (!isSonarSafety() || ACFlag) {
             // Do nothing ..., Vel = {0.0f, 0.0f};
         } else {
             // Digitize the sonar signal based on the distance of SonarFollowMaxDist
@@ -84,7 +84,8 @@ public class FollowObject {
         BaseTaskSPD[e_v] = mMotionUtil.Bound(Vel[e_v], Vel[e_v] - maxTaskAcc[e_v], Vel[e_v] + maxTaskAcc[e_v]);
         BaseTaskSPD[e_w] = mMotionUtil.Bound(Vel[e_w], Vel[e_w] - maxTaskAcc[e_w], Vel[e_w] + maxTaskAcc[e_w]);
 
-        Log.i(TAG, String.format("followObject(), MaxTaskSPD = %.4f, %.4f; TaskSPD: ", maxTaskSPD[0], maxTaskSPD[1]) + Arrays.toString(BaseTaskSPD));
+        Log.i(TAG, String.format("followObject(%b), Sonar: %.4f, %.4f, %.4f; MaxTaskSPD = %.4f, %.4f; TaskSPD: ",
+                ACFlag, SensorData[e_Sensor.Sonar_FL], SensorData[e_Sensor.Sonar_FC], SensorData[e_Sensor.Sonar_FR], maxTaskSPD[0], maxTaskSPD[1]) + Arrays.toString(BaseTaskSPD));
 
         // Output the velocity
         short[] targetPose = new short[]{0, 0, (short) (BaseTaskSPD[e_v] * 1000), (short) (Math.toDegrees(BaseTaskSPD[e_w]) * 10)};

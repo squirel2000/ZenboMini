@@ -181,8 +181,8 @@ public class RobotMotionService extends Service implements SensorEventListener {
         }
 
         @Override
-        public int followObject() throws RemoteException {
-            return mMotionAPI.followObjectBridge();
+        public int followObject(boolean ACFlag) throws RemoteException {
+            return mMotionAPI.followObjectBridge(ACFlag);
         }
 
         @Override
