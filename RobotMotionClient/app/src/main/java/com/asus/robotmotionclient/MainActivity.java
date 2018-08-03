@@ -92,7 +92,6 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         initSensorManager();
         sensorManagerRegister();
         ensureConnectToGamePadDialog();
-
         Log.i(TAG, "onCreate");
     }
 

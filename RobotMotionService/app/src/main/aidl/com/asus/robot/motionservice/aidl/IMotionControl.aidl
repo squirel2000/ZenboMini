@@ -174,7 +174,7 @@ interface IMotionControl {
      * @return 1 if task is terminated by user(complete successfully)
      *  else fail due to unexpected condition
      */
-    int startLineFollower(in float refDistance, in float refIntensity, in int avoidanceMode);
+    int startLineFollower(in int avoidanceMode);
 
     /**
      * Ask RobotMotionService to stop line follower

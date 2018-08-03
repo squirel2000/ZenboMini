@@ -53,15 +53,7 @@ public class StatusParser {
 
     private final static int CONTROLLER_PID = 0x15;
 
-    private final static int CALIBRATION_VALUE = 0x18;
-
-    private final static int COLOR_CALIBRATED_DATA = 0x24;
-
-    private final static int COLOR_RAW_DATA = 0x25;
-
     private static final int receivedSensorDataSizeTemp = 68;
-
-    private static int[] FirmwareInfo = new int[receivedSensorDataSizeTemp];
 
     private static final int receivedSensorDataSize = 50;
 
@@ -167,52 +159,6 @@ public class StatusParser {
 //                        index = iRawData;
 ////                    Log.i(TAG,String.format("CALIBRATION_VALUE DONE..."));
 //                        break;
-                case CALIBRATION_VALUE:
-                    iRawData = index + 2;
-                    segPacketSize = 1;
-                    for (int i = 0; i < (CALIBRATION_VALUE_SIZE - 1); i++) {
-                        if (i < 3) {
-                            FirmwareInfo[e_MCUIndex.CalibrationType + i] = statusParser(mBuffer, segPacketSize, iRawData);
-                            iRawData += segPacketSize;
-                        } else {
-                            int dataLowPart = statusParser(mBuffer, segPacketSize, iRawData);
-                            int dataHighPart = statusParser(mBuffer, segPacketSize, iRawData + 1);
-                            if (dataLowPart < 0) {
-                                if (dataHighPart < 0)
-                                    FirmwareInfo[e_MCUIndex.CalibrationType + i] = (dataLowPart + 256) + (dataHighPart + 256) * 256;
-                                else
-                                    FirmwareInfo[e_MCUIndex.CalibrationType + i] = (dataLowPart + 256) + dataHighPart * 256;
-                            } else {
-                                if (dataHighPart < 0)
-                                    FirmwareInfo[e_MCUIndex.CalibrationType + i] = dataLowPart + (dataHighPart + 256) * 256;
-                                else
-                                    FirmwareInfo[e_MCUIndex.CalibrationType + i] = dataLowPart + dataHighPart * 256;
-                            }
-                            iRawData += segPacketSize * 2;
-                        }
-                    }
-                    index = iRawData;
-//                    Log.i(TAG,String.format("CALIBRATION_VALUE DONE..."));
-                    break;
-                case COLOR_CALIBRATED_DATA:
-                    iRawData = index + 2;
-                    segPacketSize = 1;
-                    for (int i = 0; i < COLOR_CALIBRATED_DATA_SIZE; i++) {
-                        FirmwareInfo[e_MCUIndex.Color_Center_Red + i] = statusParser(mBuffer, segPacketSize, iRawData);
-                        iRawData += segPacketSize;
-                    }
-                    index = iRawData;
-                    break;
-
-                case COLOR_RAW_DATA:
-                    iRawData = index + 2;
-                    segPacketSize = 4;
-                    for (int i = 0; i < COLOR_RAW_DATA_SIZE; i++) {
-                        FirmwareInfo[e_MCUIndex.Color_Center_Raw_Red + i] = statusParser(mBuffer, segPacketSize, iRawData);
-                        iRawData += segPacketSize;
-                    }
-                    index = iRawData;
-                    break;
 
                 default:
                     if (index < mBuffer.length - 1) {
@@ -249,9 +195,5 @@ public class StatusParser {
 
     public static int[] getStatusData() {
         return SensorStatus;
-    }
-
-    public static int[] getFirmwareInfo() {
-        return FirmwareInfo;
     }
 }

@@ -19,6 +19,8 @@ import com.asus.robotmotionclient.constant.e_MCUIndex;
 import com.asus.robotmotionclient.listener.ServiceConnectListener;
 import com.asus.robot.motionservice.aidl.IMotionControl;
 
+import java.util.ArrayList;
+
 /**
  * Created by Justin_Liang on 2018/5/10.
  */
@@ -32,9 +34,30 @@ public class Calibration_Frag extends Fragment{
         // Required empty public constructor
     }
     private View mCalibrationView;
+
     private Handler mHandlerSensor = new Handler();
+
     private Handler mHandlerCheck = new Handler();
+
     private Handler mHandlerbehavior = new Handler();
+
+    private Handler mHandlercompute = new Handler();
+
+    private int[] mFirmwareInfo;
+
+    private float[] mSensorData;
+
+    private LineFollower mLineFollower = new LineFollower();
+
+    private String calInfo = "";
+
+    private String BehaviorInfo = "";
+
+    private int color_count = 0;
+
+    LineFollower.RGBSensor mRGBCenter;
+    LineFollower.RGBSensor mRGBLeft;
+    LineFollower.RGBSensor mRGBRight;
     /**
      * To ensure that service has been bound
      */
@@ -80,9 +103,10 @@ public class Calibration_Frag extends Fragment{
         setButtonOnClick();
         mServiceConnector = ServiceConnector.createServiceConnector(getActivity().getApplicationContext());
         mServiceConnector.setServiceListener(internalServiceListener);
-        mHandlerSensor.postDelayed(ProximityRunnable, 1000);
-        mHandlerbehavior.postDelayed(ColorRunnable, 10);  // Update rate 100 msec
-        mHandlerSensor.postDelayed(RGBRunnable, 1000);
+        mHandlercompute.postDelayed(RGBDataRunnable, 100);
+        mHandlerSensor.postDelayed(HSLRunnable, 100);
+        mHandlercompute.postDelayed(ComputeAllDataRunnable, 20);
+        mLineFollower.initLineFlower();
         Log.i(TAG, "onCreateView()");
         return mCalibrationView;
     }
@@ -92,12 +116,13 @@ public class Calibration_Frag extends Fragment{
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mHandlerSensor.removeCallbacks(ProximityRunnable); //for Sensor timer
-//        mHandlerbehavior.removeCallbacks(ColorRunnable);
+        mHandlercompute.removeCallbacks(RGBDataRunnable);
         mHandlerCheck.removeCallbacks(initRunnable);
-        mHandlerSensor.removeCallbacks(RGBRunnable);
-        mHandlerbehavior.removeCallbacks(ColorRunnable);
+        mHandlerSensor.removeCallbacks(HSLRunnable);
+        mHandlerbehavior.removeCallbacks(BehaviorRunnable);
+        mHandlercompute.removeCallbacks(ComputeAllDataRunnable);
         mServiceConnector.release();
+        mLineFollower = null;
         Log.i(TAG, "onDestroyView()");
     }
     Runnable updateMSG = new Runnable() {
@@ -122,19 +147,12 @@ public class Calibration_Frag extends Fragment{
         }
     };
 
-    private int[] mFirmwareInfo;
-    String calInfo = "";
-    String ColorInfo = "";
-    int color_count = 0;
-    private LineFollower mLineFollower = new LineFollower();
-
     private View.OnClickListener BtnInitLFOnClick = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
             new Thread(new Runnable() {
                 @Override
                 public void run() {
-                    initInfo="";
                     commands = "InitLFOnClick";
                     mHandlerSensor.postDelayed(updateCommand, 100);
                     mHandlerCheck.postDelayed(initRunnable, 1000);
@@ -179,13 +197,13 @@ public class Calibration_Frag extends Fragment{
 //            mHandlerSensor.postDelayed(ColorRunnable, 100);
             commands = "mService.startLineFollower";
             mHandlerSensor.postDelayed(updateCommand, 100);
+            mHandlerbehavior.postDelayed(BehaviorRunnable, 100);
             new Thread(new Runnable() {
                 @Override
                 public void run() {
                     try {
-//                        mHandlerbehavior.postDelayed(ColorRunnable, 100);
-                        mService.startLineFollower(1f,1f,0);
-                        Log.i(TAG, String.format("mService.startLineFollower"));
+                        int result = mService.startLineFollower(1f,1f,0);
+                        Log.i(TAG, String.format("mService.startLineFollower = %d",result));
                     } catch (RemoteException e) {
                         e.printStackTrace();
                     }
@@ -200,8 +218,9 @@ public class Calibration_Frag extends Fragment{
             Log.i(TAG, String.format("StopFLOnClick"));
             commands = "StopFLOnClick";
             mHandlerSensor.postDelayed(updateCommand, 100);
-            ColorInfo ="";
-//            mHandlerbehavior.removeCallbacks(ColorRunnable);
+            BehaviorInfo =" ";
+            mHandlerbehavior.postDelayed(BehaviorRunnable, 100);
+            mHandlerbehavior.removeCallbacks(BehaviorRunnable);
             new Thread(new Runnable() {
                 @Override
                 public void run() {
@@ -215,95 +234,61 @@ public class Calibration_Frag extends Fragment{
         }
     };
 
-    private Button mBtnStartFL, mBtnStopFL, mBtInitLF, mBtCalibration;
-
-    private TextView mTxtCenterRGBInfo, mTxtLeftRGBInfo,mTxtRightRGBInfo ,mTxtRInfo ,mTxtGInfo ,mTxtBInfo ,mTxtColorInfo, mTxtInitInfo, mTxCalInfo, mTxtStatusUpdate, mTxtCommandInfo;
-
-    private void findView() {
-        mBtnStartFL = (Button) mCalibrationView.findViewById(R.id.startLineFollowing);
-        mBtnStopFL = (Button) mCalibrationView.findViewById(R.id.stopLineFollowing);
-        mBtInitLF = (Button) mCalibrationView.findViewById(R.id.initLineFollowing);
-        mBtCalibration =(Button) mCalibrationView.findViewById(R.id.calibrationLineFollowing);
-        mTxtStatusUpdate = (TextView) mCalibrationView.findViewById(R.id.txtStatusUpdate);
-        mTxtCommandInfo = (TextView) mCalibrationView.findViewById(R.id.txtCommandInfo);
-        mTxtCenterRGBInfo = (TextView) mCalibrationView.findViewById(R.id.Center_RGBinfo);
-        mTxtLeftRGBInfo = (TextView) mCalibrationView.findViewById(R.id.Left_RGBinfo);
-        mTxtRightRGBInfo = (TextView) mCalibrationView.findViewById(R.id.Right_RGBinfo);
-        mTxtRInfo = (TextView) mCalibrationView.findViewById(R.id.Rinfo);
-        mTxtGInfo = (TextView) mCalibrationView.findViewById(R.id.Ginfo);
-        mTxtBInfo = (TextView) mCalibrationView.findViewById(R.id.Binfo);
-        mTxtColorInfo = (TextView) mCalibrationView.findViewById(R.id.Colorinfo);
-        mTxtInitInfo = (TextView) mCalibrationView.findViewById(R.id.initinfo);
-        mTxCalInfo = (TextView) mCalibrationView.findViewById(R.id.calinfo);
-    }
-
-    private void setButtonOnClick(){
-        mBtnStartFL.setOnClickListener(BtnStartFLOnClick);
-        mBtnStopFL.setOnClickListener(BtnStopFLOnClick);
-        mBtInitLF.setOnClickListener(BtnInitLFOnClick);
-        mBtCalibration.setOnClickListener(BtnCalOnClick);
-    }
-
-    private Runnable ProximityRunnable = new Runnable() {
+    private Runnable ComputeAllDataRunnable = new Runnable() {
         @Override
         public void run() {
-            mHandlerSensor.postDelayed(this, 100);  // Update rate 100 msec
+            mHandlercompute.postDelayed(this, 20);  // Update rate 100 msec
             if (getActivity() != null) {
-                mFirmwareInfo = ((MainActivity) getActivity()).getFirmwareInfo();
+                mSensorData = ((MainActivity) getActivity()).getSensorData();
             }
-            int CR = mFirmwareInfo[e_MCUIndex.Color_Center_Raw_Red];
-            int CG = mFirmwareInfo[e_MCUIndex.Color_Center_Raw_Green];
-            int CB = mFirmwareInfo[e_MCUIndex.Color_Center_Raw_Blue];
-            int LR = mFirmwareInfo[e_MCUIndex.Color_Left_Raw_Red];
-            int LG = mFirmwareInfo[e_MCUIndex.Color_Left_Raw_Green];
-            int LB = mFirmwareInfo[e_MCUIndex.Color_Left_Raw_Blue];
-            int RR = mFirmwareInfo[e_MCUIndex.Color_Right_Raw_Red];
-            int RG = mFirmwareInfo[e_MCUIndex.Color_Right_Raw_Green];
-            int RB = mFirmwareInfo[e_MCUIndex.Color_Right_Raw_Blue];
-
-            int CR_c = mFirmwareInfo[e_MCUIndex.Color_Center_Red];
-            int CG_c = mFirmwareInfo[e_MCUIndex.Color_Center_Green];
-            int CB_c = mFirmwareInfo[e_MCUIndex.Color_Center_Blue];
-            int LR_c = mFirmwareInfo[e_MCUIndex.Color_Left_Red];
-            int LG_c = mFirmwareInfo[e_MCUIndex.Color_Left_Green];
-            int LB_c = mFirmwareInfo[e_MCUIndex.Color_Left_Blue];
-            int RR_c = mFirmwareInfo[e_MCUIndex.Color_Right_Red];
-            int RG_c = mFirmwareInfo[e_MCUIndex.Color_Right_Green];
-            int RB_c = mFirmwareInfo[e_MCUIndex.Color_Right_Blue];
-            float gray_l = (LR_c + LG_c + LB_c)/(3f*255f);
-            float gray_r =((RR_c + RG_c + RB_c)/(3f*255f));
-            float gray_c =((CR_c + CG_c + CB_c)/(3f*255f));
-            String CenterRGBInfo = String.format(" Cent_raw = %d, %d, %d" +"   Cent_cal = %d, %d, %d, "+"  %.2f", CR, CG, CB, CR_c, CG_c, CB_c, gray_c);
-            String LeftRGBInfo = String.format(" Left_raw = %d, %d, %d" +"    Left_cal = %d, %d, %d, "+"  %.2f", LR, LG, LB, LR_c, LG_c, LB_c, gray_l);
-            String RightRGBInfo = String.format(" Right_raw = %d, %d, %d" +"  Right_cal = %d, %d, %d, "+"  %.2f", RR, RG, RB, RR_c, RG_c, RB_c, gray_r);
-            mTxtCenterRGBInfo.setText(CenterRGBInfo);
-            mTxtLeftRGBInfo.setText(LeftRGBInfo);
-            mTxtRightRGBInfo.setText(RightRGBInfo);
+            mLineFollower.computeAllSensors(mSensorData);
+            mRGBCenter = mLineFollower.returnRGBValue(mLineFollower.mParam.e_center);
+            mRGBRight = mLineFollower.returnRGBValue(mLineFollower.mParam.e_right);
+            mRGBLeft = mLineFollower.returnRGBValue(mLineFollower.mParam.e_left);
         }
     };
 
-    private Runnable RGBRunnable = new Runnable() {
-        @SuppressLint("DefaultLocale")
+    private Runnable RGBDataRunnable = new Runnable() {
         @Override
         public void run() {
+            mHandlercompute.postDelayed(this, 20);  // Update rate 100 msec
+            if (getActivity() != null) {
+                mFirmwareInfo = ((MainActivity) getActivity()).getFirmwareInfo();
+            }
 
+            ArrayList<Integer> RGB_rawdata = new ArrayList<Integer>();
+            for(int i = 0; i < 9; i++) RGB_rawdata.add(mFirmwareInfo[e_MCUIndex.Color_Center_Raw_Red + i]);
+
+            String CenterRGBInfo = String.format("Center_raw = %d, %d, %d" +" Center_cal = %.0f, %.0f, %.0f, "+"  %.2f", RGB_rawdata.get(0), RGB_rawdata.get(1), RGB_rawdata.get(2), mRGBCenter.r, mRGBCenter.g, mRGBCenter.b, mRGBCenter.gray/255);
+            String LeftRGBInfo = String.format("Left_raw = %d, %d, %d" +"     Left_cal = %.0f, %.0f, %.0f, "+"  %.2f", RGB_rawdata.get(3), RGB_rawdata.get(4), RGB_rawdata.get(5), mRGBLeft.r, mRGBLeft.g, mRGBLeft.b, mRGBLeft.gray/255);
+            String RightRGBInfo = String.format("Right_raw = %d, %d, %d" +"    Right_cal = %.0f, %.0f, %.0f, "+"  %.2f", RGB_rawdata.get(6), RGB_rawdata.get(7), RGB_rawdata.get(8), mRGBRight.r, mRGBRight.g, mRGBRight.b, mRGBRight.gray/255);
+            mTxtCenterRGBInfo.setText(CenterRGBInfo);
+            mTxtLeftRGBInfo.setText(LeftRGBInfo);
+            mTxtRightRGBInfo.setText(RightRGBInfo);
+
+        }
+    };
+
+    private Runnable HSLRunnable = new Runnable() {
+        @Override
+        public void run() {
             mHandlerSensor.postDelayed(this, 100);  // Update rate 100 msec
-            // r, g, b, k, other = 1, 2, 3, 4, 0
-            int color = mLineFollower.lineFollowingColor();
-            float[] HSL = mLineFollower.lineFollowingHSL();
-            if(color  == 1){
+            LineFollower.RGBSensor mRGBCenter = mLineFollower.returnRGBValue(mLineFollower.mParam.e_center);
+            float[] hsl = mLineFollower.getHSL(mRGBCenter);
+
+            if(mRGBCenter.color == mLineFollower.mParam.e_color_r){
                 mTxtRInfo.setTextColor(Color.RED);
                 mTxtGInfo.setTextColor(Color.BLACK);
                 mTxtBInfo.setTextColor(Color.BLACK);
-            }else if (color  == 2){
+            }else if (mRGBCenter.color  == mLineFollower.mParam.e_color_g){
                 mTxtRInfo.setTextColor(Color.BLACK);
                 mTxtGInfo.setTextColor(Color.GREEN);
                 mTxtBInfo.setTextColor(Color.BLACK);
-            }else if (color  == 3){
+            }else if (mRGBCenter.color  == mLineFollower.mParam.e_color_b){
                 mTxtRInfo.setTextColor(Color.BLACK);
                 mTxtGInfo.setTextColor(Color.BLACK);
                 mTxtBInfo.setTextColor(Color.BLUE);
-            }else if (color  == 4){
+            }else if (mRGBCenter.color  == mLineFollower.mParam.e_color_k){
                 mTxtRInfo.setTextColor(Color.BLACK);
                 mTxtGInfo.setTextColor(Color.BLACK);
                 mTxtBInfo.setTextColor(Color.BLACK);
@@ -313,31 +298,25 @@ public class Calibration_Frag extends Fragment{
                 mTxtBInfo.setTextColor(Color.GRAY);
             }
             String RInfo, GInfo, BInfo;
-            if(HSL != null) {
-                RInfo = String.format(" H = %.3f", HSL[0]);
-                mTxtRInfo.setText(RInfo);
-                GInfo = String.format(" S = %.3f", HSL[1]);
-                mTxtGInfo.setText(GInfo);
-                BInfo = String.format(" L = %.3f", HSL[2]);
-                mTxtBInfo.setText(BInfo);
-            }
+            RInfo = String.format(" H = %.3f", hsl[0]);
+            mTxtRInfo.setText(RInfo);
+            GInfo = String.format(" S = %.3f", hsl[1]);
+            mTxtGInfo.setText(GInfo);
+            BInfo = String.format(" L = %.3f", hsl[2]);
+            mTxtBInfo.setText(BInfo);
         }
     };
-    private Runnable ColorRunnable = new Runnable() {
+
+    private Runnable BehaviorRunnable = new Runnable() {
         @Override
         public void run() {
-            int color = mLineFollower.lineFollowingColor();
-            String ColorInfo = mLineFollower.decideBehavior(color);
-            Log.i(TAG, String.format(" ColorInfo = " +  ColorInfo));
-            mTxtColorInfo.setText(ColorInfo);
-            if(ColorInfo != null) {
-                try {
-                    mHandlerbehavior.postDelayed(this, 10);  // Update rate 100 msec
-                    Thread.sleep(3000);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-            }
+            mHandlerbehavior.postDelayed(this, 100);  // Update rate 100 msec
+            int behavior = mLineFollower.lineFollowingBehavior();
+            if (behavior == mLineFollower.mParam.e_behavior_left_turn) BehaviorInfo = "left_turn";
+            else if (behavior == mLineFollower.mParam.e_behavior_right_turn) BehaviorInfo = "right_turn";
+            else if (behavior == mLineFollower.mParam.e_behavior_u_turn) BehaviorInfo = "u_turn";
+            else if (behavior == mLineFollower.mParam.e_behavior_stop) BehaviorInfo = "stop";
+            mTxtBehaviorInfo.setText(BehaviorInfo);
         }
     };
 
@@ -358,30 +337,23 @@ public class Calibration_Frag extends Fragment{
             mTxCalInfo.setText(calInfo);
         }
     };
-    byte cmdID = 0x41;
-    byte type = 0x14, num = 0x00;//14~17 0~2
-    byte[] cmdData = {type,num};
 
-    String initInfo = null;
-    boolean check_success = false;
 
     private Runnable initRunnable = new Runnable() {
         @Override
         public void run() {
+            byte cmdID = 0x41;
+            byte type = 0x14, num = 0x00;//14~17 0~2
+            byte[] cmdData = {type,num};
+            boolean check_success = false;
+            String initInfo = "";
             try {
-                int j = 0;
-                int i = 0;
-                check_success =false;
                 long check_time_out =  System.currentTimeMillis();
-                check_time_out =  System.currentTimeMillis();
+
                 mFirmwareInfo = ((MainActivity) getActivity()).getFirmwareInfo();
-                cmdData = new byte[]{(byte)0xFF, (byte) 0xFF};
-                mService.sendRawData(0x09, cmdData);
-                Thread.sleep(20);
-                mService.sendRawData(0x08, cmdData);
-                Thread.sleep(20);
-                for(j = 0; j <= 3; j++) {
-                    for (i = 0; i <= 2; i++) {
+                for(int j = 0; j <= 3; j++) {
+                    for (int i = 0; i <= 2; i++) {
+
                         type = 0x14;
                         num = 0x00;
                         type = (byte) (type + j);
@@ -389,8 +361,10 @@ public class Calibration_Frag extends Fragment{
                         cmdData = new byte[]{type, num};
                         mService.sendRawData(cmdID, cmdData);
                         check_success = false;
+
                         Log.i(TAG, String.format("sendRawdata, type = "+ type + ", num = " +num+", check_success = "+check_success));
                         Thread.sleep(10);
+
                         while (!check_success) {
                             int type_result = mFirmwareInfo[e_MCUIndex.CalibrationType];
                             int num_result = mFirmwareInfo[e_MCUIndex.CalibrationNumber];
@@ -406,10 +380,12 @@ public class Calibration_Frag extends Fragment{
                                 mTxtInitInfo.setText(initInfo);
                                 check_success = true;
                             }
-                            if ((System.currentTimeMillis() - check_time_out) > 1000) check_success = true;
+                            if ((System.currentTimeMillis() - check_time_out) > 3000) check_success = true;
                         }
                     }
                 }
+                cmdData = new byte[]{(byte)0x00, (byte) 0x40};
+                mService.sendRawData(0x09, cmdData);
             } catch (RemoteException e) {
                 e.printStackTrace();
             } catch (InterruptedException e) {
@@ -417,4 +393,34 @@ public class Calibration_Frag extends Fragment{
             }
         }
     };
+
+
+    private Button mBtnStartFL, mBtnStopFL, mBtInitLF, mBtCalibration;
+
+    private TextView mTxtCenterRGBInfo, mTxtLeftRGBInfo,mTxtRightRGBInfo ,mTxtRInfo ,mTxtGInfo ,mTxtBInfo ,mTxtBehaviorInfo, mTxtInitInfo, mTxCalInfo, mTxtStatusUpdate, mTxtCommandInfo;
+
+    private void findView() {
+        mBtnStartFL = (Button) mCalibrationView.findViewById(R.id.startLineFollowing);
+        mBtnStopFL = (Button) mCalibrationView.findViewById(R.id.stopLineFollowing);
+        mBtInitLF = (Button) mCalibrationView.findViewById(R.id.initLineFollowing);
+        mBtCalibration =(Button) mCalibrationView.findViewById(R.id.calibrationLineFollowing);
+        mTxtStatusUpdate = (TextView) mCalibrationView.findViewById(R.id.txtStatusUpdate);
+        mTxtCommandInfo = (TextView) mCalibrationView.findViewById(R.id.txtCommandInfo);
+        mTxtCenterRGBInfo = (TextView) mCalibrationView.findViewById(R.id.Center_RGBinfo);
+        mTxtLeftRGBInfo = (TextView) mCalibrationView.findViewById(R.id.Left_RGBinfo);
+        mTxtRightRGBInfo = (TextView) mCalibrationView.findViewById(R.id.Right_RGBinfo);
+        mTxtRInfo = (TextView) mCalibrationView.findViewById(R.id.Rinfo);
+        mTxtGInfo = (TextView) mCalibrationView.findViewById(R.id.Ginfo);
+        mTxtBInfo = (TextView) mCalibrationView.findViewById(R.id.Binfo);
+        mTxtBehaviorInfo = (TextView) mCalibrationView.findViewById(R.id.Behaviorinfo);
+        mTxtInitInfo = (TextView) mCalibrationView.findViewById(R.id.initinfo);
+        mTxCalInfo = (TextView) mCalibrationView.findViewById(R.id.calinfo);
+    }
+
+    private void setButtonOnClick(){
+        mBtnStartFL.setOnClickListener(BtnStartFLOnClick);
+        mBtnStopFL.setOnClickListener(BtnStopFLOnClick);
+        mBtInitLF.setOnClickListener(BtnInitLFOnClick);
+        mBtCalibration.setOnClickListener(BtnCalOnClick);
+    }
 }

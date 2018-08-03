@@ -938,7 +938,6 @@ public class MotionAPI implements SensorListener {
                     Thread.sleep(20);
                     sendRawDataBridge(0x40, iCmdWhiteData2);
                     Thread.sleep(20);
-
                     Log.i(TAG + " calLineFollowing", "WhiteData");
                     break;
                 case 1:
@@ -1000,33 +999,32 @@ public class MotionAPI implements SensorListener {
     /**
      * Given the black line, control robot to follow the line
      *
-     * @param refDistance
-     * @param refIntensity
      * @param avoidanceMode set enable/disable avoidanceMode
      * @return >0 Pass; <0 Fail/Warning
      */
 
-    public int startLineFollowerBridge(float refDistance, float refIntensity, int avoidanceMode) {
-        return startLineFollower(refDistance, refIntensity, avoidanceMode);
+    public int startLineFollowerBridge(int avoidanceMode) {
+        return startLineFollower(avoidanceMode);
     }
 
-    private int startLineFollower(float refDistance, float refIntensity, int avoidanceMode) {
-        Log.i(TAG, "Trigger startLineFollower");
+    private int startLineFollower(int avoidanceMode) {
+        // adb shell "echo 1 > sys/mcu/hard_reset" //RESTART MCU
         // set lineFollowing_flag true
         bLineFollowingFlag = true;
         int result = e_rtn.Pass;
         // initialize line follower
         mLineFollower.initLineFlower();
+        Log.i(TAG, String.format("Start startLineFollower, log odometry odom_x, odom_y, odom_theta = %.3f, %.3f, %.3f", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]));
         try {
             while (bLineFollowingFlag) {
-                Log.i(TAG, String.format("Continue startLineFollower: odom_x, odom_y, odom_theta = %.3f, %.3f, %.5f", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]));
                 // compute hsl and gray for each sensor
-                mLineFollower.computeAllSensors();
+                mLineFollower.updateAllSensors(SensorData);
                 // check behavior
                 int behavior = mLineFollower.lineFollowingBehavior();
-                if (behavior == mLineFollower.mParam.e_behavior_left_turn) result = relMoveToBridge(0.05f, 0.0f, 1.57f, avoidanceMode);
-                else if (behavior == mLineFollower.mParam.e_behavior_right_turn) result = relMoveToBridge(0.05f, 0.0f, -1.57f, avoidanceMode);
-                else if (behavior == mLineFollower.mParam.e_behavior_u_turn) result = relMoveToBridge(0.0f, 0.0f, 3.14f, avoidanceMode);
+                if (behavior == mLineFollower.mParam.e_behavior_left_turn) result = basePosCtrlBridge(0.0f, 0.05f, 1.57f,1.5f, avoidanceMode);
+                else if (behavior == mLineFollower.mParam.e_behavior_right_turn) result = basePosCtrlBridge(0.0f, -0.05f, -1.57f,1.5f, avoidanceMode);
+                else if (behavior == mLineFollower.mParam.e_behavior_u_turn) result = basePosCtrlBridge(-0.05f, 0.0f, 3.14f,3.0f, avoidanceMode);
+                else if (behavior == mLineFollower.mParam.e_behavior_go_straight) result = basePosCtrlBridge(0.03f, 0.0f, 0.0f, 0.5f, avoidanceMode);
                 else {
                     // change speed
                     mLineFollower.changeSpeed(behavior);
@@ -1035,7 +1033,7 @@ public class MotionAPI implements SensorListener {
                     setTaskSpaceVel(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.005f, avoidanceMode);
                 }
                 // check safety
-                // result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL);
+                 result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL);
                 // check line following error
                 result = mLineFollower.lineFollowingStatus();
                 if (result < e_rtn.Initial || behavior == mLineFollower.mParam.e_behavior_stop) {
@@ -1043,6 +1041,7 @@ public class MotionAPI implements SensorListener {
                     StopBridge(e_MotorNo.AllWheel, 0.5f);
                     break;
                 }
+                // Log.i(TAG, String.format("Continue startLineFollower"));
                 Thread.sleep(10);
             }
         } catch (RemoteException e) {
@@ -1051,7 +1050,7 @@ public class MotionAPI implements SensorListener {
             e.printStackTrace();
         }
         setTaskSpaceVel(0.0f, 0.0f, 0.005f, avoidanceMode);
-        Log.i(TAG, String.format("Break startLinefollowing, result: %d", result));
+        Log.i(TAG, String.format("Terminate startLineFollower, result: %d", result));
         return result;
     }
 
