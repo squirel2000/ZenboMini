@@ -364,6 +364,7 @@ public class MotionAPI implements SensorListener {
     public int ctrlNeckVelBridge(float yawVel, float pitchVel) throws RemoteException {
         float AccTime = 0.5f;     // Add the argument of acceleration interval, if want to use default, fill 0.2 sec.
 
+        clearProtection(true, false);
         int result = sendCommand(ctrlNeckVel(yawVel, AccTime, pitchVel, AccTime));
 //        if (result >= e_rtn.Pass) {
 //            result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CONTRL_NECK);
@@ -858,21 +859,22 @@ public class MotionAPI implements SensorListener {
         return e_rtn.Pass;
     }
 
-    public int followObjectBridge() throws RemoteException {
-        return followObject();
+    public int followObjectBridge(boolean ACFlag) throws RemoteException {
+        return followObject(ACFlag);
     }
 
-    private int followObject() {
+    private int followObject(boolean ACFlag) {
         int result = e_rtn.Pass;
         flag_FollowObject = true;
         try {
             while (flag_FollowObject) {
                 result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.FOLLOW_OBJECT);
                 if (result < e_rtn.Initial) {      // If OCP, OLP, OTP, bumping and drop are triggered, the process should be terminated and stopped
+                    Log.i(TAG, String.format("followObject terminated with result = %d: ", result));
                     break;
                 } else {    // In following case, the robot can move or/and rotate
                     String cmdFollowUser;
-                    cmdFollowUser = mFollowObject.followObject(SensorData);  // 0x03: both linear and rotational speed allowed
+                    cmdFollowUser = mFollowObject.followObject(SensorData, ACFlag);
 
                     if (cmdFollowUser != null && cmdFollowUser.substring(12).equals("00000000"))
                         result = e_rtn.Pass;    // While the robot is close to the user, but stop in front of the user.

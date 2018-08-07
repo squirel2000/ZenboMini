@@ -152,12 +152,13 @@ interface IMotionControl {
      * Ask RobotMotionService to initialize / execute / stop the object-following plugin
      * @param Vmax the max. velocity of the wheels\
      * @param Amax the max. acceleration of the wheels
+     * @param ACFlag if true the wheel won't drive
      *
      * @return 1 if task is successful else fail due to unexpected condition
      */
     int initFollowObject(in float Vmax, in float Amax);
 
-    int followObject();
+    int followObject(boolean ACFlag);
 
     int stopFollowObject();
 

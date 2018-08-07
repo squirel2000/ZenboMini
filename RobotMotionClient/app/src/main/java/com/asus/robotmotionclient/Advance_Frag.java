@@ -229,7 +229,7 @@ public class Advance_Frag extends Fragment {
                 @Override
                 public void run() {
                     try {
-                        mService.followObject();
+                        mService.followObject(mCB_FO_ACFlag.isChecked());
                     } catch (RemoteException e) {
                         e.printStackTrace();
                     }
@@ -271,6 +271,7 @@ public class Advance_Frag extends Fragment {
         mBtnInitFollowObject = (Button) mAdvanceView.findViewById(R.id.btnInitFollowObject);
         mBtnFollowObject = (Button) mAdvanceView.findViewById(R.id.btnFollowObject);
         mBtnStopFollowObject = (Button) mAdvanceView.findViewById(R.id.btnStopFollowObject);
+        mCB_FO_ACFlag = (CheckBox) mAdvanceView.findViewById(R.id.CB_FO_ACFlag);
         mEdt_Vmax = (EditText) mAdvanceView.findViewById(R.id.edtVmax);
         mEdt_Amax = (EditText) mAdvanceView.findViewById(R.id.edtAmaxx);
     }
@@ -290,5 +291,5 @@ public class Advance_Frag extends Fragment {
     private TextView mTxtStatusUpdate, mTxtCommandInfo;
     private Button mBtnSpecificAction, mBtnCanStop, mBtnTempo, mBtnInitFollowObject, mBtnFollowObject, mBtnStopFollowObject;
     private EditText mEdtSpecificAction, mEdtActionCycle, mEdtTempo, mEdt_Vmax, mEdt_Amax;
-    private CheckBox mCB_ChargingStatus;
+    private CheckBox mCB_ChargingStatus, mCB_FO_ACFlag;
 }
