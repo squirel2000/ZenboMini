@@ -116,7 +116,6 @@
         <TableRow
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingBottom="10dp"
             android:paddingLeft="10dp"
             android:paddingRight="10dp">
 
@@ -125,6 +124,19 @@
                 android:layout_height="wrap_content"
                 android:text="Follow Obj: "
                 android:textSize="@dimen/text_size"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ChargingStatus"
+                android:textSize="@dimen/text_size"/>
+            <CheckBox
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/CB_FO_ACFlag"
+                android:checked="false"
+                android:scaleX="1.50"
+                android:scaleY="1.50"
+                android:paddingRight="10dp"/>
             <EditText
                 android:id="@+id/edtVmax"
                 android:layout_width="100dp"
