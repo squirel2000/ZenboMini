@@ -255,11 +255,6 @@ public class RobotMotionService extends Service implements SensorEventListener {
         }
 
         @Override
-        public float initLineFollower(int color, float refIntensity, int avoidanceMode) throws RemoteException {
-            return mMotionAPI.initLineFollowerBridge(color, refIntensity, avoidanceMode);
-        }
-
-        @Override
         public int startLineFollower(int avoidanceMode) throws RemoteException {
             return mMotionAPI.startLineFollowerBridge(avoidanceMode);
         }
@@ -270,8 +265,8 @@ public class RobotMotionService extends Service implements SensorEventListener {
         }
 
         @Override
-        public float calibrationLineFollower(int color, float refIntensity, int avoidanceMode) throws RemoteException {
-            return mMotionAPI.calLineFollowerBridge(color, refIntensity, avoidanceMode);
+        public float calibrationLineFollower(int color) throws RemoteException {
+            return mMotionAPI.calLineFollowerBridge(color);
         }
 
         @Override

@@ -115,15 +115,10 @@ interface IMotionControl {
 
     /**
      * Ask RobotMotionService to Calibration line follower
-     * @param avoidanceMode is enalbe/disable obstacle-avoidance
+     * @param color set calibrate color N9.5 or N2.0 (0,1)
      */
-    float calibrationLineFollower(in int color, in float refIntensity, in int avoidanceMode);
+    float calibrationLineFollower(in int color);
 
-    /**
-     * Ask RobotMotionService to Initialize line follower
-     * @param avoidanceMode is enalbe/disable obstacle-avoidance
-     */
-    float initLineFollower(in int color, in float refIntensity, in int avoidanceMode);
     /**
      * Ask RobotMotionService to track user(only facing to user)
      * @param cvYawAngle the angle between user and center of screen in yaw direction
@@ -173,7 +168,7 @@ interface IMotionControl {
      * @return 1 if task is terminated by user(complete successfully)
      *  else fail due to unexpected condition
      */
-    int startLineFollower(in float refDistance, in float refIntensity, in int avoidanceMode);
+    int startLineFollower(in int avoidanceMode);
 
     /**
      * Ask RobotMotionService to stop line follower

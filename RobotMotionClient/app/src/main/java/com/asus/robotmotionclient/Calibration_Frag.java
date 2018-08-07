@@ -122,7 +122,6 @@ public class Calibration_Frag extends Fragment{
         mHandlerbehavior.removeCallbacks(BehaviorRunnable);
         mHandlercompute.removeCallbacks(ComputeAllDataRunnable);
         mServiceConnector.release();
-        mLineFollower = null;
         Log.i(TAG, "onDestroyView()");
     }
     Runnable updateMSG = new Runnable() {
@@ -172,7 +171,7 @@ public class Calibration_Frag extends Fragment{
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
                             try {
-                                mService.calibrationLineFollower(color_count,1f,1);
+                                mService.calibrationLineFollower(color_count);
                                 Log.i(TAG, String.format("mService.calibrationLineFollower"));
                                 Log.i(TAG, String.format("color_count = "+color_count));
                                 mHandlerSensor.postDelayed(calRunnable, 100);
@@ -194,15 +193,18 @@ public class Calibration_Frag extends Fragment{
         @Override
         public void onClick(View v) {
             Log.i(TAG, String.format("StartFLOnClick"));
-//            mHandlerSensor.postDelayed(ColorRunnable, 100);
             commands = "mService.startLineFollower";
+            msgs = "waiting result";
+            mHandlerSensor.postDelayed(updateMSG, 100);
             mHandlerSensor.postDelayed(updateCommand, 100);
             mHandlerbehavior.postDelayed(BehaviorRunnable, 100);
             new Thread(new Runnable() {
                 @Override
                 public void run() {
                     try {
-                        int result = mService.startLineFollower(1f,1f,0);
+                        int result = mService.startLineFollower(0);
+                        msgs = String.format("result = %d",result);
+                        mHandlerSensor.postDelayed(updateMSG, 100);
                         Log.i(TAG, String.format("mService.startLineFollower = %d",result));
                     } catch (RemoteException e) {
                         e.printStackTrace();
@@ -217,8 +219,8 @@ public class Calibration_Frag extends Fragment{
         public void onClick(View v) {
             Log.i(TAG, String.format("StopFLOnClick"));
             commands = "StopFLOnClick";
+            BehaviorInfo ="";
             mHandlerSensor.postDelayed(updateCommand, 100);
-            BehaviorInfo =" ";
             mHandlerbehavior.postDelayed(BehaviorRunnable, 100);
             mHandlerbehavior.removeCallbacks(BehaviorRunnable);
             new Thread(new Runnable() {

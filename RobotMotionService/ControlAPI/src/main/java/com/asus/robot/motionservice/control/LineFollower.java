@@ -26,6 +26,9 @@ public class LineFollower {
     // time variable for line tracking
     public long lLastOnLineTime = System.currentTimeMillis();
 
+    //time variables for control
+    public long lLastControlTime = System.currentTimeMillis();
+
     // color variables
     private ArrayList<Integer> RGB_temp = new ArrayList<Integer>();
 
@@ -34,7 +37,8 @@ public class LineFollower {
 
     // fCtrlVel
     float[] fCtrlVel = {0.0f, 0.0f};
-    float fVxRatio = 1.0f;
+    float fBehaviorVxRatio = 1.0f; // change speed by behavior
+    float fColorVxRatio = 1.0f; // speed down when mRGBCenter.color != black;
 
     // recovery
     boolean bRecovery = false;
@@ -66,9 +70,11 @@ public class LineFollower {
         mRGBRight.label = mParam.e_right;
         lLastOnLineTime = System.currentTimeMillis();
         lLastColorTime = System.currentTimeMillis();
+        lLastControlTime = System.currentTimeMillis();
         fCtrlVel[mParam.e_vx] = 0.0f;
         fCtrlVel[mParam.e_vz] = 0.0f;
-        fVxRatio = 1.0f;
+        fBehaviorVxRatio = 1.0f;
+        fColorVxRatio = 1.0f;
         fError = 0.0f;
         fErrorDot = 0.0f;
         fLastError = 0.0f;
@@ -104,10 +110,15 @@ public class LineFollower {
             float nor_gray_l = mRGBLeft.gray / 255.0f;
             float nor_gray_r = mRGBRight.gray / 255.0f;
             float avg_pr_pl = 0.5f * (nor_gray_r + nor_gray_l);
+            long current_time = System.currentTimeMillis();
+            float sampling_rate = (current_time - lLastControlTime)/1000.0f;
+
             fError = nor_gray_r - nor_gray_l; //P
             fErrorDot = fError - fLastError; //D
             fLastError = fError;
-            fError = mParam.Kp * fError + mParam.Kd * fErrorDot; //PD
+            fError = mParam.Kp * fError + (mParam.Kd * fErrorDot / sampling_rate); //PD
+
+            lLastControlTime = System.currentTimeMillis();
 
             // recovery
             if (mRGBCenter.changed == true) {
@@ -127,14 +138,14 @@ public class LineFollower {
             } else {
                 float vx = mParam.vel_vx[mParam.e_max] * generateVx(fError, mParam.vx_threshold, mParam.vx_xb, mParam.vx_yb)
                         * generateVxRatio(avg_pr_pl, mParam.vx_ratio_xa, mParam.vx_ratio_xb, mParam.vx_ratio_xc, mParam.vx_ratio_xd, mParam.vx_ratio_ya, mParam.vx_ratio_yb, mParam.vx_ratio_yc)
-                        * fVxRatio;
+                        * fBehaviorVxRatio;
                 float vz = mParam.vel_vz[mParam.e_max] * generateVz(fError, mParam.vz_threshold, mParam.vz_xb, mParam.vz_ya)
                         * generateVxRatio(avg_pr_pl, mParam.vz_ratio_xa, mParam.vz_ratio_xb, mParam.vz_ratio_xc, mParam.vz_ratio_xd, mParam.vz_ratio_ya, mParam.vz_ratio_yb, mParam.vz_ratio_yc);
                 fCtrlVel[mParam.e_vx] = mMotionUtil.Bound(vx, fCtrlVel[mParam.e_vx] - Float.MAX_VALUE, fCtrlVel[mParam.e_vx] + mParam.vx_accl_upper);
                 fCtrlVel[mParam.e_vz] = mMotionUtil.Bound(vz, fCtrlVel[mParam.e_vz] - Float.MAX_VALUE, fCtrlVel[mParam.e_vz] + Float.MAX_VALUE);
             }
             // print log
-            Log.i(TAG, String.format("lineTrackingVelocity: odom_x, odom_y, odom_theta, bRecovery, vx, vz, nor_gray_r, nor_gray_l, fError, avg_pr_pl, fVxRatio, color_center, color_left, color_right = %.3f, %.3f, %.3f, %b, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %d, %d, %d", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta], bRecovery, fCtrlVel[mParam.e_vx], fCtrlVel[mParam.e_vz], nor_gray_r, nor_gray_l, fError, avg_pr_pl, fVxRatio, mRGBCenter.color, mRGBLeft.color, mRGBRight.color));
+            Log.i(TAG, String.format("lineTrackingVelocity: odom_x, odom_y, odom_theta, bRecovery, vx, vz, nor_gray_r, nor_gray_l, fError, avg_pr_pl, sampling_rate, fBehaviorVxRatio, fColorVxRatio, color_center, color_left, color_right = %.3f, %.3f, %.3f, %b, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %d, %d, %d", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta], bRecovery, fCtrlVel[mParam.e_vx], fCtrlVel[mParam.e_vz], nor_gray_r, nor_gray_l, fError, avg_pr_pl, sampling_rate, fBehaviorVxRatio, fColorVxRatio, mRGBCenter.color, mRGBLeft.color, mRGBRight.color));
         }
         vel[mParam.e_vx] = fCtrlVel[mParam.e_vx];
         vel[mParam.e_vz] = fCtrlVel[mParam.e_vz];
@@ -227,24 +238,17 @@ public class LineFollower {
         return vx_ratio;
     }
 
-    public void changeSpeed(int input) {
-        if (input == mParam.e_behavior_speed_down) fVxRatio = 0.5f;
-        else if (input == mParam.e_behavior_speed_up) fVxRatio = 1.5f;
-        else if (input == mParam.e_behavior_speed_normal) fVxRatio = 1.0f;
+    public void behaviorChangeSpeed(int input) {
+        if (input == mParam.e_behavior_speed_down) fBehaviorVxRatio = 0.5f;
+        else if (input == mParam.e_behavior_speed_up) fBehaviorVxRatio = 1.5f;
+        else if (input == mParam.e_behavior_speed_normal) fBehaviorVxRatio = 1.0f;
     }
 
-    public float[] getRGB(float[] rgb_raw) {
-        // Log.i(TAG, "getRGB, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb_raw[mParam.e_r], rgb_raw[mParam.e_g], rgb_raw[mParam.e_b]));
-        float[] rgb = rgb_raw;
-        float max_rgb = Math.max(Math.max(rgb_raw[mParam.e_r], rgb_raw[mParam.e_g]), rgb_raw[mParam.e_b]);
-        if (max_rgb > 255.0f) {
-            for (int i = 0; i < 3; i++)
-                rgb[i] = 255.0f * rgb[i] / max_rgb;
-        }
-        // Log.i(TAG, "getRGB, output rgb = " + Arrays.toString(rgb));
-        return rgb;
+    public void colorChangeSpeed() {
+        if (mRGBCenter.color == mParam.e_color_k) fColorVxRatio = 1.0f;
+        else fColorVxRatio = 0.75f;
     }
-
+    
     public float[] getHSL(RGBSensor rgb) {
         // Log.i(TAG, "getHSL, input rgb = " + String.format("%.3f, %.3f, %.3f", rgb.r, rgb.g, rgb.b));
         float[] hsl = {0.0f, 0.0f, 0.0f};
@@ -390,7 +394,7 @@ public class LineFollower {
         //  LastColorTime Minimum
         int MinLastColorTime = 1000;
         // velocity boundary
-        float [] vel_vz = {0.0f, 0.55f};
+        float [] vel_vz = {0.0f, 0.7f};
         float [] vel_vx = {0.0f, 0.2f};
         // control parameters: vz
         float vz_threshold = 0.0f;
@@ -415,12 +419,12 @@ public class LineFollower {
         float vx_ratio_xc = 0.30f;
         float vx_ratio_xd = 0.50f;
         float vx_ratio_ya = 0.05f;
-        float vx_ratio_yb = 0.8f;
+        float vx_ratio_yb = 0.6f;
         float vx_ratio_yc = 1.0f;
         // recovery parameters : vx_recovery
         float vx_recovery = -0.03f;
         //PD-Control parameter
         float Kp = 1.0f;
-        float Kd = 4.0f;
+        float Kd = 0.4f;
     }
 }
