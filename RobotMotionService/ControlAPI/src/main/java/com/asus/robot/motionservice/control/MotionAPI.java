@@ -364,6 +364,7 @@ public class MotionAPI implements SensorListener {
     public int ctrlNeckVelBridge(float yawVel, float pitchVel) throws RemoteException {
         float AccTime = 0.5f;     // Add the argument of acceleration interval, if want to use default, fill 0.2 sec.
 
+        clearProtection(true, false);
         int result = sendCommand(ctrlNeckVel(yawVel, AccTime, pitchVel, AccTime));
         if (result >= e_rtn.Pass) {
             result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CONTRL_NECK);
