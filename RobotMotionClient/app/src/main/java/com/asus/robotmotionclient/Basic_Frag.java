@@ -116,36 +116,40 @@ public class Basic_Frag extends Fragment {
     }
 
     public static boolean onGenericMotionEvent(MotionEvent event) {
-        GamePadHelper mGamePadHelper = new GamePadHelper();
-        final int historySize = event.getHistorySize();
-        // Process the movements starting from the
-        // earliest historical position in the batch
-        //        for (int i = 0; i < historySize; i++) {
-        //            // Process the event at historical position i
-        //            mGamePadHelper.processJoystickInput(event, i);
-        //        }
+        if(isGamePadMode){
+            GamePadHelper mGamePadHelper = new GamePadHelper();
+            final int historySize = event.getHistorySize();
+            // Process the movements starting from the
+            // earliest historical position in the batch
+            //        for (int i = 0; i < historySize; i++) {
+            //            // Process the event at historical position i
+            //            mGamePadHelper.processJoystickInput(event, i);
+            //        }
 
-        float vx, wz;
-        // Process the current movement sample in the batch (position -1)
-        float[] joystickCoord = normalize(mGamePadHelper.processJoystickInput(event, -1));
-        if (Float.compare(joystickCoord[0], 0.0f) == 0 && Float.compare(joystickCoord[1], 0.0f) == 0) {
-            //TODO slow down util stop
-            vx = 0;
-            wz = 0;
-        } else {
-            vx = (-1) * joystickCoord[1] * MAX_LINEAR_VELOCITY;
-            wz = (-1) * joystickCoord[0] * MAX_ANGULAR_VELOCITY;
+            float vx, wz;
+            // Process the current movement sample in the batch (position -1)
+            float[] joystickCoord = normalize(mGamePadHelper.processJoystickInput(event, -1));
+            if (Float.compare(joystickCoord[0], 0.0f) == 0 && Float.compare(joystickCoord[1], 0.0f) == 0) {
+                //TODO slow down util stop
+                vx = 0;
+                wz = 0;
+            } else {
+                vx = (-1) * joystickCoord[1] * MAX_LINEAR_VELOCITY;
+                wz = (-1) * joystickCoord[0] * MAX_ANGULAR_VELOCITY;
 //            vx = Math.min(vx, linearVelUpperBound);
-            wz = (Math.signum(wz)) * Math.min(Math.abs(wz), angularVelUpperBound);
-            Log.i(TAG, String.format("(vx, wz) = (%3.3f, %3.3f), (linearVelUpperBound, angularVelUpperBound) = (%3.3f, %3.3f)", vx, wz, linearVelUpperBound, angularVelUpperBound));
-        }
-        try {
-            mService.ctrlBaseVel(vx, wz, ACCETIME/2, 1);
-        } catch (RemoteException e) {
-            e.printStackTrace();
+                wz = (Math.signum(wz)) * Math.min(Math.abs(wz), angularVelUpperBound);
+                Log.i(TAG, String.format("(vx, wz) = (%3.3f, %3.3f), (linearVelUpperBound, angularVelUpperBound) = (%3.3f, %3.3f)", vx, wz, linearVelUpperBound, angularVelUpperBound));
+            }
+            try {
+                mService.ctrlBaseVel(vx, wz, ACCETIME/2, 1);
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
+
+            return true;
         }
 
-        return true;
+        return false;
     }
 
     private static float[] normalize(float[] src) {
@@ -332,6 +336,26 @@ public class Basic_Frag extends Fragment {
         }
     };
 
+    private static boolean isGamePadMode = false;
+    private View.OnClickListener mBtnGamepadTouchOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            if(!isGamePadMode){
+                ((ImageButton)v).setImageDrawable(getResources().getDrawable(R.drawable.hand_touch));
+                commands = "Switch to game pad mode!";
+                msgs = "GAME PAD MODE";
+                isGamePadMode = true;
+            }else{
+                ((ImageButton)v).setImageDrawable(getResources().getDrawable(R.drawable.gamepad));
+                commands = "Switch to hand touch mode!";
+                msgs = "HAND TOUCH MODE";
+                isGamePadMode = false;
+            }
+            getActivity().runOnUiThread(updateCommand);
+            getActivity().runOnUiThread(updateMSG);
+        }
+    };
+
     private void findViews() {
         // callback result and command information
         mTxtStatusUpdate = (TextView) mBasicView.findViewById(R.id.txtBasic_StatusUpdate);
@@ -348,6 +372,7 @@ public class Basic_Frag extends Fragment {
         mBtnBaseStop = (ImageButton) mBasicView.findViewById(R.id.btnBaseStop);
         mEdtStopTime = (EditText) mBasicView.findViewById(R.id.edt_stopTime);
         mCB_AvoidMode = (CheckBox) mBasicView.findViewById(R.id.CB_AvoidMode);
+        mBtnGamepadTouch = (ImageButton) mBasicView.findViewById(R.id.btnGamepadTouch);
     }
 
     private void setButtonOnClick() {
@@ -361,10 +386,12 @@ public class Basic_Frag extends Fragment {
         mBtnReleaseNeck.setOnClickListener(mBtnReleaseNeckOnClick);
         mBtnReleaseBase.setOnClickListener(mBtnReleaseBaseOnClick);
         mCB_AvoidMode.setOnClickListener(CB_AvoidModeOnClick);
+        mBtnGamepadTouch.setOnClickListener(mBtnGamepadTouchOnClick);
     }
 
     private TextView mTxtStatusUpdate, mTxtCommandInfo;
     private ImageButton mBtnArrowLeft, mBtnArrowRight, mBtnArrowUp, mBtnArrowDown, mBtnNeckStop, mBtnCheveronDoubleDown, mBtnBaseStop, mBtnReleaseNeck, mBtnReleaseBase;
+    private ImageButton mBtnGamepadTouch;
     private EditText mEdtStopTime;
     private CheckBox mCB_AvoidMode;
 }
