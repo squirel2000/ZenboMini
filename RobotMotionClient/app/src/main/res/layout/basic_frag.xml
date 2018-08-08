@@ -1,183 +1,194 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-              android:orientation="vertical"
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content">
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingTop="20dp"
-        android:paddingBottom="20dp">
+        android:orientation="vertical">
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:id="@+id/txtBasic_StatusUpdate"
-            android:textSize="@dimen/text_size"
-            android:hint="Status Update"
-            android:gravity="center_horizontal"/>
-
-        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:hint="Status Update"
+            android:textSize="@dimen/text_size"/>
+
+        <TextView
             android:id="@+id/txtCommandInfo"
-            android:textSize="@dimen/text_size"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
             android:hint="Command Info."
-            android:gravity="center_horizontal"/>
+            android:textSize="@dimen/text_size"/>
 
         <LinearLayout
-            android:orientation="vertical"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="end"
-            android:layout_gravity="start">
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content">
-
-                <ImageButton
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/face"
-                    android:id="@+id/btnNeckStop"
-                    android:padding="5dp"
-                    android:paddingLeft="5dp"
-                    android:paddingTop="5dp"
-                    android:paddingRight="5dp"
-                    android:paddingBottom="5dp"/>
-
-                <ImageButton
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/arrow_up"
-                    android:id="@+id/btnArrowUp"
-                    android:padding="5dp"
-                    android:paddingLeft="5dp"
-                    android:paddingTop="5dp"
-                    android:paddingRight="5dp"
-                    android:paddingBottom="5dp"/>
-
-
-                <ImageButton
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/dockingstart"
-                    android:id="@+id/btnReleaseNeck"
-                    android:padding="5dp"
-                    android:paddingTop="5dp"
-                    android:paddingRight="5dp"
-                    android:paddingBottom="5dp"
-                    android:paddingLeft="5dp"/>
-
-            </LinearLayout>
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="start">
+                android:layout_gravity="start"
+                android:gravity="end"
+                android:orientation="vertical">
 
-                <ImageButton
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/arrow_left"
-                    android:id="@+id/btnArrowLeft"
-                    android:padding="8dp"
-                    android:paddingLeft="8dp"
-                    android:paddingTop="8dp"
-                    android:paddingRight="8dp"
-                    android:paddingBottom="8dp"/>
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="start">
 
-                <ImageButton
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/chevron_double_down"
-                    android:id="@+id/btnChevronDoubleDown"
-                    android:padding="8dp"
-                    android:paddingLeft="8dp"
-                    android:paddingTop="8dp"
-                    android:paddingRight="8dp"
-                    android:paddingBottom="8dp"/>
+                    <ImageButton
+                        android:id="@+id/btnNeckStop"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:layout_gravity="center"
+                        android:padding="5dp"
+                        android:paddingBottom="5dp"
+                        android:paddingLeft="5dp"
+                        android:paddingRight="5dp"
+                        android:paddingTop="5dp"
+                        android:src="@drawable/face"/>
 
-                <ImageButton
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/arrow_right"
-                    android:id="@+id/btnArrowRight"
-                    android:padding="8dp"
-                    android:baselineAlignBottom="false"
-                    android:paddingLeft="8dp"
-                    android:paddingTop="8dp"
-                    android:paddingRight="8dp"
-                    android:paddingBottom="8dp"/>
+                    <ImageButton
+                        android:id="@+id/btnArrowUp"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:layout_gravity="center"
+                        android:padding="5dp"
+                        android:paddingBottom="5dp"
+                        android:paddingLeft="5dp"
+                        android:paddingRight="5dp"
+                        android:paddingTop="5dp"
+                        android:src="@drawable/arrow_up"/>
+
+
+                    <ImageButton
+                        android:id="@+id/btnReleaseNeck"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:layout_gravity="center"
+                        android:padding="5dp"
+                        android:paddingBottom="5dp"
+                        android:paddingLeft="5dp"
+                        android:paddingRight="5dp"
+                        android:paddingTop="5dp"
+                        android:src="@drawable/dockingstart"/>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="start">
+
+                    <ImageButton
+                        android:id="@+id/btnArrowLeft"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:layout_gravity="center"
+                        android:padding="8dp"
+                        android:paddingBottom="8dp"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:paddingTop="8dp"
+                        android:src="@drawable/arrow_left"/>
+
+                    <ImageButton
+                        android:id="@+id/btnChevronDoubleDown"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:layout_gravity="center"
+                        android:padding="8dp"
+                        android:paddingBottom="8dp"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:paddingTop="8dp"
+                        android:src="@drawable/chevron_double_down"/>
+
+                    <ImageButton
+                        android:id="@+id/btnArrowRight"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:layout_gravity="center"
+                        android:baselineAlignBottom="false"
+                        android:padding="8dp"
+                        android:paddingBottom="8dp"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:paddingTop="8dp"
+                        android:src="@drawable/arrow_right"/>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_gravity="start">
+
+
+                    <ImageButton
+                        android:id="@+id/btnBaseStop"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:layout_gravity="center"
+                        android:padding="5dp"
+                        android:paddingBottom="5dp"
+                        android:paddingLeft="5dp"
+                        android:paddingRight="5dp"
+                        android:paddingTop="5dp"
+                        android:src="@drawable/wheel"/>
+
+                    <ImageButton
+                        android:id="@+id/btnArrowDown"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:layout_gravity="center"
+                        android:padding="5dp"
+                        android:src="@drawable/arrow_down"/>
+
+                    <ImageButton
+                        android:id="@+id/btnReleaseBase"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:layout_gravity="center"
+                        android:padding="5dp"
+                        android:paddingBottom="5dp"
+                        android:paddingLeft="5dp"
+                        android:paddingRight="5dp"
+                        android:paddingTop="5dp"
+                        android:src="@drawable/dockingstop"/>
+                </LinearLayout>
 
             </LinearLayout>
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="start">
-
-
-                <ImageButton
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/wheel"
-                    android:id="@+id/btnBaseStop"
-                    android:padding="5dp"
-                    android:paddingLeft="5dp"
-                    android:paddingTop="5dp"
-                    android:paddingRight="5dp"
-                    android:paddingBottom="5dp"/>
-
-                <ImageButton
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/arrow_down"
-                    android:id="@+id/btnArrowDown"
-                    android:padding="5dp"/>
-
-                <ImageButton
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/dockingstop"
-                    android:id="@+id/btnReleaseBase"
-                    android:padding="5dp"
-                    android:paddingTop="5dp"
-                    android:paddingRight="5dp"
-                    android:paddingLeft="5dp"
-                    android:paddingBottom="5dp"/>
-
-            </LinearLayout>
-
-
-            <LinearLayout
-                android:layout_width="230dp"
-                android:layout_height="wrap_content">
+                android:paddingBottom="20dp"
+                android:layout_gravity="bottom">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="@dimen/text_size"
-                    android:text="AvoidMode: "
+                    android:paddingRight="10dp"
+                    android:layout_weight="1"
                     android:layout_gravity="center_vertical"
-                    android:paddingRight="10dp"/>
+                    android:text="AvoidMode: "
+                    android:textSize="@dimen/text_size"/>
 
                 <CheckBox
+                    android:id="@+id/CB_AvoidMode"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:id="@+id/CB_AvoidMode"
+                    android:paddingRight="10dp"
+                    android:layout_weight="1"
+                    android:layout_gravity="center_vertical"
                     android:checked="true"
                     android:scaleX="2.00"
                     android:scaleY="2.00"/>
@@ -185,15 +196,28 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:paddingLeft="10sp"
-                    android:textSize="@dimen/text_size"
-                    android:text="StopTime:"/>
+                    android:paddingRight="10dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_weight="1"
+                    android:text="StopTime:"
+                    android:textSize="@dimen/text_size"/>
 
                 <EditText
+                    android:id="@+id/edt_stopTime"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:id="@+id/edt_stopTime"
+                    android:layout_gravity="center_vertical"
+                    android:layout_weight="1"
                     android:text="1"/>
+
+                <ImageButton
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/btnGamepadTouch"
+                    android:src="@drawable/gamepad"
+                    android:layout_weight="1">
+
+                </ImageButton>
             </LinearLayout>
 
         </LinearLayout>
