@@ -922,36 +922,25 @@ public class MotionAPI implements SensorListener {
 
 
     private float calibrationLineFollower(int color) {
-        byte[] iCmdWhiteData0 = {0x14, 0x00, (byte) 0x12, 0x02};//530
-        byte[] iCmdWhiteData1 = {0x14, 0x01, (byte) 0x12, 0x02};
-        byte[] iCmdWhiteData2 = {0x14, 0x02, (byte) 0x12, 0x02};
-        byte[] iCmdBlackData0 = {0x16, 0x00, 0x19, 0x00};//25
-        byte[] iCmdBlackData1 = {0x16, 0x01, 0x19, 0x00};
-        byte[] iCmdBlackData2 = {0x16, 0x02, 0x19, 0x00};
+
+        byte[][] cmd_data = new byte[6][4];
+        cmd_data[0] = new byte[]{0x14, 0x00, 0x12, 0x02}; //Center N9.5 Target :　530
+        cmd_data[1] = new byte[]{0x14, 0x01, 0x12, 0x02}; //Left
+        cmd_data[2] = new byte[]{0x14, 0x02, 0x12, 0x02}; //Right
+        cmd_data[3] = new byte[]{0x16, 0x00, 0x19, 0x00}; //Center N2.0 Target :　25
+        cmd_data[4] = new byte[]{0x16, 0x01, 0x19, 0x00}; //Left
+        cmd_data[5] = new byte[]{0x16, 0x02, 0x19, 0x00}; //Right
+
         try {
-            switch (color) {
-                case 0:
-                    sendRawDataBridge(0x40, iCmdWhiteData0);
-                    Thread.sleep(20);
-                    sendRawDataBridge(0x40, iCmdWhiteData1);
-                    Thread.sleep(20);
-                    sendRawDataBridge(0x40, iCmdWhiteData2);
-                    Thread.sleep(20);
-                    Log.i(TAG + " calLineFollowing", "WhiteData");
-                    break;
-                case 1:
-                    sendRawDataBridge(0x40, iCmdBlackData0);
-                    Thread.sleep(20);
-                    sendRawDataBridge(0x40, iCmdBlackData1);
-                    Thread.sleep(20);
-                    sendRawDataBridge(0x40, iCmdBlackData2);
-                    Thread.sleep(20);
-                    Log.i(TAG + " calLineFollowing", "BlackData");
-                    break;
+            for (int i = (3 * color); i <= ((color * 3) + 2); i++) {
+                //color = 0, i = 0 ~ 2; color = 1, i = 3 ~ 5;
+                sendRawDataBridge(mLineFollower.mParam.e_cal_cmdid, cmd_data[i]);
+                Thread.sleep(20);
             }
         } catch (RemoteException | InterruptedException e) {
             e.printStackTrace();
         }
+        Log.i(TAG, String.format("calibrationLineFollower: color = %d", color));
         return 1;
     }
 

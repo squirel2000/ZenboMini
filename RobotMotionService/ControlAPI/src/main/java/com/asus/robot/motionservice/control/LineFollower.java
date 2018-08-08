@@ -391,6 +391,7 @@ public class LineFollower {
         int e_behavior_speed_up = 6;
         int e_behavior_speed_down = 7;
         int e_behavior_speed_normal = 8;
+        byte e_cal_cmdid = 0x40;
         //  LastColorTime Minimum
         int MinLastColorTime = 1000;
         // velocity boundary
