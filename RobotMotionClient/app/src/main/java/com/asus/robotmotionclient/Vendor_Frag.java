@@ -21,11 +21,11 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import com.asus.robot.motionservice.aidl.IMotionControl;
 import com.asus.robotmotionclient.constant.e_MotorNo;
 import com.asus.robotmotionclient.constant.e_Sensor;
 import com.asus.robotmotionclient.constant.e_Status;
 import com.asus.robotmotionclient.listener.ServiceConnectListener;
-import com.asus.robot.motionservice.aidl.IMotionControl;
 
 /**
  * Created by Justin_Liang on 2018/5/29.
@@ -35,8 +35,9 @@ public class Vendor_Frag extends Fragment {
     /**
      * Log messages identifier
      */
-    private static final String TAG = Moderate_Frag.class.getSimpleName();
-    private static String msgs = "", msgs_QTRNeck = "", msgs_QTRBase = "";;
+    private static final String TAG = Vendor_Frag.class.getSimpleName();
+    private static String msgs = "", msgs_QTRNeck = "", msgs_QTRBase = "";
+    ;
     private static String commands = "";
 
     private View mVendorView;
@@ -302,7 +303,7 @@ public class Vendor_Frag extends Fragment {
 
 
     // QTR Test
-    private static float [] targetPoseA, targetPoseB;
+    private static float[] targetPoseA, targetPoseB;
 
     private View.OnClickListener mBtnQTRStopOnClick = new View.OnClickListener() {
         @Override
@@ -347,18 +348,18 @@ public class Vendor_Frag extends Fragment {
                 QTRFlag = true;
                 int QTRNeckCount = 0;
                 int QTRCycle = Integer.parseInt(mEdt_QTRNeckCycle.getText().toString());
-                float[] NeckArray = { (float) Math.toRadians(Float.parseFloat(mEdt_QTRPitch0.getText().toString())),
-                                      (float) Math.toRadians(Float.parseFloat(mEdt_QTRPitch1.getText().toString())) };
+                float[] NeckArray = {(float) Math.toRadians(Float.parseFloat(mEdt_QTRPitch0.getText().toString())),
+                        (float) Math.toRadians(Float.parseFloat(mEdt_QTRPitch1.getText().toString()))};
                 float QTRNecktime = Float.parseFloat(mEdt_QTRNeckTime.getText().toString());
 
                 try {
-                    while (QTRFlag && mCB_NeckCheck.isChecked() && QTRNeckCount<QTRCycle) {
+                    while (QTRFlag && mCB_NeckCheck.isChecked() && QTRNeckCount < QTRCycle) {
                         int i = 0;
-                        while (i<NeckArray.length && QTRFlag) {
-                            msgs_QTRNeck = String.format("(%d) NeckJoint = (%.1f, %.1f)", QTRNeckCount, Math.toDegrees(NeckArray[i%NeckArray.length]), QTRNecktime);
+                        while (i < NeckArray.length && QTRFlag) {
+                            msgs_QTRNeck = String.format("(%d) NeckJoint = (%.1f, %.1f)", QTRNeckCount, Math.toDegrees(NeckArray[i % NeckArray.length]), QTRNecktime);
                             msgs = msgs_QTRNeck + " ; " + msgs_QTRBase;
                             getActivity().runOnUiThread(updateMSG);
-                            mService.ctrlNeckJoint(0, QTRNecktime, NeckArray[i%NeckArray.length], QTRNecktime);
+                            mService.ctrlNeckJoint(0, QTRNecktime, NeckArray[i % NeckArray.length], QTRNecktime);
                             i++;
                         }
                         QTRNeckCount++;
@@ -374,6 +375,7 @@ public class Vendor_Frag extends Fragment {
     }
 
     private int AvoidMode = 1;
+
     private void QTRBaseProcess() {
         new Thread(new Runnable() {
             @Override
@@ -384,20 +386,20 @@ public class Vendor_Frag extends Fragment {
 
                 int QTRBaseCount = 0;
                 int QTRCycle = Integer.parseInt(mEdt_QTRBaseCycle.getText().toString());
-                float[] BaseArray = { Float.parseFloat(mEdt_QTRBaseVel0.getText().toString()),
-                                      Float.parseFloat(mEdt_QTRBaseVel1.getText().toString()) };
+                float[] BaseArray = {Float.parseFloat(mEdt_QTRBaseVel0.getText().toString()),
+                        Float.parseFloat(mEdt_QTRBaseVel1.getText().toString())};
                 float QTRBasetime = Float.parseFloat(mEdt_QTRBaseTime.getText().toString());
 
                 try {
-                    while (QTRFlag && mCB_BaseCheck.isChecked() && QTRBaseCount<QTRCycle) {
+                    while (QTRFlag && mCB_BaseCheck.isChecked() && QTRBaseCount < QTRCycle) {
                         int i = 0;
-                        while (i<BaseArray.length && QTRFlag) {
-                            result = mService.setTaskSpaceVel(BaseArray[i%BaseArray.length], 0, QTRBasetime);
-                            msgs_QTRBase = String.format("(%d) BaseVel = (%.1f, %.1f) with result = %d", QTRBaseCount, BaseArray[i%BaseArray.length], QTRBasetime, result);
+                        while (i < BaseArray.length && QTRFlag) {
+                            result = mService.setTaskSpaceVel(BaseArray[i % BaseArray.length], 0, QTRBasetime);
+                            msgs_QTRBase = String.format("(%d) BaseVel = (%.1f, %.1f) with result = %d", QTRBaseCount, BaseArray[i % BaseArray.length], QTRBasetime, result);
                             msgs = msgs_QTRNeck + " ; " + msgs_QTRBase;
                             getActivity().runOnUiThread(updateMSG);
                             Thread.sleep((long) (QTRBasetime * 1000));
-                            Log.i(TAG, String.format("%d, %.3f, %.3f", QTRBaseCount, QTRBasetime, BaseArray[i%BaseArray.length]));
+                            Log.i(TAG, String.format("%d, %.3f, %.3f", QTRBaseCount, QTRBasetime, BaseArray[i % BaseArray.length]));
                             i++;
                         }
                         QTRBaseCount++;
@@ -413,7 +415,6 @@ public class Vendor_Frag extends Fragment {
             }
         }).start();
     }
-
 
     private void findView() {
         // Sensor information, callback result and command information
@@ -452,6 +453,7 @@ public class Vendor_Frag extends Fragment {
         mEdt_QTRBaseTime = (EditText) mVendorView.findViewById(R.id.edt_QTRBaseTime);
         mBtnQTRTest = (ImageButton) mVendorView.findViewById(R.id.btnQTRTest);
         mBtnQTRStop = (ImageButton) mVendorView.findViewById(R.id.btnQTRNeckStop);
+
     }
 
     private void setButtonOnClick() {
@@ -463,6 +465,7 @@ public class Vendor_Frag extends Fragment {
         // QTR test
         mBtnQTRStop.setOnClickListener(mBtnQTRStopOnClick);
         mBtnQTRTest.setOnClickListener(mBtnQTRTestOnClick);
+
     }
 
     private TextView mTxtStatusUpdate, mTxtCommandInfo;
