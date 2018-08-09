@@ -994,7 +994,7 @@ public class MotionAPI implements SensorListener {
                     mLineFollower.behaviorChangeSpeed(behavior);
                     // lineTrackingVelocity
                     float[] vel = mLineFollower.lineTrackingVelocity();
-                    setTaskSpaceVelBridge(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.005f, avoidanceMode);
+                    setTaskSpaceVelBridge(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.025f, avoidanceMode);
                 }
                 // check safety
                 result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL);
