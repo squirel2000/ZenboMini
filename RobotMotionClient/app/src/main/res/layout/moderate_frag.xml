@@ -206,8 +206,43 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Set Base Velocity: "
+                android:text="ctrlBaseVel: "
                 android:textSize="@dimen/text_size"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="AvoidMode: "
+                android:textSize="@dimen/text_size"/>
+
+            <CheckBox
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/CB_AvoidModeCtrlBaseVel"
+                android:checked="true"
+                android:scaleX="1.50"
+                android:scaleY="1.50"
+                android:paddingRight="10dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="@dimen/text_size"
+                android:text="Cycle(s) "/>
+
+            <EditText
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/edt_ctrlBaseVelCycle"
+                android:inputType="numberDecimal"
+                android:text="100"
+                android:layout_weight="1"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="@dimen/text_size"
+                android:text="(vx, wz, time): "/>
 
             <EditText
                 android:id="@+id/edtVx"
@@ -242,10 +277,10 @@
             <Button
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Set(vx,wz,time)"
+                android:text="Set"
                 android:textSize="@dimen/text_size"
                 android:layout_weight="1"
-                android:id="@+id/btnSetBaseVel"/>
+                android:id="@+id/btnCtrlBaseVel"/>
 
             <Button
                 android:layout_width="wrap_content"
@@ -256,7 +291,6 @@
                 android:id="@+id/btnStopBase"/>
 
         </TableRow>
-
 
         <TextView
             android:layout_width="match_parent"

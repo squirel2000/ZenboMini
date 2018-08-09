@@ -20,6 +20,7 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import com.asus.robotmotionclient.constant.e_MotorNo;
 import com.asus.robotmotionclient.constant.e_Sensor;
 import com.asus.robotmotionclient.constant.e_Status;
 import com.asus.robotmotionclient.listener.ServiceConnectListener;
@@ -248,44 +249,70 @@ public class Moderate_Frag extends Fragment {
         }
     };
 
-    private View.OnClickListener mBtnSetVelocityOnClick = new View.OnClickListener() {
+    private static int AvoidModeCtrlBaseVel = 1;
+    private View.OnClickListener CB_AvoidModeCtrlBaseVelOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            if (((CheckBox) v).isChecked())
+                AvoidModeCtrlBaseVel = 1;
+            else
+                AvoidModeCtrlBaseVel = 0;
+        }
+    };
+    private int curCycle = 0;
+    private View.OnClickListener mBtnCtrlBaseVelocityOnClick = new View.OnClickListener() {
 
         @Override
         public void onClick(View v) {
-            final float vx = Float.parseFloat(mEdt_vx.getText().toString());
-            final float wz = Float.parseFloat(mEdt_wz.getText().toString());
-            final float accTime = Float.parseFloat(mEdt_accTime.getText().toString());
-            commands = String.format("SET BASE VEL(vx, wz, time) = (%3.1f, %3.1f, %3.1f)", vx, wz, accTime);
-            getActivity().runOnUiThread(updateCommand);
-            msgs = "setTaskSpaceVel is executed now";
-            getActivity().runOnUiThread(updateMSG);
-            int result = 0;
-            try {
-                result = mService.setTaskSpaceVel(vx, wz, accTime);
-            } catch (RemoteException e) {
-                e.printStackTrace();
-            }
-            msgs = String.format("setTaskSpaceVel result: %d", result);
-            getActivity().runOnUiThread(updateMSG);
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    final float vx = Float.parseFloat(mEdt_vx.getText().toString());
+                    final float wz = Float.parseFloat(mEdt_wz.getText().toString());
+                    final float accTime = Float.parseFloat(mEdt_accTime.getText().toString());
+                    final int cycle = Integer.parseInt(mEdt_CycleCtrlBaseVel.getText().toString());
+                    commands = String.format("CONTROL BASE VEL(vx, wz, time) = (%3.1f, %3.1f, %3.1f)", vx, wz, accTime);
+                    getActivity().runOnUiThread(updateCommand);
+                    msgs = "ctrlBaseVel is executed now";
+                    getActivity().runOnUiThread(updateMSG);
+                    int result = 0;
+                    while (!isCycleStop && curCycle < cycle) {
+                        try {
+                            Thread.sleep(100);
+                            result = mService.ctrlBaseVel(vx, wz, accTime, AvoidModeCtrlBaseVel);
+                            msgs = String.format("ctrlBaseVel is executed now (%d/%d), result: %d", curCycle + 1, cycle, result);
+                            getActivity().runOnUiThread(updateMSG);
+                            curCycle++;
+                        } catch (InterruptedException | RemoteException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                }
+            }).start();
         }
     };
 
+    private boolean isCycleStop = false;
     private View.OnClickListener mBtnStopBaseOnClick = new View.OnClickListener() {
 
         @Override
         public void onClick(View v) {
-            final float vx = 0;
-            final float wz = 0;
-            final float accTime = 0;
-            commands = "STOP BASE";
-            getActivity().runOnUiThread(updateCommand);
-            try {
-                mService.setTaskSpaceVel(vx, wz, accTime);
-            } catch (RemoteException e) {
-                e.printStackTrace();
-            }
-            msgs = "Stop is executed now";
-            getActivity().runOnUiThread(updateMSG);
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    isCycleStop = true;
+                    curCycle = 0;
+                    try {
+                        mService.Stop(e_MotorNo.AllWheel, 0.5f);
+                    } catch (RemoteException e) {
+                        e.printStackTrace();
+                    }
+                    commands = "STOP BASE";
+                    getActivity().runOnUiThread(updateCommand);
+                    msgs = "Stop is executed now";
+                    getActivity().runOnUiThread(updateMSG);
+                }
+            }).start();
         }
     };
 
@@ -348,12 +375,14 @@ public class Moderate_Frag extends Fragment {
         mBtnRelMoveStop = (Button) mModerateView.findViewById(R.id.btnRelMoveStop);
         mCB_AvoidMode = (CheckBox) mModerateView.findViewById(R.id.CB_AvoidMode);
 
-        // Set base velocity
-        mBtnSetVelocity = (Button) mModerateView.findViewById(R.id.btnSetBaseVel);
+        // control base velocity
+        mBtnCtrlBaseVelocity = (Button) mModerateView.findViewById(R.id.btnCtrlBaseVel);
         mEdt_vx = (EditText) mModerateView.findViewById(R.id.edtVx);
         mEdt_wz = (EditText) mModerateView.findViewById(R.id.edtWz);
         mEdt_accTime = (EditText) mModerateView.findViewById(R.id.edtAccTime);
+        mEdt_CycleCtrlBaseVel = (EditText) mModerateView.findViewById(R.id.edt_ctrlBaseVelCycle);
         mBtnStopBase = (Button) mModerateView.findViewById(R.id.btnStopBase);
+        mCB_AvoidModeCtrlBaseVel = (CheckBox) mModerateView.findViewById(R.id.CB_AvoidModeCtrlBaseVel);
 
         // Sonar data display
         mProgressBar_SonarFL = (ProgressBar) mModerateView.findViewById(R.id.progressBar_SonarFL);
@@ -379,15 +408,16 @@ public class Moderate_Frag extends Fragment {
         mBtnRelMoveStop.setOnClickListener(mBtnRelMoveStopOnClick);
         mCB_AvoidMode.setOnClickListener(CB_AvoidModeOnClick);
 
-        // setTaskSpaceVel
-        mBtnSetVelocity.setOnClickListener(mBtnSetVelocityOnClick);
+        // ctrlBaseVel
+        mBtnCtrlBaseVelocity.setOnClickListener(mBtnCtrlBaseVelocityOnClick);
         mBtnStopBase.setOnClickListener(mBtnStopBaseOnClick);
+        mCB_AvoidModeCtrlBaseVel.setOnClickListener(CB_AvoidModeCtrlBaseVelOnClick);
     }
 
-    private Button mBtnCtrlNeckJoint, mBtnSetVelocity, mBtnStopBase, mBtnRelMoveTo, mBtnRelMoveStop;
-    private EditText mEdt_vx, mEdt_wz, mEdt_accTime, mEdt_avoidanceMode, mEdtYawAngle, mEdtYawTime, mEdtPitchAngle, mEdtPitchTime;
+    private Button mBtnCtrlNeckJoint, mBtnCtrlBaseVelocity, mBtnStopBase, mBtnRelMoveTo, mBtnRelMoveStop;
+    private EditText mEdt_vx, mEdt_wz, mEdt_accTime, mEdt_CycleCtrlBaseVel, mEdtYawAngle, mEdtYawTime, mEdtPitchAngle, mEdtPitchTime;
     private EditText mEdt_relCycles, mEdt_relX, mEdt_relY, mEdt_relTheta, mEdt_relTime, mEdt_Vmax, mEdt_Amax;
-    private CheckBox mCB_AvoidMode;
+    private CheckBox mCB_AvoidMode, mCB_AvoidModeCtrlBaseVel;
     private TextView mTxtSensorInfo, mTxtStatusUpdate, mTxtCommandInfo;
     private TextView mTxtSonarFR, mTxtSonarFC, mTxtSonarFL;
     private ImageView mImageViewJoker_L60, mImageViewJoker_R60, mImageViewJoker_C60;
