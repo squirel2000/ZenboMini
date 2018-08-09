@@ -973,20 +973,14 @@ public class MotionAPI implements SensorListener {
                 if (behavior > 0 ) {
                     //special behavior
                     if (behavior == mLineFollower.mParam.e_behavior_left_turn){
-                        basePosCtrlBridge(0.04f,0.0f, (float) Math.toRadians(90), 1.5f, avoidanceMode);
-                        result = basePosCtrlBridge(0.1f,0.0f, 0.0f, 1.5f, avoidanceMode);
-//                        relMoveToBridge(0.06f, 0.0f, (float) Math.toRadians(90), avoidanceMode); //rotation 90
-//                        result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode); // go straight
+                        relMoveToBridge(0.06f, 0.0f, (float) Math.toRadians(90), avoidanceMode); //rotation 90
+                        result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode); // go straight
                     } else if (behavior == mLineFollower.mParam.e_behavior_right_turn){
-                        basePosCtrlBridge(0.04f,0.0f, (float) Math.toRadians(-90), 1.5f, avoidanceMode);
-                        result = basePosCtrlBridge(0.1f,0.0f, 0.0f, 1.5f, avoidanceMode);
-//                        relMoveToBridge(0.06f, 0.0f, (float) Math.toRadians(-90), avoidanceMode); //rotation -90
-//                        result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode); // go straight
+                        relMoveToBridge(0.06f, 0.0f, (float) Math.toRadians(-90), avoidanceMode); //rotation -90
+                        result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode); // go straight
                     } else if (behavior == mLineFollower.mParam.e_behavior_u_turn){
-                        basePosCtrlBridge(0.00f,0.0f, (float) Math.toRadians(180), 2.0f, avoidanceMode);
-                        result = basePosCtrlBridge(0.15f,0.0f, 0.0f, 1.5f, avoidanceMode);
-//                        relMoveToBridge(0.0f, 0.0f, (float) Math.toRadians(180), avoidanceMode); //rotation 180
-//                        result = relMoveToBridge(0.15f, 0.0f, 0.0f, avoidanceMode); // go straight
+                        relMoveToBridge(0.0f, 0.0f, (float) Math.toRadians(180), avoidanceMode); //rotation 180
+                        result = relMoveToBridge(0.15f, 0.0f, 0.0f, avoidanceMode); // go straight
                     } else if (behavior == mLineFollower.mParam.e_behavior_go_straight) result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode);
                 } else {
                     // behavior lineTracking
