@@ -9,12 +9,27 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
 
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/AppTheme">
+        android:theme="@android:style/Theme.Dialog">
+		
+		<provider
+        android:name="com.asus.robot.motionservice.provider.MotionContentProvider"
+        android:authorities="com.asus.robot.motionservice.provider"
+        android:enabled="true"
+        android:exported="true" />
+		
+		<receiver android:name="com.asus.robot.motionservice.provider.RobotBootBroadcastReceiver">
+        <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+        </receiver>
+		
         <service
             android:name=".RobotMotionService"
             android:enabled="true"
@@ -22,6 +37,7 @@
             android:process="com.asus.robot.motionservice">
             <intent-filter>
                 <action android:name="com.asus.robot.motionservice.RobotMotionService"/>
+            <action android:name="android.intent.action.MotionService" /> 
             </intent-filter>
         </service>
         <activity android:name=".PermissionHelper"/>

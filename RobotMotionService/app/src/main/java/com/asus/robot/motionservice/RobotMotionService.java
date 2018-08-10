@@ -14,6 +14,8 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.net.Uri;
+import android.os.BatteryManager;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.RemoteException;
@@ -55,6 +57,18 @@ public class RobotMotionService extends Service implements SensorEventListener {
      * Object which is in charge of motion control
      */
     private MotionAPI mMotionAPI;
+
+    /**
+     * The Getter of mMotionAPI
+     */
+    public MotionAPI getMotionAPI() {
+        return mMotionAPI;
+    }
+
+    /**
+     * Motion Interface Binder for Robot Framework
+     */
+    private MotionInterfaceBinder motionInterfaceBinder = new MotionInterfaceBinder(this);
 
     /**
      * Mobile neck remote control
@@ -392,23 +406,56 @@ public class RobotMotionService extends Service implements SensorEventListener {
             mRobotControlManager = (RobotControlManager) getSystemService(Context.ROBOTCONTROL_SERVICE);
             mRobotControlManager.registerFeedbackPacketCallback(robotControlCallback);
             mSensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+            this.registerReceiver(this.batteryInfoReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
             initSensorManager();
             registerSensorManager();
             mMotionAPI = new MotionAPI(this.getApplicationContext(), mRobotControlManager);
             bindDataScienceService();
             checkSelfPermission();
+
+            motionInterfaceBinder.motionUri = Uri.parse(motionInterfaceBinder.MOTION_CONTENT_URI);
+            getContentResolver().registerContentObserver(motionInterfaceBinder.motionUri, true, motionInterfaceBinder.motionContentObserver);
         } catch (Exception e) {
             Log.e(TAG, String.format("onCreate catch exception: %s", e.toString()));
         }
         Log.i(TAG, String.format("onCreate..."));
     }
 
+    private BroadcastReceiver batteryInfoReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context ctxt, Intent intent) {
+
+            String acOrUSB = "";
+            int plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+            int voltage = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
+
+            switch (plugged) {
+                case BatteryManager.BATTERY_PLUGGED_AC:
+                    acOrUSB = "AC";
+                    motionInterfaceBinder.ACFlag = true;
+                    break;
+                case BatteryManager.BATTERY_PLUGGED_USB:
+                    acOrUSB = "USB";
+                    motionInterfaceBinder.ACFlag = false;
+                    break;
+                default:
+                    acOrUSB = "None";
+                    motionInterfaceBinder.ACFlag = false;
+                    break;
+            }
+
+            Log.i(TAG, String.format("Battery status: %s %b, voltage: %d", acOrUSB, motionInterfaceBinder.ACFlag, voltage));
+        }
+    };
+
     @Override
     public void onDestroy() {
         super.onDestroy();
         mRobotControlManager.unregisterFeedbackPacketCallback(robotControlCallback);
+        this.unregisterReceiver(this.batteryInfoReceiver);
         mSensorManager.unregisterListener(this);
         unbindDataScienceService();
+        getContentResolver().unregisterContentObserver(motionInterfaceBinder.motionContentObserver);
         Log.i(TAG, String.format("onDestroy..."));
 
     }
@@ -418,9 +465,8 @@ public class RobotMotionService extends Service implements SensorEventListener {
         try {
             if (intent.getAction().equals("com.asus.robot.motionservice.RobotMotionService")) {
                 return mBinder;
-            } else if (intent.getAction().equals("android.intent.action.MotionControl")) {
-                //TODO For official release motion interface, return another binder
-                return mBinder;
+            } else if (intent.getAction().equals("android.intent.action.MotionService")) {
+                return motionInterfaceBinder;
             } else {
                 return null;
             }
@@ -444,6 +490,20 @@ public class RobotMotionService extends Service implements SensorEventListener {
     private int[] StatusData = new int[receivedSensorDataSize];
     //TODO implement in future if necessary
 //    private int[] FirmwareData = new int[receivedSensorDataSize];
+
+    /**
+     * The Getter of SensorData
+     */
+    public float[] getSensorData() {
+        return SensorData;
+    }
+
+    /**
+     * The Getter of StatusData
+     */
+    public int[] getStatusData() {
+        return StatusData;
+    }
 
     @Override
     public void onSensorChanged(SensorEvent event) {
