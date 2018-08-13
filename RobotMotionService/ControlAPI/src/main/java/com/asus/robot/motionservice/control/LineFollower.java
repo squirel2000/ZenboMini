@@ -119,8 +119,8 @@ public class LineFollower {
         if (bRecovery == true) {
             fCtrlVel[mParam.e_vx] = mParam.vx_recovery;
             fCtrlVel[mParam.e_vz] = 0.0f;
-            // print log
-            Log.i(TAG, String.format("lineTrackingVelocity: odom_x, odom_y, odom_theta, bRecovery, vx, vz, nor_gray_r, nor_gray_l, fError, avg_pr_pl, sampling_rate, fBehaviorVxRatio, fColorVxRatio, color_center, color_left, color_right = %.3f, %.3f, %.3f, %b, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %d, %d, %d", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta], bRecovery, fCtrlVel[mParam.e_vx], fCtrlVel[mParam.e_vz], null, null, fError, null, null, fBehaviorVxRatio, fColorVxRatio, mRGBCenter.color, mRGBLeft.color, mRGBRight.color));
+            // print log (nor_gray_r, nor_gray_l, avg_pr_pl, sampling_rate = 0.0f)
+            Log.i(TAG, String.format("lineTrackingVelocity: odom_x, odom_y, odom_theta, bRecovery, vx, vz, nor_gray_r, nor_gray_l, fError, avg_pr_pl, sampling_rate, fBehaviorVxRatio, fColorVxRatio, color_center, color_left, color_right = %.3f, %.3f, %.3f, %b, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %d, %d, %d", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta], bRecovery, fCtrlVel[mParam.e_vx], fCtrlVel[mParam.e_vz], 0.0f, 0.0f, fError, 0.0f, 0.0f, fBehaviorVxRatio, fColorVxRatio, mRGBCenter.color, mRGBLeft.color, mRGBRight.color));
         } else {
             if (mRGBLeft.changed == true || mRGBRight.changed == true) {
 
@@ -161,7 +161,7 @@ public class LineFollower {
             mRGBCenter.gray = getGray(mRGBCenter);
             float[] hsl_c = getHSL(mRGBCenter);
             mRGBCenter.color = recognizeColor(hsl_c);
-            Log.i(TAG, String.format("computeAllSensors: center = r, g, b, h, s, l, color = %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %d", mRGBCenter.r, mRGBCenter.g, mRGBCenter.b, hsl_c[mParam.e_h], hsl_c[mParam.e_s], hsl_c[mParam.e_l], mRGBCenter.color));
+//            Log.i(TAG, String.format("computeAllSensors: center = r, g, b, h, s, l, color = %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %d", mRGBCenter.r, mRGBCenter.g, mRGBCenter.b, hsl_c[mParam.e_h], hsl_c[mParam.e_s], hsl_c[mParam.e_l], mRGBCenter.color));
         }
         if (mRGBLeft.changed == true) {
             mRGBLeft.gray = getGray(mRGBLeft);
