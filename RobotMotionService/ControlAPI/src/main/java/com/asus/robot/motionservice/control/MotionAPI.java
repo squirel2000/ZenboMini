@@ -128,7 +128,7 @@ public class MotionAPI implements SensorListener {
                 break;
             case e_MotorNo.All:     // For simplicity, switch the order of AllNeck and AllWheel, and take off the "break;". By doing this way, AllNeck case will be executed.
                 vx = wz = 0;        // The case of e_MotorNo.AllWheel
-                result = setTaskSpaceVel(0, 0, stopTime, e_AvoidMode.Normal);        // mRobotStatus.setBaseJointSPD(new float[] {0, 0});
+                result = setTaskSpaceVel(0, 0, stopTime, e_AvoidMode.ByPass);        // mRobotStatus.setBaseJointSPD(new float[] {0, 0});
             case e_MotorNo.AllNeck:
                 result = sendCommand(MotionUtil.cmdBytesToHex(e_CmdID.NeckVelCtrl, new short[]{0, 0, (short) (stopTime * MCU_UNIT_MSEC), (short) (stopTime * MCU_UNIT_MSEC)}));
                 VelYaw = VelPitch = 0;
@@ -922,36 +922,25 @@ public class MotionAPI implements SensorListener {
 
 
     private float calibrationLineFollower(int color) {
-        byte[] iCmdWhiteData0 = {0x14, 0x00, (byte) 0x12, 0x02};//530
-        byte[] iCmdWhiteData1 = {0x14, 0x01, (byte) 0x12, 0x02};
-        byte[] iCmdWhiteData2 = {0x14, 0x02, (byte) 0x12, 0x02};
-        byte[] iCmdBlackData0 = {0x16, 0x00, 0x19, 0x00};//25
-        byte[] iCmdBlackData1 = {0x16, 0x01, 0x19, 0x00};
-        byte[] iCmdBlackData2 = {0x16, 0x02, 0x19, 0x00};
+
+        byte[][] cmd_data = new byte[6][4];
+        cmd_data[0] = new byte[]{0x14, 0x00, 0x12, 0x02}; //Center N9.5 Target :　530
+        cmd_data[1] = new byte[]{0x14, 0x01, 0x12, 0x02}; //Left
+        cmd_data[2] = new byte[]{0x14, 0x02, 0x12, 0x02}; //Right
+        cmd_data[3] = new byte[]{0x16, 0x00, 0x19, 0x00}; //Center N2.0 Target :　25
+        cmd_data[4] = new byte[]{0x16, 0x01, 0x19, 0x00}; //Left
+        cmd_data[5] = new byte[]{0x16, 0x02, 0x19, 0x00}; //Right
+
         try {
-            switch (color) {
-                case 0:
-                    sendRawDataBridge(0x40, iCmdWhiteData0);
-                    Thread.sleep(20);
-                    sendRawDataBridge(0x40, iCmdWhiteData1);
-                    Thread.sleep(20);
-                    sendRawDataBridge(0x40, iCmdWhiteData2);
-                    Thread.sleep(20);
-                    Log.i(TAG + " calLineFollowing", "WhiteData");
-                    break;
-                case 1:
-                    sendRawDataBridge(0x40, iCmdBlackData0);
-                    Thread.sleep(20);
-                    sendRawDataBridge(0x40, iCmdBlackData1);
-                    Thread.sleep(20);
-                    sendRawDataBridge(0x40, iCmdBlackData2);
-                    Thread.sleep(20);
-                    Log.i(TAG + " calLineFollowing", "BlackData");
-                    break;
+            for (int i = (3 * color); i <= ((color * 3) + 2); i++) {
+                //color = 0, i = 0 ~ 2; color = 1, i = 3 ~ 5;
+                sendRawDataBridge(mLineFollower.mParam.e_cal_cmdid, cmd_data[i]);
+                Thread.sleep(20);
             }
         } catch (RemoteException | InterruptedException e) {
             e.printStackTrace();
         }
+        Log.i(TAG, String.format("calibrationLineFollower: color = %d", color));
         return 1;
     }
 
@@ -999,7 +988,7 @@ public class MotionAPI implements SensorListener {
                     mLineFollower.behaviorChangeSpeed(behavior);
                     // lineTrackingVelocity
                     float[] vel = mLineFollower.lineTrackingVelocity();
-                    setTaskSpaceVelBridge(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.005f, avoidanceMode);
+                    setTaskSpaceVelBridge(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.025f, avoidanceMode);
                 }
                 // check safety
                 result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL);

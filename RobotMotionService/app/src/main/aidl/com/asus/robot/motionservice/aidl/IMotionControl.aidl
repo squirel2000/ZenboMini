@@ -114,12 +114,6 @@ interface IMotionControl {
     int controlSpecificActionStop(in boolean CanStop);
 
     /**
-     * Ask RobotMotionService to Calibration line follower
-     * @param color set calibrate color N9.5 or N2.0 (0,1)
-     */
-    float calibrationLineFollower(in int color);
-
-    /**
      * Ask RobotMotionService to track user(only facing to user)
      * @param cvYawAngle the angle between user and center of screen in yaw direction
      * @param cvPitchAngle the angle between user and center of screen in pitch direction(but not supported in Junior)
@@ -186,6 +180,12 @@ interface IMotionControl {
     int enableAntiDropping(in byte DropIRNo, in boolean mode);
 
     /* The following functions only for internal test, the quality is not guaranteed */
+
+    /**
+     * Ask RobotMotionService to Calibration line follower
+     * @param color set calibrate color N9.5 or N2.0 (0,1)
+     */
+    float calibrationLineFollower(in int color);
 
     /**
      * Ask RobotMotionService to send command to MCU

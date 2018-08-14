@@ -105,34 +105,6 @@ public class LineFollower {
         }
     }
 
-//    public RGBSensor getUpdatedRGBValue(RGBSensor rgb) {
-////         Log.i(TAG, "getUpdatedRGBValue, " + String.format("input %s = %b, %.3f, %.3f, %.3f", rgb.label, rgb.changed, rgb.r, rgb.g, rgb.b));
-//        if (rgb.label == mParam.e_center) {
-//            if (rgb.r != mFirmwareInfo[e_MCUIndex.Color_Center_Red] || rgb.g != mFirmwareInfo[e_MCUIndex.Color_Center_Green] || rgb.b != mFirmwareInfo[e_MCUIndex.Color_Center_Blue]) {
-//                rgb.changed = true;
-//                rgb.r = mFirmwareInfo[e_MCUIndex.Color_Center_Red];
-//                rgb.g = mFirmwareInfo[e_MCUIndex.Color_Center_Green];
-//                rgb.b = mFirmwareInfo[e_MCUIndex.Color_Center_Blue];
-//            } else rgb.changed = false;
-//        } else if (rgb.label == mParam.e_left) {
-//            if (rgb.r != mFirmwareInfo[e_MCUIndex.Color_Left_Red] || rgb.g != mFirmwareInfo[e_MCUIndex.Color_Left_Green] || rgb.b != mFirmwareInfo[e_MCUIndex.Color_Left_Blue]) {
-//                rgb.changed = true;
-//                rgb.r = mFirmwareInfo[e_MCUIndex.Color_Left_Red];
-//                rgb.g = mFirmwareInfo[e_MCUIndex.Color_Left_Green];
-//                rgb.b = mFirmwareInfo[e_MCUIndex.Color_Left_Blue];
-//            } else rgb.changed = false;
-//        } else if (rgb.label == mParam.e_right) {
-//            if (rgb.r != mFirmwareInfo[e_MCUIndex.Color_Right_Red] || rgb.g != mFirmwareInfo[e_MCUIndex.Color_Right_Green] || rgb.b != mFirmwareInfo[e_MCUIndex.Color_Right_Blue]) {
-//                rgb.changed = true;
-//                rgb.r = mFirmwareInfo[e_MCUIndex.Color_Right_Red];
-//                rgb.g = mFirmwareInfo[e_MCUIndex.Color_Right_Green];
-//                rgb.b = mFirmwareInfo[e_MCUIndex.Color_Right_Blue];
-//            } else rgb.changed = false;
-//        } else Log.i(TAG, String.format("rgb_name = %d", rgb.label ) + " Please Define it");
-////        Log.i(TAG, "getUpdatedRGBValue, " + String.format("output %d = %b, %.3f, %.3f, %.3f", rgb.label, rgb.changed, rgb.r, rgb.g, rgb.b));
-//        return rgb;
-//    }
-
     public RGBSensor returnRGBValue(int rgb_label){
         if (rgb_label == mParam.e_center) {
             return mRGBCenter;
