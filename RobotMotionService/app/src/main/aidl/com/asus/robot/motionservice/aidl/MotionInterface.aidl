@@ -265,5 +265,15 @@ interface MotionInterface {
      */		
 	boolean getAntiDroppingStatus();
 	
+    /**
+     * Without speed lower bound, ask RobotMotionService to drive the base with a distance/angle/interval (x, y, theta, time) in Cartesian coordinate
+     * @param X is distance (m) in x-axis direction
+     * @param Y is distance (m) in y-axis direction
+     * @param Theta is rotational angle (radian) in z-axis direction
+     * @param Time is time interval
+     *
+     * @return 1 if task is successful else fail due to unexpected condition
+     */		
+	int BasePosCtrlWithoutLowerBound(in float X, in float Y, in float Theta, in float Time);
  }
 

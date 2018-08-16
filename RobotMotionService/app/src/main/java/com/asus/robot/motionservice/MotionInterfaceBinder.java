@@ -252,7 +252,7 @@ public class MotionInterfaceBinder extends MotionInterface.Stub {
         }
 
         Log.i(TAG, String.format("Check -- mMotionAPI.ctrlNeckJointBridge(yawAngle, yawTime, pitchAngle, pitchTime) yawAngle: %3.5f yawTime: %3.5f pitchAngle: %3.5f pitchTime: %3.5f ACFlag: %b", yawAngle, yawTime, pitchAngle, pitchTime, ACFlag));
-        int returnValue = this.robotMotionService.getMotionAPI().ctrlNeckJointBridge(yawAngle, yawTime, pitchAngle, pitchTime);
+		int returnValue = this.robotMotionService.getMotionAPI().ctrlNeckJointBridge(0, 0, pitchAngle, pitchTime);
 
         Log.i(TAG, String.format("End -- ctrlNeckJoint(float yawAngle, float yawTime, float pitchAngle, float pitchTime) yawAngle: %3.5f yawTime: %3.5f pitchAngle: %3.5f pitchTime: %3.5f returnValue: %d ACFlag: %b", yawAngle, yawTime, pitchAngle, pitchTime, returnValue, ACFlag));
         return returnValue;
@@ -272,7 +272,7 @@ public class MotionInterfaceBinder extends MotionInterface.Stub {
 
         Log.i(TAG, String.format("Start -- ctrlNeckVel(float yawVel, float pitchVel) yawVel:  %3.5f pitchVel: %3.5f ACFlag: %b", yawVel, pitchVel, ACFlag));
 
-        int returnValue =  this.robotMotionService.getMotionAPI().ctrlNeckVelBridge(yawVel, pitchVel);
+		int returnValue =  this.robotMotionService.getMotionAPI().ctrlNeckVelBridge(0, pitchVel);
 
         Log.i(TAG, String.format("End -- ctrlNeckVel(float yawVel, float pitchVel) yawVel:  %3.5f pitchVel: %3.5f returnValue: %d ACFlag: %b", yawVel, pitchVel, returnValue, ACFlag));
         return returnValue;
@@ -826,17 +826,17 @@ public class MotionInterfaceBinder extends MotionInterface.Stub {
                 this.robotMotionService.pitchVel = -stepPitchVel;
                 break;
             case LEFT:
-                this.robotMotionService.yawVel = stepYawVel;
+				this.robotMotionService.yawVel = 0;
                 break;
             case RIGHT:
-                this.robotMotionService.yawVel = -stepYawVel;
+				this.robotMotionService.yawVel = 0;
                 break;
             default:
                 break;
         }
 
         Log.i(TAG, String.format("Check -- mMotionAPI.ctrlNeckVelBridge(yawVel, pitchVel) yawVel: %3.5f pitchVel: %3.5f ACFlag: %b", this.robotMotionService.yawVel, this.robotMotionService.pitchVel, ACFlag));
-        int returnValue = this.robotMotionService.getMotionAPI().ctrlNeckVelBridge(this.robotMotionService.yawVel, this.robotMotionService.pitchVel);
+		int returnValue = this.robotMotionService.getMotionAPI().ctrlNeckVelBridge(0, this.robotMotionService.pitchVel);
 
         Log.i(TAG, String.format("End -- remoteCtrlNeck(int dir) dir: %d returnValue: %d ACFlag: %b", dir, returnValue, ACFlag));
         return  returnValue;
@@ -969,7 +969,7 @@ public class MotionInterfaceBinder extends MotionInterface.Stub {
         }
 
         Log.i(TAG, String.format("Check -- mMotionAPI.ctrlNeckJointBridge(yawAngleRadians, yawTime, pitchAngleRadians, pitchTime) yawAngleRadians: %3.5f yawTime: %3.5f pitchAngleRadians: %3.5f pitchTime: %3.5f ACFlag: %b", yawAngleRadians, yawTime, pitchAngleRadians, pitchTime, ACFlag));
-        int returnValue = this.robotMotionService.getMotionAPI().ctrlNeckJointBridge(yawAngleRadians, yawTime, pitchAngleRadians, pitchTime);
+		int returnValue = this.robotMotionService.getMotionAPI().ctrlNeckJointBridge(0, 0, pitchAngleRadians, pitchTime);
 
         Log.i(TAG, String.format("End -- ctrlNeckJointSpeedLevel(float yawAngleRadians, float pitchAngleRadians, int speedLevel) yawAngleRadians: %3.5f pitchAngleRadians: %3.5f speedLevel: %d returnValue: %d  ACFlag: %b", yawAngleRadians, pitchAngleRadians, speedLevel, returnValue, ACFlag));
         return returnValue;
@@ -2052,7 +2052,6 @@ public class MotionInterfaceBinder extends MotionInterface.Stub {
 
                     velocityMax = baseSpeedLevelArray[0][0];
 
-
                 } else {
 
                     velocityMax = baseSpeedLevelArrayWithoutIR[0][0];
@@ -2228,12 +2227,12 @@ public class MotionInterfaceBinder extends MotionInterface.Stub {
         int returnValue;
         if (enabled == true) {
 
-            returnValue =  this.robotMotionService.getMotionAPI().enableAntiDroppingBridge((byte) 5, true);
+			returnValue =  this.robotMotionService.getMotionAPI().enableAntiDroppingBridge((byte) 3, true);
             updateAntiDroppingStatusInDB(true);
 
         } else {
 
-            returnValue =  this.robotMotionService.getMotionAPI().enableAntiDroppingBridge((byte) 5, false);
+		    returnValue =  this.robotMotionService.getMotionAPI().enableAntiDroppingBridge((byte) 3, false);
             updateAntiDroppingStatusInDB(false);
 
         }
@@ -2272,4 +2271,100 @@ public class MotionInterfaceBinder extends MotionInterface.Stub {
 
     }
 
+	@Override
+	public int BasePosCtrlWithoutLowerBound(float X, float Y, float Theta, float Time) throws RemoteException {
+
+		Log.i(TAG, String.format("Start -- BasePosCtrlWithoutLowerBound(float X, float Y, float Theta, float Time) X: %3.5f Y: %3.5f Theta: %3.5f Time: %3.5f ACFlag: %b", X, Y, Theta, Time, ACFlag));
+
+
+		if (ACFlag == true) {
+			Log.i(TAG, String.format("Return e_rtn.FailBatteryPluggedAC -- BasePosCtrlWithoutLowerBound(float X, float Y, float Theta, float Time) ACFlag: %b", ACFlag));
+			return e_rtn.FailBatteryPluggedAC;
+		}
+
+		float thetaABS =  Math.abs(Theta);
+		double xDouble = (double) X;
+		xDouble  = Math.abs(xDouble);
+		double yDouble = (double) Y;
+		yDouble  = Math.abs(yDouble);
+
+		float distance = (float)  Math.sqrt (((xDouble*xDouble) + (yDouble*yDouble)));
+
+		float baseMoveSpeedUser = distance / Time,
+				baseRotateSpeedUser = thetaABS / Time;
+
+		if ( getAntiDroppingStatusInDB() ) {
+			
+			if (distance != 0.0f) {
+				
+				if (baseMoveSpeedUser > baseMoveSpeedMax) {
+					Log.i(TAG, String.format("Return e_rtn.FailOutOfBounds -- BasePosCtrlWithoutLowerBound(float X, float Y, float Theta, float Time) ACFlag: %b baseMoveSpeedUser: %3.5f", ACFlag, baseMoveSpeedUser));
+					return e_rtn.FailOutOfBounds;
+				}
+				
+			} else {
+				
+				if (baseRotateSpeedUser > baseRotateSpeedMax) {
+					Log.i(TAG, String.format("Return e_rtn.FailOutOfBounds -- BasePosCtrlWithoutLowerBound(float X, float Y, float Theta, float Time) ACFlag: %b baseRotateSpeedUser: %3.5f", ACFlag, baseRotateSpeedUser));
+					return e_rtn.FailOutOfBounds;
+				}				
+
+			}
+				
+		} else {
+
+			if (distance != 0.0f) {
+				
+				if (baseMoveSpeedUser > baseMoveSpeedMaxWithoutIR) {
+					Log.i(TAG, String.format("Return e_rtn.FailOutOfBounds -- BasePosCtrlWithoutLowerBound(float X, float Y, float Theta, float Time) ACFlag: %b baseMoveSpeedUser: %3.5f", ACFlag, baseMoveSpeedUser));
+					return e_rtn.FailOutOfBounds;
+				}
+				
+			} else {
+				
+				if (baseRotateSpeedUser > baseRotateSpeedMaxWithoutIR) {
+					Log.i(TAG, String.format("Return e_rtn.FailOutOfBounds -- BasePosCtrlWithoutLowerBound(float X, float Y, float Theta, float Time) ACFlag: %b baseRotateSpeedUser: %3.5f", ACFlag, baseRotateSpeedUser));
+					return e_rtn.FailOutOfBounds;
+				}				
+
+			}
+		
+		} 				
+				
+		int zmc_obstacle_avoidance = Settings.Global.getInt(this.robotMotionService.getApplicationContext().getContentResolver(), "zmc_obstacle_avoidance", 1);
+		Log.i(TAG, String.format("Check -- BasePosCtrlWithoutLowerBound(float X, float Y, float Theta, float Time) zmc_obstacle_avoidance: %d", zmc_obstacle_avoidance));
+
+		Log.i(TAG, String.format("Check -- getMotionAPI().basePosCtrlBridge(X, Y, Theta, Time) X: %3.5f Y: %3.5f Theta: %3.5f Time: %3.5f ACFlag: %b", X, Y, Theta, Time, ACFlag));
+
+		int returnValue;
+		if (zmc_obstacle_avoidance == 1) {
+
+				 if (getAvoidanceStatusInDB()) {					 
+						returnValue = this.robotMotionService.getMotionAPI().basePosCtrlBridge(X, Y, Theta, Time, e_AvoidMode.Normal);
+						Log.i(TAG, String.format("Check -- BasePosCtrlWithoutLowerBound(float X, float Y, float Theta, float Time) e_AvoidMode.Normal"));
+					 
+				 } else {					 
+						returnValue = this.robotMotionService.getMotionAPI().basePosCtrlBridge(X, Y, Theta, Time, e_AvoidMode.ByPass);
+						Log.i(TAG, String.format("Check -- BasePosCtrlWithoutLowerBound(float X, float Y, float Theta, float Time) e_AvoidMode.ByPass")); 
+				 }	
+		
+
+		}
+		else {
+				 if (getAvoidanceStatusInDB()) {					 
+						returnValue = this.robotMotionService.getMotionAPI().basePosCtrlBridge(X, Y, Theta, Time, e_AvoidMode.Normal);
+						Log.i(TAG, String.format("Check -- BasePosCtrlWithoutLowerBound(float X, float Y, float Theta, float Time) e_AvoidMode.Normal"));
+					 
+				 } else {					 
+						returnValue = this.robotMotionService.getMotionAPI().basePosCtrlBridge(X, Y, Theta, Time, e_AvoidMode.ByPass);
+						Log.i(TAG, String.format("Check -- BasePosCtrlWithoutLowerBound(float X, float Y, float Theta, float Time) e_AvoidMode.ByPass")); 
+				 }	
+		}
+
+		updateBaseWheelStatusInDB(true);
+		Log.i(TAG, String.format("End -- BasePosCtrlWithoutLowerBound(float X, float Y, float Theta, float Time) X: %3.5f Y: %3.5f Theta: %3.5f Time: %3.5f returnValue: %d ACFlag: %b", X, Y, Theta, Time, returnValue, ACFlag));
+		return returnValue;
+
+	}
+	
 }
