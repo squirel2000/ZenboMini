@@ -473,10 +473,11 @@ public class MotionAPI implements SensorListener {
         if (sendCommand(ctrlBasePosition(targetPose)) > e_rtn.Initial) {
             result = checkBasePosCtrlStatus();
 
-            if (result >= e_rtn.Initial) {
-                if (StatusData[e_Status.ExceedVelBound] > 0)
+            if (result < e_rtn.Initial) {
+                if (result == e_rtn.Trapping || result == e_rtn.Bumping)
+                    Stop(e_MotorNo.All, 0.5f);
+            } else if (StatusData[e_Status.ExceedVelBound] > 0)
                     result = e_rtn.ExceedVelBound;
-            }
         } else {
             result = e_rtn.FailSendCmdData;
         }
