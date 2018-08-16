@@ -1376,7 +1376,7 @@ public class MotionAPI implements SensorListener {
 //        status = mSafetyManager.checkBaseSafety(status, mRobotSensorManager.mSensorInfo);
         if (status > e_rtn.Initial)
             status = mSafetyManager.checkObstacleAvoidanceTimeout(StatusData);
-        Log.i(TAG, String.format("checkLocoMotionStatus : BaseStatus = %d ; return = %d", StatusData[e_Status.BaseStatus], status));
+        Log.i(TAG, String.format("checkLocoMotionStatus : BaseStatus = %d ; return = %d", StatusData[e_Status.BaseStatus], status) + MotionUtil.generateSensorInfoString(SensorData, StatusData));
         return status;
     }
 
