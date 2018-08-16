@@ -315,7 +315,7 @@ public class MotionAPI implements SensorListener {
             safetyStatus = ctrlBaseVelRearSafety;
 
         if (safetyStatus) {
-            result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL);
+            result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL, 0.0f);
             if (AvoidMode == e_AvoidMode.ByPass && result == e_rtn.Avoidance)
                 result = e_rtn.Pass; // Filter Normal-avoid mode caused by Stop function called from coordinator
 
@@ -414,6 +414,7 @@ public class MotionAPI implements SensorListener {
         Log.i(TAG, String.format("relMoveToBridge Odometry before action(%.3f, %.3f, %.3f)", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], Math.toDegrees(SensorData[e_Sensor.Odometry_Theta])));
         int result = e_rtn.Initial;
         short Volume = 1, Index = 0;
+        float dist = (float) Math.sqrt(relX*relX+relY*relY);
         // clear over current, temperature, and load flag
         clearProtection(false, true);
         float[] targetPose = {relX, relY, relTheta};
@@ -421,7 +422,7 @@ public class MotionAPI implements SensorListener {
         if (sendCommand(MoveToSize(Volume)) > e_rtn.Initial) {
             if (sendCommand(relMoveTo(Volume, Index, targetPose, (short) AvoidMode)) > e_rtn.Initial) {
 
-                result = checkLocomotionStatus();
+                result = checkLocomotionStatus(dist);
                 if (result < e_rtn.Initial) { // OCP, OTP / Anti-drop / Bumping
                     Stop(e_MotorNo.All, 0.5f);
                 }
@@ -465,13 +466,14 @@ public class MotionAPI implements SensorListener {
     public int basePosCtrlBridge(float X, float Y, float Theta, float Time, int AvoidMode) throws RemoteException {
         Log.i(TAG, String.format("basePosCtrlBridge(%.3f, %.3f, %.3f, %.3f, %d) Odometry before action(%.3f, %.3f, %.3f)", X, Y, Theta, Time, AvoidMode, SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], Math.toDegrees(SensorData[e_Sensor.Odometry_Theta])));
         int result = e_rtn.Initial;
+        float dist = (float) Math.sqrt(X*X+Y*Y);
         // clear over current, temperature, and load flag
         clearProtection(false, true);
 
         short[] targetPose = new short[]{(short) (X * MCU_UNIT_M), (short) (Y * MCU_UNIT_M), (short) (Math.toDegrees(Theta) * MCU_UNIT_DEG), (short) (Time * MCU_UNIT_MSEC), (short) AvoidMode};
 
         if (sendCommand(ctrlBasePosition(targetPose)) > e_rtn.Initial) {
-            result = checkBasePosCtrlStatus();
+            result = checkBasePosCtrlStatus(dist);
 
             if (result < e_rtn.Initial) {
                 if (result == e_rtn.Trapping || result == e_rtn.Bumping)
@@ -804,7 +806,7 @@ public class MotionAPI implements SensorListener {
 
         // Only execute while the SafetyFlag is true. If not, the coordinator should do something and execute initFollowUserBridge() first!
         if (followUserSafetyFlag) {
-            result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.FOLLOW_USER);
+            result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.FOLLOW_USER, 0.0f);
             if ((result <= e_rtn.OC_Neck_Yaw && result >= e_rtn.OL_All) || result == e_rtn.Trapping || result == e_rtn.Bumping) {      // If OCP, OLP, OTP or bumping is triggered, the process should be terminated and stopped
                 followUserSafetyFlag = false;
                 setTaskSpaceVel(0, 0, 0.1f, e_AvoidMode.Normal);
@@ -869,7 +871,7 @@ public class MotionAPI implements SensorListener {
         flag_FollowObject = true;
         try {
             while (flag_FollowObject) {
-                result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.FOLLOW_OBJECT);
+                result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.FOLLOW_OBJECT, 0.0f);
                 if (result < e_rtn.Initial) {      // If OCP, OLP, OTP, bumping and drop are triggered, the process should be terminated and stopped
                     Log.i(TAG, String.format("followObject terminated with result = %d: ", result));
                     break;
@@ -992,7 +994,7 @@ public class MotionAPI implements SensorListener {
                     setTaskSpaceVelBridge(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.025f, avoidanceMode);
                 }
                 // check safety
-                result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL);
+                result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL, 0.0f);
                 Log.i(TAG, String.format("mSafetyManager.checkSafety result: %d, avoid = %d", result, avoidanceMode));
                 if ( result >= e_rtn.Initial ){
                     // check line following error
@@ -1298,7 +1300,7 @@ public class MotionAPI implements SensorListener {
                 e.printStackTrace();
             }
             if (status > e_rtn.Initial) {
-                status = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CONTRL_NECK);
+                status = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CONTRL_NECK, 0.0f);
                 if (count >= CounterOfLowerBound && (StatusData[e_Status.NeckStatus] & e_Neck.PitchBusy) == 0) {
                     break;    // Finish the neck motion and status
                 } else if (!(status == e_rtn.OC_Neck_Pitch || status == e_rtn.OL_Neck_Pitch)) {
@@ -1325,20 +1327,20 @@ public class MotionAPI implements SensorListener {
      *
      * @return >0 Pass; <0 Fail
      */
-    private int checkBasePosCtrlStatus() {
+    private int checkBasePosCtrlStatus(float dist) {
         int status = e_rtn.Pass;
         // due to AP team request, even if alarm is triggered, they hope robot still finish left task or movement.
         // therefore, put the checkObstacleAvoidance and checkAntiDrop in the last.
         try {
             do {
                 Thread.sleep(100);
-                status = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.BASE_POS_CTRL);
+                status = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.BASE_POS_CTRL, dist);
                 if (status < e_rtn.Initial) break;
             }
             while (((StatusData[e_Status.BaseStatus] & e_Base.Busy) > 0) && (status > e_rtn.Initial));
 
             if (status > e_rtn.Initial)
-                status = mSafetyManager.checkObstacleAvoidance(SensorData, StatusData, e_SafetyManager.BASE_POS_CTRL);
+                status = mSafetyManager.checkObstacleAvoidance(SensorData, StatusData, e_SafetyManager.BASE_POS_CTRL, dist);
             if (status > e_rtn.Initial)
                 status = mSafetyManager.checkAntiDrop(StatusData);
         } catch (InterruptedException e) {
@@ -1354,7 +1356,7 @@ public class MotionAPI implements SensorListener {
      *
      * @return >0 Pass; <0 Fail
      */
-    private int checkLocomotionStatus() {
+    private int checkLocomotionStatus(float dist) {
         int status = e_rtn.Initial;
 
         do {
@@ -1363,7 +1365,7 @@ public class MotionAPI implements SensorListener {
                 if (BumpingStatus != e_BumpingStatus.Nothing)
                     Log.i(TAG, String.format("checkLocomotionStatus DataScienceDetectionStatus: %d", BumpingStatus));
                 Thread.sleep(TIME_SLEEP);
-                status = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.REL_MOVE_TO); // Check locomotion safety including drop, bumping and protection
+                status = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.REL_MOVE_TO, dist); // Check locomotion safety including drop, bumping and protection
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }

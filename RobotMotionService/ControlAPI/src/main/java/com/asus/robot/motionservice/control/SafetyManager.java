@@ -2,6 +2,7 @@ package com.asus.robot.motionservice.control;
 
 import android.util.Log;
 
+import com.asus.robot.motionservice.control.Class.RobotSpec;
 import com.asus.robot.motionservice.control.constant.e_Base;
 import com.asus.robot.motionservice.control.constant.e_BumpingStatus;
 import com.asus.robot.motionservice.control.constant.e_Neck;
@@ -195,7 +196,7 @@ public class SafetyManager {
      * @param DropIRStatus
      * @return
      */
-    public int checkDropIR(int DropIRStatus, int MotionType) {      // DropIRStatus = mSensorInfo.SensorStatus[e_Status.DropIRFlag]
+    public int checkDropIR(int DropIRStatus, int MotionType, float dist) {      // DropIRStatus = mSensorInfo.SensorStatus[e_Status.DropIRFlag]
         int result = e_rtn.Pass;
 
         if ((DropIRStatus & e_Status.DropIR_Flag_FC) > 0)
@@ -215,6 +216,10 @@ public class SafetyManager {
         else if ((DropIRStatus & (e_Status.DropIR_Flag_FR | e_Status.DropIR_Flag_FL | e_Status.DropIR_Flag_FC)) == (e_Status.DropIR_Flag_FR | e_Status.DropIR_Flag_FL | e_Status.DropIR_Flag_FC))
             result = e_rtn.FailDropIR_FRLC;
 
+        if (result < e_rtn.Initial && dist < RobotSpec.distance_min
+                && (MotionType == e_SafetyManager.REL_MOVE_TO || MotionType == e_SafetyManager.BASE_POS_CTRL))
+            result = e_rtn.Pass;
+
         return result;
     }
 
@@ -225,7 +230,7 @@ public class SafetyManager {
      * @param
      * @return
      */
-    public int checkObstacleAvoidance(float[] SensorData, int[] StatusData, int MotionType) {
+    public int checkObstacleAvoidance(float[] SensorData, int[] StatusData, int MotionType, float dist) {
         if (MotionType == e_SafetyManager.FOLLOW_USER) {
             float[] SonarReading = {SensorData[e_Sensor.Sonar_FL], SensorData[e_Sensor.Sonar_FC], SensorData[e_Sensor.Sonar_FR]};
             float[] SonarUpperBound = TrackFollowUser.SonarUpperBound;
@@ -234,8 +239,13 @@ public class SafetyManager {
                     return e_rtn.WarnFollowUser_Obstacle;
             }
         } else {
-            if ((StatusData[e_Status.BaseStatus] & e_Base.Avoidance) > 0)
-                return e_rtn.Avoidance;
+            if ((StatusData[e_Status.BaseStatus] & e_Base.Avoidance) > 0) {
+                if (dist < RobotSpec.distance_min
+                        && (MotionType == e_SafetyManager.REL_MOVE_TO || MotionType == e_SafetyManager.BASE_POS_CTRL))
+                    return e_rtn.Pass;
+                else
+                    return e_rtn.Avoidance;
+            }
         }
 
 //        float[] SonarReading = {mSensorInfo.SensorData[e_Sensor.Sonar_FL], mSensorInfo.SensorData[e_Sensor.Sonar_FC], mSensorInfo.SensorData[e_Sensor.Sonar_FR], mSensorInfo.SensorData[e_Sensor.Sonar_Left], mSensorInfo.SensorData[e_Sensor.Sonar_Right]};
@@ -290,17 +300,17 @@ public class SafetyManager {
         return e_rtn.Pass;
     }
 
-    public int checkSafety(float[] SensorData, int[] StatusData, int BumpingStatus, int MotionType) {
+    public int checkSafety(float[] SensorData, int[] StatusData, int BumpingStatus, int MotionType, float dist) {
         // First, check OLP/OCP/OTP no matter which MotionType
         int result = checkProtection(StatusData[e_Status.CurrentFlag], StatusData);
         if (result > e_rtn.Initial && MotionType != e_SafetyManager.CONTRL_NECK) {
             result = checkBumping(BumpingStatus);
         }
         if (result > e_rtn.Initial && MotionType != e_SafetyManager.CONTRL_NECK && MotionType != e_SafetyManager.BASE_POS_CTRL) {
-            result = checkDropIR(StatusData[e_Status.DropIRFlag], MotionType);
+            result = checkDropIR(StatusData[e_Status.DropIRFlag], MotionType, dist);
         }
         if (result > e_rtn.Initial && MotionType != e_SafetyManager.CONTRL_NECK && MotionType != e_SafetyManager.BASE_POS_CTRL && MotionType != e_SafetyManager.FOLLOW_OBJECT) {
-            result = checkObstacleAvoidance(SensorData, StatusData, MotionType);
+            result = checkObstacleAvoidance(SensorData, StatusData, MotionType, dist);
         }
 
         return result;
