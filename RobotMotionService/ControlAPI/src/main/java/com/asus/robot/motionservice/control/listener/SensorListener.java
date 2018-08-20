@@ -22,4 +22,10 @@ public interface SensorListener {
      * @param collisionMode
      */
     void onCollisionDetected(int collisionMode);
+
+    /**
+     * Called when color sensor
+     * @param result
+     */
+    void onColorSensorChanged(int result);
 }

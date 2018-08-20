@@ -52,7 +52,8 @@ public class LineFollower {
     private RGBSensor mRGBCenter = new LineFollower.RGBSensor();
     private RGBSensor mRGBLeft = new LineFollower.RGBSensor();
     private RGBSensor mRGBRight = new LineFollower.RGBSensor();
-
+    private long lColorChangeTime = System.currentTimeMillis();
+    
     public static class RGBSensor {
         // Center, Left, Right
         int label = 0;
@@ -68,6 +69,7 @@ public class LineFollower {
         mRGBCenter.label = mParam.e_center;
         mRGBLeft.label = mParam.e_left;
         mRGBRight.label = mParam.e_right;
+        lColorChangeTime = System.currentTimeMillis();
         lLastOnLineTime = System.currentTimeMillis();
         lLastColorTime = System.currentTimeMillis();
         lLastControlTime = System.currentTimeMillis();
@@ -82,7 +84,12 @@ public class LineFollower {
         bRecovery = false;
     }
 
+    public void colorSensorChanged() {
+        lColorChangeTime = System.currentTimeMillis();
+    }
+
     public int lineFollowingStatus() {
+        //check on line is or not
         if ((mRGBCenter.color != mParam.e_color_other) || (mRGBLeft.color != mParam.e_color_other) || (mRGBRight.color != mParam.e_color_other))
             lLastOnLineTime = System.currentTimeMillis();
         long diff_time = System.currentTimeMillis() - lLastOnLineTime;
@@ -92,7 +99,15 @@ public class LineFollower {
             // return error
             return e_rtn.FailTrackLineTimeOut;
         }
-        return 1;
+        //check color sensor changed
+        long color_diff_time = System.currentTimeMillis() - lColorChangeTime;
+        if(color_diff_time > 1000){
+            // print log
+            Log.i(TAG, String.format("lineFollowingStatus: Sensor is not update 1 secs = (%d)", color_diff_time));
+            // return error
+            return e_rtn.FailSensorNonUpdate;
+        }
+        return e_rtn.Pass;
     }
 
     public int lineFollowingBehavior() {
@@ -101,7 +116,6 @@ public class LineFollower {
         }
         return mParam.e_behavior_unchanged;
     }
-
 
     public float[] lineTrackingVelocity() {
         float[] vel = new float[2]; //{vx, vw}

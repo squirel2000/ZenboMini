@@ -557,6 +557,7 @@ public class RobotMotionService extends Service implements SensorEventListener {
             SensorData[e_Sensor.Color_RR] = event.values[6];
             SensorData[e_Sensor.Color_RG] = event.values[7];
             SensorData[e_Sensor.Color_RB] = event.values[8];
+            mMotionAPI.onColorSensorChanged(1);
         }
         mMotionAPI.onSensorChanged(SensorData);
     }

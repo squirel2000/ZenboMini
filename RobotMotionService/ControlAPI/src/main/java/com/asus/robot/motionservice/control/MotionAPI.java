@@ -996,11 +996,11 @@ public class MotionAPI implements SensorListener {
                 // check safety
                 result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL, 0.0f);
                 Log.i(TAG, String.format("mSafetyManager.checkSafety result: %d, avoid = %d", result, avoidanceMode));
-                if ( result >= e_rtn.Initial ){
-                    // check line following error
-                    result = mLineFollower.lineFollowingStatus();
-                }
-                if (result < e_rtn.Initial || behavior == mLineFollower.mParam.e_behavior_stop) {
+
+                // check line following error
+                if ( result >= e_rtn.Initial ) result = mLineFollower.lineFollowingStatus();
+
+                if ( result < e_rtn.Initial || behavior == mLineFollower.mParam.e_behavior_stop ) {
                     bLineFollowingFlag = false;
                     StopBridge(e_MotorNo.AllWheel, 0.5f);
                     break;
@@ -1008,9 +1008,7 @@ public class MotionAPI implements SensorListener {
                 Thread.sleep(10);
             }
             StopBridge(e_MotorNo.AllWheel, 0.5f);
-        } catch (RemoteException e) {
-            e.printStackTrace();
-        } catch (InterruptedException e) {
+        } catch (RemoteException | InterruptedException e) {
             e.printStackTrace();
         }
         Log.i(TAG, String.format("Terminate startLineFollower, result: %d", result));
@@ -1287,6 +1285,11 @@ public class MotionAPI implements SensorListener {
     @Override
     public void onCollisionDetected(int collisionMode) {
         BumpingStatus = collisionMode;
+    }
+
+    @Override
+    public void onColorSensorChanged(int result){
+        mLineFollower.colorSensorChanged();
     }
 
     private int checkNeckStatus(int status, int executedTime) {
