@@ -1288,7 +1288,7 @@ public class MotionAPI implements SensorListener {
     }
 
     @Override
-    public void onColorSensorChanged(int result){
+    public void onColorSensorChanged(){
         mLineFollower.colorSensorChanged();
     }
 

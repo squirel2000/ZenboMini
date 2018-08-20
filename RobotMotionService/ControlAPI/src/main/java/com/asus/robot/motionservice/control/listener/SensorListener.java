@@ -25,7 +25,6 @@ public interface SensorListener {
 
     /**
      * Called when color sensor
-     * @param result
      */
-    void onColorSensorChanged(int result);
+    void onColorSensorChanged();
 }
