@@ -65,7 +65,7 @@ public class LineFollower {
         float b = 0.0f;
     }
 
-    public void initLineFlower() {
+    public void initLineFollower() {
         mRGBCenter.label = mParam.e_center;
         mRGBLeft.label = mParam.e_left;
         mRGBRight.label = mParam.e_right;

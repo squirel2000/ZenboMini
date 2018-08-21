@@ -965,7 +965,7 @@ public class MotionAPI implements SensorListener {
         bLineFollowingFlag = true;
         int result = e_rtn.Pass;
         // initialize line follower
-        mLineFollower.initLineFlower();
+        mLineFollower.initLineFollower();
         Log.i(TAG, String.format("Start startLineFollower, log odometry odom_x, odom_y, odom_theta = %.3f, %.3f, %.3f", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]));
         try {
             while (bLineFollowingFlag) {
