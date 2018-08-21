@@ -414,7 +414,7 @@ public class MotionAPI implements SensorListener {
         Log.i(TAG, String.format("relMoveToBridge Odometry before action(%.3f, %.3f, %.3f)", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], Math.toDegrees(SensorData[e_Sensor.Odometry_Theta])));
         int result = e_rtn.Initial;
         short Volume = 1, Index = 0;
-        float dist = (float) Math.sqrt(relX*relX+relY*relY);
+        float dist = (float) Math.sqrt(relX * relX + relY * relY);
         // clear over current, temperature, and load flag
         clearProtection(false, true);
         float[] targetPose = {relX, relY, relTheta};
@@ -466,7 +466,7 @@ public class MotionAPI implements SensorListener {
     public int basePosCtrlBridge(float X, float Y, float Theta, float Time, int AvoidMode) throws RemoteException {
         Log.i(TAG, String.format("basePosCtrlBridge(%.3f, %.3f, %.3f, %.3f, %d) Odometry before action(%.3f, %.3f, %.3f)", X, Y, Theta, Time, AvoidMode, SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], Math.toDegrees(SensorData[e_Sensor.Odometry_Theta])));
         int result = e_rtn.Initial;
-        float dist = (float) Math.sqrt(X*X+Y*Y);
+        float dist = (float) Math.sqrt(X * X + Y * Y);
         // clear over current, temperature, and load flag
         clearProtection(false, true);
 
@@ -479,7 +479,7 @@ public class MotionAPI implements SensorListener {
                 if (result == e_rtn.Trapping || result == e_rtn.Bumping)
                     Stop(e_MotorNo.All, 0.5f);
             } else if (StatusData[e_Status.ExceedVelBound] > 0)
-                    result = e_rtn.ExceedVelBound;
+                result = e_rtn.ExceedVelBound;
         } else {
             result = e_rtn.FailSendCmdData;
         }
@@ -773,8 +773,6 @@ public class MotionAPI implements SensorListener {
 
         Stop(e_MotorNo.All, 0.1f);
         mTrackFollowUser.initFollowUser(SensorData);
-
-        BumpingStatus = e_BumpingStatus.Nothing;
         followUserSafetyFlag = true;
         setAvoidanceMode(e_AvoidMode.ByPass);
         clearProtection(true, true);    // Clear protection OCP, OLP and OTP flags of motors at both neck and base.
@@ -850,15 +848,15 @@ public class MotionAPI implements SensorListener {
 
     public int initFollowObjectBridge() {
         float Vmax = 0.3f, Amax = 0.3f;
+
         return initFollowObjectBridge(Vmax, Amax);
     }
 
     public int initFollowObjectBridge(float Vmax, float Amax) {
         Stop(e_MotorNo.All, 0.1f);
         mFollowObject.initFollowObject(Vmax, Amax, SensorData);
-
-        BumpingStatus = e_BumpingStatus.Nothing;
         clearProtection(true, true);    // Clear protection OCP, OLP and OTP flags of motors at both neck and base.
+
         return e_rtn.Pass;
     }
 
@@ -948,7 +946,6 @@ public class MotionAPI implements SensorListener {
     }
 
 
-
     /**
      * Given the black line, control robot to follow the line
      *
@@ -957,6 +954,8 @@ public class MotionAPI implements SensorListener {
      */
 
     public int startLineFollowerBridge(int avoidanceMode) {
+        clearProtection(true, true);
+
         return startLineFollower(avoidanceMode);
     }
 
@@ -965,7 +964,7 @@ public class MotionAPI implements SensorListener {
         bLineFollowingFlag = true;
         int result = e_rtn.Pass;
         // initialize line follower
-        mLineFollower.initLineFlower();
+        mLineFollower.initLineFollower();
         Log.i(TAG, String.format("Start startLineFollower, log odometry odom_x, odom_y, odom_theta = %.3f, %.3f, %.3f", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]));
         try {
             while (bLineFollowingFlag) {
@@ -973,15 +972,15 @@ public class MotionAPI implements SensorListener {
                 mLineFollower.updateAllSensors(SensorData);
                 // check behavior
                 int behavior = mLineFollower.lineFollowingBehavior();
-                if (behavior > 0 ) {
+                if (behavior > 0) {
                     //special behavior
-                    if (behavior == mLineFollower.mParam.e_behavior_left_turn){
+                    if (behavior == mLineFollower.mParam.e_behavior_left_turn) {
                         relMoveToBridge(0.06f, 0.0f, (float) Math.toRadians(90), avoidanceMode); //rotation 90
                         result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode); // go straight
-                    } else if (behavior == mLineFollower.mParam.e_behavior_right_turn){
+                    } else if (behavior == mLineFollower.mParam.e_behavior_right_turn) {
                         relMoveToBridge(0.06f, 0.0f, (float) Math.toRadians(-90), avoidanceMode); //rotation -90
                         result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode); // go straight
-                    } else if (behavior == mLineFollower.mParam.e_behavior_u_turn){
+                    } else if (behavior == mLineFollower.mParam.e_behavior_u_turn) {
                         relMoveToBridge(0.0f, 0.0f, (float) Math.toRadians(180), avoidanceMode); //rotation 180
                         result = relMoveToBridge(0.15f, 0.0f, 0.0f, avoidanceMode); // go straight
                     } else if (behavior == mLineFollower.mParam.e_behavior_go_straight) result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode);
@@ -998,9 +997,9 @@ public class MotionAPI implements SensorListener {
                 Log.i(TAG, String.format("mSafetyManager.checkSafety result: %d, avoid = %d", result, avoidanceMode));
 
                 // check line following error
-                if ( result >= e_rtn.Initial ) result = mLineFollower.lineFollowingStatus();
+                if (result >= e_rtn.Initial) result = mLineFollower.lineFollowingStatus();
 
-                if ( result < e_rtn.Initial || behavior == mLineFollower.mParam.e_behavior_stop ) {
+                if (result < e_rtn.Initial || behavior == mLineFollower.mParam.e_behavior_stop) {
                     bLineFollowingFlag = false;
                     StopBridge(e_MotorNo.AllWheel, 0.5f);
                     break;
@@ -1012,6 +1011,7 @@ public class MotionAPI implements SensorListener {
             e.printStackTrace();
         }
         Log.i(TAG, String.format("Terminate startLineFollower, result: %d", result));
+
         return result;
     }
 
@@ -1288,8 +1288,12 @@ public class MotionAPI implements SensorListener {
     }
 
     @Override
-    public void onColorSensorChanged(){
+    public void onColorSensorChanged() {
         mLineFollower.colorSensorChanged();
+    }
+
+    public int getBumpingStatus() {
+        return BumpingStatus;
     }
 
     private int checkNeckStatus(int status, int executedTime) {

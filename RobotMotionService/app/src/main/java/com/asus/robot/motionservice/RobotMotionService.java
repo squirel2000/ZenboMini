@@ -321,13 +321,14 @@ public class RobotMotionService extends Service implements SensorEventListener {
         @Override
         public void reportDetectionStatus(int detectionStatus) throws RemoteException {
             // Log.d(TAG, "Detection Status: " + detectionStatus);
-            mMotionAPI.onCollisionDetected(detectionStatus);
+            if (mMotionAPI.getBumpingStatus() == e_BumpingStatus.Nothing)
+                mMotionAPI.onCollisionDetected(detectionStatus);
             switch (detectionStatus) {
                 case e_BumpingStatus.Trapping:
-                    Log.i(TAG, String.format("Detection Status: Trapping!"));
+                    Log.i(TAG, "Detection Status: Trapping!");
                     break;
                 case e_BumpingStatus.Bumping:
-                    Log.i(TAG, String.format("Detection Status: Bumping!"));
+                    Log.i(TAG, "Detection Status: Bumping!");
                     break;
                 case e_BumpingStatus.Nothing:
                     // Log.i(TAG, String.format("Detection Status: Nothing!"));
