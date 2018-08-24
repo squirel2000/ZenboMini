@@ -413,26 +413,26 @@ public class LineFollower {
         float [] vel_vx = {0.0f, 0.2f};
         // control parameters: vz
         float vz_threshold = 0.0f;
-        float vz_xb = 0.6f;
+        float vz_xb = 0.55f;
         float vz_ya = vel_vz[0] / vel_vz[1];
         // control parameters: vz ratio
         float vz_ratio_xa = 0.20f;
         float vz_ratio_xb = 0.25f;
         float vz_ratio_xc = 0.30f;
-        float vz_ratio_xd = 0.50f;
+        float vz_ratio_xd = 0.40f;
         float vz_ratio_ya = 4.0f;
-        float vz_ratio_yb = 3.0f;
+        float vz_ratio_yb = 2.0f;
         float vz_ratio_yc = 1.0f;
         // control parameters: vx
         float vx_threshold = 0.0f;
         float vx_accl_upper = 0.003f;
-        float vx_xb = 0.6f;
+        float vx_xb = 0.55f;
         float vx_yb = vel_vx[0] / vel_vx[1];
         // control parameters: vx ratio
         float vx_ratio_xa = 0.20f;
         float vx_ratio_xb = 0.25f;
         float vx_ratio_xc = 0.30f;
-        float vx_ratio_xd = 0.50f;
+        float vx_ratio_xd = 0.40f;
         float vx_ratio_ya = 0.05f;
         float vx_ratio_yb = 0.6f;
         float vx_ratio_yc = 1.0f;
@@ -440,6 +440,6 @@ public class LineFollower {
         float vx_recovery = -0.03f;
         //PD-Control parameter
         float kp = 1.0f;
-        float kd = 0.4f;
+        float kd = 0.25f;
     }
 }
