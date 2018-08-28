@@ -3,6 +3,7 @@ package com.asus.robotmotionclient;
 import android.Manifest;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
@@ -18,12 +19,12 @@ import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.Toolbar;
 import android.util.Log;
 import android.view.InputDevice;
-import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.WindowManager;
 import android.view.animation.AnimationUtils;
+import android.widget.Toast;
 
 import com.asus.android.robot.RobotControlCallback;
 import com.asus.android.robot.RobotControlManager;
@@ -36,6 +37,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
      * Log messages identifier
      */
     private static final String TAG = MainActivity.class.getSimpleName();
+    private static final String SERVICE_PACKAGE = "com.asus.robot.motionservice";
 
     private static final int REQUEST_READ_EXTERNAL_PERMISSION = 1;
     private String[] permissions = new String[]{
@@ -110,12 +112,19 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         // automatically handle clicks on the Home/Up button, so long
         // as you specify a parent activity in AndroidManifest.xml.
         int id = item.getItemId();
-
         //noinspection SimplifiableIfStatement
-        if (id == R.id.action_settings) {
-            return true;
+        try {
+            if (id == R.id.serviceVersionName) {
+                PackageInfo mPackageInfo = this.getPackageManager().getPackageInfo(SERVICE_PACKAGE, PackageManager.GET_CONFIGURATIONS);
+                Toast.makeText(getApplicationContext(), mPackageInfo.versionName, Toast.LENGTH_SHORT).show();
+            }
+            if (id == R.id.clientVersionName) {
+                PackageInfo mPackageInfo = this.getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_CONFIGURATIONS);
+                Toast.makeText(getApplicationContext(), mPackageInfo.versionName, Toast.LENGTH_SHORT).show();
+            }
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
         }
-
         return super.onOptionsItemSelected(item);
     }
 
