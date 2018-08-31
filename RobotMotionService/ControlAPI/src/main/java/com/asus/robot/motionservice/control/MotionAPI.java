@@ -968,29 +968,39 @@ public class MotionAPI implements SensorListener {
         Log.i(TAG, String.format("Start startLineFollower, log odometry odom_x, odom_y, odom_theta = %.3f, %.3f, %.3f", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]));
         try {
             while (bLineFollowingFlag) {
-                // compute hsl and gray for each sensor
-                mLineFollower.updateAllSensors(SensorData);
-                // check behavior
-                int behavior = mLineFollower.lineFollowingBehavior();
-                if (behavior > 0) {
-                    //special behavior
-                    if (behavior == mLineFollower.mParam.e_behavior_left_turn) {
-                        relMoveToBridge(0.06f, 0.0f, (float) Math.toRadians(90), avoidanceMode); //rotation 90
-                        result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode); // go straight
-                    } else if (behavior == mLineFollower.mParam.e_behavior_right_turn) {
-                        relMoveToBridge(0.06f, 0.0f, (float) Math.toRadians(-90), avoidanceMode); //rotation -90
-                        result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode); // go straight
-                    } else if (behavior == mLineFollower.mParam.e_behavior_u_turn) {
-                        relMoveToBridge(0.0f, 0.0f, (float) Math.toRadians(180), avoidanceMode); //rotation 180
-                        result = relMoveToBridge(0.15f, 0.0f, 0.0f, avoidanceMode); // go straight
-                    } else if (behavior == mLineFollower.mParam.e_behavior_go_straight) result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode);
-                } else {
-                    // behavior lineTracking
-                    // change speed
-                    mLineFollower.behaviorChangeSpeed(behavior);
-                    // lineTrackingVelocity
-                    float[] vel = mLineFollower.lineTrackingVelocity();
-                    setTaskSpaceVelBridge(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.025f, avoidanceMode);
+                // check color sensor on changed
+                if (mLineFollower.bColorChangeFlag) {
+                    mLineFollower.bColorChangeFlag = false;
+                    // compute hsl and gray for each sensor
+                    mLineFollower.updateAllSensors(SensorData);
+                    // check behavior
+                    int behavior = mLineFollower.lineFollowingBehavior();
+                    if (behavior > 0) {
+                        //special behavior
+                        if (behavior == mLineFollower.mParam.e_behavior_left_turn) {
+                            relMoveToBridge(0.06f, 0.0f, (float) Math.toRadians(90), avoidanceMode); //rotation 90
+                            result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode); // go straight
+                        } else if (behavior == mLineFollower.mParam.e_behavior_right_turn) {
+                            relMoveToBridge(0.06f, 0.0f, (float) Math.toRadians(-90), avoidanceMode); //rotation -90
+                            result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode); // go straight
+                        } else if (behavior == mLineFollower.mParam.e_behavior_u_turn) {
+                            relMoveToBridge(0.0f, 0.0f, (float) Math.toRadians(180), avoidanceMode); //rotation 180
+                            result = relMoveToBridge(0.06f, 0.0f, 0.0f, avoidanceMode); // go straight
+                            result = relMoveToBridge(0.06f, 0.0f, 0.0f, avoidanceMode); // go straight
+                        } else if (behavior == mLineFollower.mParam.e_behavior_go_straight)
+                            result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode);
+                        } else if (behavior == mLineFollower.mParam.e_behavior_stop) {
+                    } else {
+                        // behavior lineTracking
+                        // change speed
+                        mLineFollower.behaviorChangeSpeed(behavior);
+                        // lineTrackingVelocity
+                        float[] vel = mLineFollower.lineTrackingVelocity();
+                        setTaskSpaceVelBridge(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.025f, avoidanceMode);
+                    }
+                    if (behavior == mLineFollower.mParam.e_behavior_stop) {
+                        break;
+                    }
                 }
                 // check safety
                 result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL, 0.0f);
@@ -998,14 +1008,12 @@ public class MotionAPI implements SensorListener {
 
                 // check line following error
                 if (result >= e_rtn.Initial) result = mLineFollower.lineFollowingStatus();
-
-                if (result < e_rtn.Initial || behavior == mLineFollower.mParam.e_behavior_stop) {
-                    bLineFollowingFlag = false;
-                    StopBridge(e_MotorNo.AllWheel, 0.5f);
+                if (result < e_rtn.Initial) {
                     break;
                 }
                 Thread.sleep(10);
             }
+            bLineFollowingFlag = false;
             StopBridge(e_MotorNo.AllWheel, 0.5f);
         } catch (RemoteException | InterruptedException e) {
             e.printStackTrace();

@@ -53,7 +53,8 @@ public class LineFollower {
     private RGBSensor mRGBLeft = new LineFollower.RGBSensor();
     private RGBSensor mRGBRight = new LineFollower.RGBSensor();
     private long lColorChangeTime = System.currentTimeMillis();
-    
+    public boolean bColorChangeFlag = false;
+
     public static class RGBSensor {
         // Center, Left, Right
         int label = 0;
@@ -69,6 +70,7 @@ public class LineFollower {
         mRGBCenter.label = mParam.e_center;
         mRGBLeft.label = mParam.e_left;
         mRGBRight.label = mParam.e_right;
+        bColorChangeFlag = false;
         lColorChangeTime = System.currentTimeMillis();
         lLastOnLineTime = System.currentTimeMillis();
         lLastColorTime = System.currentTimeMillis();
@@ -86,6 +88,7 @@ public class LineFollower {
 
     public void colorSensorChanged() {
         lColorChangeTime = System.currentTimeMillis();
+        bColorChangeFlag = true;
     }
 
     public int lineFollowingStatus() {
@@ -350,25 +353,15 @@ public class LineFollower {
             String color_tmp = "";
             for (int i = 0; i < RGB_temp.size(); i++)
                 color_tmp = color_tmp + RGB_temp.get(i);
-            if (color_tmp.equals("323"))
-                behavior = mParam.e_behavior_right_turn;
-            else if (color_tmp.equals("313"))
-                behavior = mParam.e_behavior_left_turn;
-            else if (color_tmp.equals("232"))
-                behavior = mParam.e_behavior_u_turn;
-            else if (color_tmp.equals("212"))
-                behavior = mParam.e_behavior_stop;
-            else if (color_tmp.equals("121"))
-                behavior = mParam.e_behavior_go_straight;
-            else if (color_tmp.equals("131"))
-                behavior = mParam.e_behavior_speed_up;
-            else if (color_tmp.equals("213"))
-                behavior = mParam.e_behavior_speed_down;
-            else if (color_tmp.equals("312"))
-                behavior = mParam.e_behavior_speed_normal;
-            else if (color_tmp.equals("123")){
-                behavior = mParam.e_behavior_stop;
-            }
+            if (color_tmp.equals("323")) behavior = mParam.e_behavior_right_turn;
+            else if (color_tmp.equals("313")) behavior = mParam.e_behavior_left_turn;
+            else if (color_tmp.equals("232")) behavior = mParam.e_behavior_u_turn;
+            else if (color_tmp.equals("212")) behavior = mParam.e_behavior_stop;
+            else if (color_tmp.equals("121")) behavior = mParam.e_behavior_go_straight;
+            else if (color_tmp.equals("131")) behavior = mParam.e_behavior_speed_up;
+            else if (color_tmp.equals("213")) behavior = mParam.e_behavior_speed_down;
+            else if (color_tmp.equals("312")) behavior = mParam.e_behavior_speed_normal;
+            else if (color_tmp.equals("123")) behavior = mParam.e_behavior_stop;
             Log.i(TAG, String.format("decideBehavior: RGB_temp size = %d, color_tmp = %s, behavior = %d", RGB_temp.size(), color_tmp, behavior));
             RGB_temp.clear();
         }
@@ -413,7 +406,7 @@ public class LineFollower {
         float [] vel_vx = {0.0f, 0.2f};
         // control parameters: vz
         float vz_threshold = 0.0f;
-        float vz_xb = 0.55f;
+        float vz_xb = 0.65f;
         float vz_ya = vel_vz[0] / vel_vz[1];
         // control parameters: vz ratio
         float vz_ratio_xa = 0.20f;
