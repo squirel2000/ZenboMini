@@ -54,6 +54,8 @@ public class Calibration_Frag extends Fragment{
     private String BehaviorInfo = "";
 
     private int color_count = 0;
+    private long lCalOnClickTime = System.currentTimeMillis();
+    private int cal_count = 0;
 
     LineFollower.RGBSensor mRGBCenter;
     LineFollower.RGBSensor mRGBLeft;
@@ -163,29 +165,41 @@ public class Calibration_Frag extends Fragment{
     private View.OnClickListener BtnCalOnClick = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
-            Log.i(TAG, String.format("CalLFOnClick"));
-            new AlertDialog.Builder(getActivity(), R.style.DialogStyle)
-                    .setTitle("Calibration on Click!")
-                    .setMessage("Do you want calibrate RGB sensors")
-                    .setNegativeButton("Yes", new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            try {
-                                mService.calibrationLineFollower(color_count);
-                                Log.i(TAG, String.format("mService.calibrationLineFollower"));
-                                Log.i(TAG, String.format("color_count = "+color_count));
-                                mHandlerSensor.postDelayed(calRunnable, 100);
-                            } catch (RemoteException e) {
-                                e.printStackTrace();
+            Log.i(TAG, String.format("CalLFOnClick : %d",cal_count));
+            if (cal_count == 0) {
+                cal_count++;
+                lCalOnClickTime = System.currentTimeMillis();
+            } else {
+                if (System.currentTimeMillis() - lCalOnClickTime <= 1000) {
+                    cal_count++;
+                } else {
+                    cal_count = 0;
+                }
+            }
+            if (cal_count >= 7){
+                new AlertDialog.Builder(getActivity(), R.style.DialogStyle)
+                        .setTitle("Calibration on Click!")
+                        .setMessage("Do you want calibrate RGB sensors")
+                        .setNegativeButton("Yes", new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                try {
+                                    mService.calibrationLineFollower(color_count);
+                                    Log.i(TAG, String.format("mService.calibrationLineFollower"));
+                                    Log.i(TAG, String.format("color_count = " + color_count));
+                                    mHandlerSensor.postDelayed(calRunnable, 100);
+                                } catch (RemoteException e) {
+                                    e.printStackTrace();
+                                }
                             }
-                        }
-                    })
-                    .setPositiveButton("Cancel", new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            //TODO nothing
-                        }
-                    }).show();
+                        })
+                        .setPositiveButton("Cancel", new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                //TODO nothing
+                            }
+                        }).show();
+            }
         }
     };
 

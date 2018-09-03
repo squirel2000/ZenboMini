@@ -406,7 +406,7 @@ public class LineFollower {
         float [] vel_vx = {0.0f, 0.2f};
         // control parameters: vz
         float vz_threshold = 0.0f;
-        float vz_xb = 0.65f;
+        float vz_xb = 0.6f;
         float vz_ya = vel_vz[0] / vel_vz[1];
         // control parameters: vz ratio
         float vz_ratio_xa = 0.20f;
@@ -419,7 +419,7 @@ public class LineFollower {
         // control parameters: vx
         float vx_threshold = 0.0f;
         float vx_accl_upper = 0.003f;
-        float vx_xb = 0.55f;
+        float vx_xb = 0.6f;
         float vx_yb = vel_vx[0] / vel_vx[1];
         // control parameters: vx ratio
         float vx_ratio_xa = 0.20f;
