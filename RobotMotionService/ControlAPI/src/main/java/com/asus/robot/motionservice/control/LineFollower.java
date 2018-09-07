@@ -2,6 +2,7 @@ package com.asus.robot.motionservice.control;
 
 import android.util.Log;
 
+import com.asus.robot.motionservice.control.Class.RobotSpec;
 import com.asus.robot.motionservice.control.constant.e_MCUIndex;
 import com.asus.robot.motionservice.control.constant.e_Sensor;
 import com.asus.robot.motionservice.control.constant.e_rtn;
@@ -96,9 +97,9 @@ public class LineFollower {
         if ((mRGBCenter.color != mParam.e_color_other) || (mRGBLeft.color != mParam.e_color_other) || (mRGBRight.color != mParam.e_color_other))
             lLastOnLineTime = System.currentTimeMillis();
         long diff_time = System.currentTimeMillis() - lLastOnLineTime;
-        if (diff_time > 3000) {
+        if (diff_time > 4000) {
             // print log
-            Log.i(TAG, String.format("lineFollowingStatus: timeout, cannot find tracking line over 3 secs = (%d)", diff_time));
+            Log.i(TAG, String.format("lineFollowingStatus: timeout, cannot find tracking line over 4 secs = (%d)", diff_time));
             // return error
             return e_rtn.FailTrackLineTimeOut;
         }
@@ -158,7 +159,7 @@ public class LineFollower {
                         * fBehaviorVxRatio;
                 float vz = mParam.vel_vz[mParam.e_max] * generateVz(fError, mParam.vz_threshold, mParam.vz_xb, mParam.vz_ya)
                         * generateVxRatio(avg_pr_pl, mParam.vz_ratio_xa, mParam.vz_ratio_xb, mParam.vz_ratio_xc, mParam.vz_ratio_xd, mParam.vz_ratio_ya, mParam.vz_ratio_yb, mParam.vz_ratio_yc);
-                fCtrlVel[mParam.e_vx] = mMotionUtil.Bound(vx, fCtrlVel[mParam.e_vx] - Float.MAX_VALUE, fCtrlVel[mParam.e_vx] + mParam.vx_accl_upper);
+                fCtrlVel[mParam.e_vx] = mMotionUtil.Bound(vx, fCtrlVel[mParam.e_vx] - (RobotSpec.Amax*0.025f), fCtrlVel[mParam.e_vx] + mParam.vx_accl_upper);
                 fCtrlVel[mParam.e_vz] = mMotionUtil.Bound(vz, fCtrlVel[mParam.e_vz] - Float.MAX_VALUE, fCtrlVel[mParam.e_vz] + Float.MAX_VALUE);
                 // print log
                 Log.i(TAG, String.format("lineTrackingVelocity: odom_x, odom_y, odom_theta, bRecovery, vx, vz, nor_gray_r, nor_gray_l, fError, avg_pr_pl, sampling_rate, fBehaviorVxRatio, fColorVxRatio, color_center, color_left, color_right, DropIR_Rate_C60, DropIR_Dist_C60, DropIR_Rate_L60, DropIR_Dist_L60, DropIR_Rate_R60, DropIR_Dist_R60 = %.3f, %.3f, %.3f, %b, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %d, %d, %d, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta], bRecovery, fCtrlVel[mParam.e_vx], fCtrlVel[mParam.e_vz], nor_gray_r, nor_gray_l, fError, avg_pr_pl, sampling_rate, fBehaviorVxRatio, fColorVxRatio, mRGBCenter.color, mRGBLeft.color, mRGBRight.color, SensorData[e_Sensor.DropIR_Rate_C60], SensorData[e_Sensor.DropIR_Dist_C60], SensorData[e_Sensor.DropIR_Rate_L60], SensorData[e_Sensor.DropIR_Dist_L60], SensorData[e_Sensor.DropIR_Rate_R60], SensorData[e_Sensor.DropIR_Dist_R60]));
@@ -405,8 +406,8 @@ public class LineFollower {
         float [] vel_vz = {0.0f, 0.85f};
         float [] vel_vx = {0.0f, 0.2f};
         // control parameters: vz
-        float vz_threshold = 0.0f;
-        float vz_xb = 0.6f;
+        float vz_threshold = 0.15f;
+        float vz_xb = 0.77f;
         float vz_ya = vel_vz[0] / vel_vz[1];
         // control parameters: vz ratio
         float vz_ratio_xa = 0.20f;
@@ -417,9 +418,9 @@ public class LineFollower {
         float vz_ratio_yb = 2.0f;
         float vz_ratio_yc = 1.0f;
         // control parameters: vx
-        float vx_threshold = 0.0f;
+        float vx_threshold = 0.15f;
         float vx_accl_upper = 0.003f;
-        float vx_xb = 0.6f;
+        float vx_xb = 0.77f;
         float vx_yb = vel_vx[0] / vel_vx[1];
         // control parameters: vx ratio
         float vx_ratio_xa = 0.20f;
@@ -433,6 +434,6 @@ public class LineFollower {
         float vx_recovery = -0.03f;
         //PD-Control parameter
         float kp = 1.0f;
-        float kd = 0.25f;
+        float kd = 0.15f;
     }
 }

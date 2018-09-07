@@ -216,6 +216,7 @@ public class Calibration_Frag extends Fragment{
                 @Override
                 public void run() {
                     try {
+                        mService.resetOdometry(0f, 0f, 0f);
                         int result = mService.startLineFollower(0);
                         msgs = String.format("result = %d",result);
                         mHandlerSensor.postDelayed(updateMSG, 100);

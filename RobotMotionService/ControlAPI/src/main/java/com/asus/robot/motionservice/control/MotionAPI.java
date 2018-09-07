@@ -977,11 +977,13 @@ public class MotionAPI implements SensorListener {
                     int behavior = mLineFollower.lineFollowingBehavior();
                     if (behavior > 0) {
                         //special behavior
+                        // change speed
+                        mLineFollower.behaviorChangeSpeed(behavior);
                         if (behavior == mLineFollower.mParam.e_behavior_left_turn) {
-                            relMoveToBridge(0.06f, 0.0f, (float) Math.toRadians(90), avoidanceMode); //rotation 90
+                            relMoveToBridge(0.02f, 0.0f, (float) Math.toRadians(90), avoidanceMode); //rotation 90
                             result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode); // go straight
                         } else if (behavior == mLineFollower.mParam.e_behavior_right_turn) {
-                            relMoveToBridge(0.06f, 0.0f, (float) Math.toRadians(-90), avoidanceMode); //rotation -90
+                            relMoveToBridge(0.02f, 0.0f, (float) Math.toRadians(-90), avoidanceMode); //rotation -90
                             result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode); // go straight
                         } else if (behavior == mLineFollower.mParam.e_behavior_u_turn) {
                             relMoveToBridge(0.0f, 0.0f, (float) Math.toRadians(180), avoidanceMode); //rotation 180
@@ -992,20 +994,20 @@ public class MotionAPI implements SensorListener {
                         } else if (behavior == mLineFollower.mParam.e_behavior_stop) {
                     } else {
                         // behavior lineTracking
-                        // change speed
-                        mLineFollower.behaviorChangeSpeed(behavior);
                         // lineTrackingVelocity
                         float[] vel = mLineFollower.lineTrackingVelocity();
-                        setTaskSpaceVelBridge(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.025f, avoidanceMode);
+                        //result = -1 ,send command fail
+                        result = setTaskSpaceVelBridge(vel[mLineFollower.mParam.e_vx], vel[mLineFollower.mParam.e_vz], 0.025f, avoidanceMode);
                     }
                     if (behavior == mLineFollower.mParam.e_behavior_stop) {
                         break;
                     }
                 }
                 // check safety
-                result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL, 0.0f);
-                Log.i(TAG, String.format("mSafetyManager.checkSafety result: %d, avoid = %d", result, avoidanceMode));
-
+                if(result >= e_rtn.Initial) {
+                    result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL, 0.0f);
+                    Log.i(TAG, String.format("mSafetyManager.checkSafety result: %d, avoid = %d", result, avoidanceMode));
+                }
                 // check line following error
                 if (result >= e_rtn.Initial) result = mLineFollower.lineFollowingStatus();
                 if (result < e_rtn.Initial) {
