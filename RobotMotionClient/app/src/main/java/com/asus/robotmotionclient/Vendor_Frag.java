@@ -303,7 +303,6 @@ public class Vendor_Frag extends Fragment {
 
 
     // QTR Test
-    private static float[] targetPoseA, targetPoseB;
 
     private View.OnClickListener mBtnQTRStopOnClick = new View.OnClickListener() {
         @Override
@@ -326,15 +325,9 @@ public class Vendor_Frag extends Fragment {
         }
     };
 
-
     private View.OnClickListener mBtnQTRTestOnClick = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
-//            try {
-//                mService.enableDataScienceService(false);
-//            } catch (RemoteException e) {
-//                e.printStackTrace();
-//            }
             QTRNeckProcess();
             QTRBaseProcess();
         }
@@ -374,7 +367,6 @@ public class Vendor_Frag extends Fragment {
         }).start();
     }
 
-    private int AvoidMode = 1;
 
     private void QTRBaseProcess() {
         new Thread(new Runnable() {
@@ -416,6 +408,68 @@ public class Vendor_Frag extends Fragment {
         }).start();
     }
 
+
+    private boolean bLineFollowFlag = false;
+
+    private View.OnClickListener mBtnLineFollowStopOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View view) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    bLineFollowFlag = false;
+                    try {
+                        mService.stopLineFollower();
+                    } catch (RemoteException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }).start();
+        }
+    };
+
+    private View.OnClickListener mBtnLineFollowTestOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View view) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    Log.i(TAG, String.format("StartLineFollowTestOnClick()"));
+                    commands = "mService.startLineFollower";
+                    msgs = "waiting result";
+                    mHandlerSensor.postDelayed(updateMSG, 100);
+                    mHandlerSensor.postDelayed(updateCommand, 100);
+                    int iLineFollowCycle = Integer.parseInt(mEdt_LineFollowCycle.getText().toString());
+                    int iCycle = 0;
+                    bLineFollowFlag = true;
+
+                    while (bLineFollowFlag && iCycle < iLineFollowCycle) {
+                        try {
+                            mService.resetOdometry(0f, 0f, 0f);
+                            int result = mService.startLineFollower(0);
+                            msgs = String.format("Line Follow (%d / %d) w/ result = %d", iCycle, iLineFollowCycle, result);
+                            mHandlerSensor.postDelayed(updateMSG, 100);
+                            Log.i(TAG, msgs);
+
+                            // Turn around 180 deg, move forward cross the tap and prepare for the next cycle
+                            mService.relMoveTo(0, 0, (float) Math.toRadians(180), 0, 0);
+                            Thread.sleep(500);
+                            mService.relMoveTo(0.10f, 0, 0, 0, 0);
+                            Thread.sleep(500);
+                            iCycle++;
+                        } catch (RemoteException e) {
+                            e.printStackTrace();
+                        } catch (InterruptedException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                    Log.i(TAG, String.format("FinishLineFollowTestOnClick()"));
+                }
+            }).start();
+        }
+    };
+
+
     private void findView() {
         // Sensor information, callback result and command information
         mTxtStatusUpdate = (TextView) mVendorView.findViewById(R.id.txtStatusUpdate);
@@ -454,6 +508,14 @@ public class Vendor_Frag extends Fragment {
         mBtnQTRTest = (ImageButton) mVendorView.findViewById(R.id.btnQTRTest);
         mBtnQTRStop = (ImageButton) mVendorView.findViewById(R.id.btnQTRNeckStop);
 
+        // Line Follow
+        mBtnLineFollowStop = (ImageButton) mVendorView.findViewById(R.id.btnLineFollowStop);
+        mCB_LineFollowDrop = (CheckBox) mVendorView.findViewById(R.id.CB_LineFollowDrop);
+        mEdt_LineFollowCycle = (EditText) mVendorView.findViewById(R.id.edt_LineFollowCycle);
+        mEdt_LineFollowDist = (EditText) mVendorView.findViewById(R.id.edt_LineFollowDist);
+        mEdt_LineFollowTime = (EditText) mVendorView.findViewById(R.id.edt_LineFollowTime);
+        mBtnLineFollowTest = (ImageButton) mVendorView.findViewById(R.id.btnLineFollowTest);
+
     }
 
     private void setButtonOnClick() {
@@ -466,6 +528,9 @@ public class Vendor_Frag extends Fragment {
         mBtnQTRStop.setOnClickListener(mBtnQTRStopOnClick);
         mBtnQTRTest.setOnClickListener(mBtnQTRTestOnClick);
 
+        // Line Follow
+        mBtnLineFollowStop.setOnClickListener(mBtnLineFollowStopOnClick);
+        mBtnLineFollowTest.setOnClickListener(mBtnLineFollowTestOnClick);
     }
 
     private TextView mTxtStatusUpdate, mTxtCommandInfo;
@@ -480,4 +545,8 @@ public class Vendor_Frag extends Fragment {
     private EditText mEdt_QTRNeckCycle, mEdt_QTRPitch0, mEdt_QTRPitch1, mEdt_QTRNeckTime;
     private EditText mEdt_QTRBaseCycle, mEdt_QTRBaseVel0, mEdt_QTRBaseVel1, mEdt_QTRBaseTime;
     private ImageButton mBtnQTRStop, mBtnQTRTest;
+    // Line Follow
+    private CheckBox mCB_LineFollowDrop;
+    private EditText mEdt_LineFollowCycle, mEdt_LineFollowDist, mEdt_LineFollowTime;
+    private ImageButton mBtnLineFollowStop, mBtnLineFollowTest;
 }

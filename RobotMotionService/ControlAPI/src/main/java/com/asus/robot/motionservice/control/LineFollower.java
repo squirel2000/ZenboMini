@@ -137,8 +137,14 @@ public class LineFollower {
         if (bRecovery == true) {
             fCtrlVel[mParam.e_vx] = mParam.vx_recovery;
             fCtrlVel[mParam.e_vz] = 0.0f;
-            // print log (nor_gray_r, nor_gray_l, avg_pr_pl, sampling_rate = 0.0f)
-            Log.i(TAG, String.format("lineTrackingVelocity: odom_x, odom_y, odom_theta, bRecovery, vx, vz, nor_gray_r, nor_gray_l, fError, avg_pr_pl, sampling_rate, fBehaviorVxRatio, fColorVxRatio, color_center, color_left, color_right, DropIR_Rate_C60, DropIR_Dist_C60, DropIR_Rate_L60, DropIR_Dist_L60, DropIR_Rate_R60, DropIR_Dist_R60 = %.3f, %.3f, %.3f, %b, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %d, %d, %d, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta], bRecovery, fCtrlVel[mParam.e_vx], fCtrlVel[mParam.e_vz], 0.0f, 0.0f, fError, 0.0f, 0.0f, fBehaviorVxRatio, fColorVxRatio, mRGBCenter.color, mRGBLeft.color, mRGBRight.color, SensorData[e_Sensor.DropIR_Rate_C60], SensorData[e_Sensor.DropIR_Dist_C60], SensorData[e_Sensor.DropIR_Rate_L60], SensorData[e_Sensor.DropIR_Dist_L60], SensorData[e_Sensor.DropIR_Rate_R60], SensorData[e_Sensor.DropIR_Dist_R60]));
+            // print log (nor_gray_r, nor_gray_l, avg_pr_pl, sampling_time = 0.0f)
+            Log.i(TAG, String.format("lineTrackingVelocity: " +
+                    "%.3f, %.3f, %.3f, %b, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %d, %d, %d, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f",
+                    SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta],
+                    bRecovery, fCtrlVel[mParam.e_vx], fCtrlVel[mParam.e_vz], 0.0f, 0.0f, fError, 0.0f, 0.0f,
+                    fBehaviorVxRatio, fColorVxRatio, mRGBCenter.color, mRGBLeft.color, mRGBRight.color,
+                    SensorData[e_Sensor.DropIR_Rate_C60], SensorData[e_Sensor.DropIR_Dist_C60], SensorData[e_Sensor.DropIR_Rate_L60], SensorData[e_Sensor.DropIR_Dist_L60], SensorData[e_Sensor.DropIR_Rate_R60], SensorData[e_Sensor.DropIR_Dist_R60],
+                    SensorData[e_Sensor.RefSpeed_LeftWheel], SensorData[e_Sensor.RefSpeed_RightWheel]));
         } else {
             if (mRGBLeft.changed == true || mRGBRight.changed == true) {
 
@@ -146,12 +152,12 @@ public class LineFollower {
                 float nor_gray_r = mRGBRight.gray / 255.0f;
                 float avg_pr_pl = 0.5f * (nor_gray_r + nor_gray_l);
                 long current_time = System.currentTimeMillis();
-                float sampling_rate = (current_time - lLastControlTime)/1000.0f;
+                float sampling_time = (current_time - lLastControlTime)/1000.0f;
 
                 fError = nor_gray_r - nor_gray_l; //P
                 fErrorDot = fError - fLastError; //D
                 fLastError = fError;
-                fError = mParam.kp * fError + (mParam.kd * fErrorDot / sampling_rate); //PD
+                fError = mParam.kp * fError + (mParam.kd * fErrorDot / sampling_time); //PD
                 lLastControlTime = System.currentTimeMillis();
 
                 float vx = mParam.vel_vx[mParam.e_max] * generateVx(fError, mParam.vx_threshold, mParam.vx_xb, mParam.vx_yb)
@@ -162,7 +168,13 @@ public class LineFollower {
                 fCtrlVel[mParam.e_vx] = mMotionUtil.Bound(vx, fCtrlVel[mParam.e_vx] - (RobotSpec.Amax*0.025f), fCtrlVel[mParam.e_vx] + mParam.vx_accl_upper);
                 fCtrlVel[mParam.e_vz] = mMotionUtil.Bound(vz, fCtrlVel[mParam.e_vz] - Float.MAX_VALUE, fCtrlVel[mParam.e_vz] + Float.MAX_VALUE);
                 // print log
-                Log.i(TAG, String.format("lineTrackingVelocity: odom_x, odom_y, odom_theta, bRecovery, vx, vz, nor_gray_r, nor_gray_l, fError, avg_pr_pl, sampling_rate, fBehaviorVxRatio, fColorVxRatio, color_center, color_left, color_right, DropIR_Rate_C60, DropIR_Dist_C60, DropIR_Rate_L60, DropIR_Dist_L60, DropIR_Rate_R60, DropIR_Dist_R60 = %.3f, %.3f, %.3f, %b, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %d, %d, %d, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta], bRecovery, fCtrlVel[mParam.e_vx], fCtrlVel[mParam.e_vz], nor_gray_r, nor_gray_l, fError, avg_pr_pl, sampling_rate, fBehaviorVxRatio, fColorVxRatio, mRGBCenter.color, mRGBLeft.color, mRGBRight.color, SensorData[e_Sensor.DropIR_Rate_C60], SensorData[e_Sensor.DropIR_Dist_C60], SensorData[e_Sensor.DropIR_Rate_L60], SensorData[e_Sensor.DropIR_Dist_L60], SensorData[e_Sensor.DropIR_Rate_R60], SensorData[e_Sensor.DropIR_Dist_R60]));
+                Log.i(TAG, String.format("lineTrackingVelocity: " +
+                        "%.3f, %.3f, %.3f, %b, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %d, %d, %d, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f",
+                        SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta],
+                        bRecovery, fCtrlVel[mParam.e_vx], fCtrlVel[mParam.e_vz], nor_gray_r, nor_gray_l, fError, avg_pr_pl, sampling_time,
+                        fBehaviorVxRatio, fColorVxRatio, mRGBCenter.color, mRGBLeft.color, mRGBRight.color,
+                        SensorData[e_Sensor.DropIR_Rate_C60], SensorData[e_Sensor.DropIR_Dist_C60], SensorData[e_Sensor.DropIR_Rate_L60], SensorData[e_Sensor.DropIR_Dist_L60], SensorData[e_Sensor.DropIR_Rate_R60], SensorData[e_Sensor.DropIR_Dist_R60],
+                        SensorData[e_Sensor.RefSpeed_LeftWheel], SensorData[e_Sensor.RefSpeed_RightWheel]));
             }
         }
         vel[mParam.e_vx] = fCtrlVel[mParam.e_vx];

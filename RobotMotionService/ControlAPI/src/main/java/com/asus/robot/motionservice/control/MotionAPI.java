@@ -1013,7 +1013,7 @@ public class MotionAPI implements SensorListener {
                 if (result < e_rtn.Initial) {
                     break;
                 }
-                Thread.sleep(10);
+                Thread.sleep(5);
             }
             bLineFollowingFlag = false;
             StopBridge(e_MotorNo.AllWheel, 0.5f);

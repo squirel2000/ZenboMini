@@ -61,17 +61,17 @@
                 android:textSize="@dimen/text_size"
                 android:text="(m) "
                 android:layout_gravity="center_vertical"/>
-    
+
             <ImageButton
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/up_right"
                 android:id="@+id/btnMETestCW"
-                android:layout_weight="1" />
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
+                android:src="@drawable/up_right"/>
     
             <ImageButton
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
                 android:src="@drawable/up_left"
                 android:id="@+id/btnMETestCCW"
                 android:layout_weight="1" />
@@ -85,8 +85,8 @@
                 android:paddingLeft="20dp"/>
     
             <ImageButton
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
                 android:src="@drawable/antidrop"
                 android:id="@+id/btnAntiDrop_Q"
                 android:layout_gravity="center_vertical"
@@ -105,7 +105,7 @@
             <ImageButton
                 android:id="@+id/btnQTRNeckStop"
                 android:layout_width="50dp"
-                android:layout_height="50dp"
+                android:layout_height="45dp"
                 android:padding="1.0dp"
                 android:src="@drawable/qtr_stop"
                 android:layout_weight="1"/>
@@ -274,6 +274,94 @@
                 android:layout_weight="1"/>
 
         </LinearLayout>
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingLeft="20dp"
+            android:paddingRight="20dp">
+
+            <ImageButton
+                android:id="@+id/btnLineFollowStop"
+                android:layout_width="10dp"
+                android:layout_height="45dp"
+                android:padding="1.0dp"
+                android:src="@drawable/qtr_stop"
+                android:layout_weight="1"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="@dimen/text_size"
+                android:text="LineFollow"
+                android:layout_weight="1"/>
+
+            <CheckBox
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/CB_LineFollowDrop"
+                android:checked="true"
+                android:scaleX="1.20"
+                android:scaleY="1.20"
+                android:layout_weight="1"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="@dimen/text_size"
+                android:text="Cyc:"
+                android:layout_weight="1"/>
+
+            <EditText
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/edt_LineFollowCycle"
+                android:inputType="numberDecimal"
+                android:text="12"
+                android:layout_weight="1"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="@dimen/text_size"
+                android:text="Dist:"
+                android:layout_weight="1"/>
+
+            <EditText
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/edt_LineFollowDist"
+                android:inputType="numberDecimal|numberSigned"
+                android:text="2.0"
+                android:layout_weight="1"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="@dimen/text_size"
+                android:text=" T:"
+                android:layout_weight="1"/>
+
+            <EditText
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/edt_LineFollowTime"
+                android:inputType="numberDecimal|numberSigned"
+                android:text="20"
+                android:layout_weight="1"/>
+
+            <ImageButton
+                android:layout_width="10dp"
+                android:layout_height="50dp"
+                android:src="@drawable/qtr_test"
+                android:id="@+id/btnLineFollowTest"
+                android:padding="3dp"
+                android:layout_weight="1"/>
+
+        </LinearLayout>
+
 
         <TableRow
             android:layout_width="match_parent"
