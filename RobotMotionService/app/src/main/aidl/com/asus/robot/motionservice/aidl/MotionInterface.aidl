@@ -1,7 +1,12 @@
 // MotionInterface.aidl
 package com.asus.robot.motionservice.aidl;
 
+import com.asus.robot.motionservice.aidl.ICallBack;
+
 interface MotionInterface {
+
+     void registerCallback(ICallBack cb);
+     void unregisterCallback(ICallBack cb);
 
      int Stop(in int motorNo, in float stopTime);
      int ctrlNeckJoint(in float yawAngle, in float yawTime, in float pitchAngle, in float pitchTime);

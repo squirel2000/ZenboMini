@@ -17,6 +17,7 @@ import com.asus.robot.motionservice.control.constant.e_AvoidMode;
 
 import com.asus.robot.motionservice.RobotMotionService;
 import com.asus.robot.motionservice.aidl.MotionInterface;
+import com.asus.robot.motionservice.aidl.ICallBack;
 
 import android.provider.Settings;
 import android.database.ContentObserver;
@@ -52,8 +53,8 @@ public class MotionInterfaceBinder extends MotionInterface.Stub {
             neckCtrlPitchSpeedMax = CONST_DEGREE_TO_RADIAN*140, neckCtrlPitchSpeedMin = CONST_DEGREE_TO_RADIAN*14,
             baseMoveSpeedMax = 0.3f, baseMoveSpeedMin = 0.1f,
             baseMoveSpeedMaxWithoutIR = 0.6f, baseMoveSpeedMinWithoutIR = 0.1f,
-            baseRotateSpeedMax = CONST_DEGREE_TO_RADIAN*200, baseRotateSpeedMin = CONST_DEGREE_TO_RADIAN*54,
-            baseRotateSpeedMaxWithoutIR = CONST_DEGREE_TO_RADIAN*270, baseRotateSpeedMinWithoutIR = CONST_DEGREE_TO_RADIAN*54,
+            baseRotateSpeedMax = CONST_DEGREE_TO_RADIAN*200, baseRotateSpeedMin = CONST_DEGREE_TO_RADIAN*30,
+			baseRotateSpeedMaxWithoutIR = CONST_DEGREE_TO_RADIAN*270, baseRotateSpeedMinWithoutIR = CONST_DEGREE_TO_RADIAN*30,
             neckCtrlYawLeftMax = CONST_DEGREE_TO_RADIAN*45, neckCtrlYawRightMax = -CONST_DEGREE_TO_RADIAN*45, // No Yaw axis
             neckCtrlPitchUpMax = CONST_DEGREE_TO_RADIAN*50, neckCtrlPitchDownMax = -CONST_DEGREE_TO_RADIAN*10;
     public int neckCtrlSpeedLevelNum = 9, baseSpeedLevelNum = 2, baseSpeedLevelNumWithoutIR = 5;
@@ -199,6 +200,26 @@ public class MotionInterfaceBinder extends MotionInterface.Stub {
     }
 
     /**
+	 * Add a CallBack
+	 */
+	@Override
+    public void registerCallback(ICallBack cb) {
+
+        Log.i(TAG, "Check -- registerCallback(ICallBack cb)");
+               
+    }
+
+	/**
+	 * Remove a CallBack
+	 */		
+    @Override
+    public void unregisterCallback(ICallBack cb) {
+
+        Log.i(TAG, "Check -- unregisterCallback(ICallBack cb)");
+               
+    }
+		
+	/**
      * Stop the motor absolutely according to the MotorNo
      *
      * @param motorNo defined in "e_MotorNo"
