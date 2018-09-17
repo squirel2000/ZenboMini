@@ -444,7 +444,7 @@ public class LineFollower {
         int MinLastColorTime = 1000;
         // velocity boundary
         float [] vel_vz = {0.0f, 0.85f};
-        float [] vel_vx = {0.0f, 0.3f};
+        float [] vel_vx = {0.0f, 0.2f};
         // control parameters: vz
         float vz_threshold = 0.15f;
         float vz_xb = 0.82f;
