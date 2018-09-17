@@ -454,8 +454,10 @@ public class Vendor_Frag extends Fragment {
                             // Turn around 180 deg, move forward cross the tap and prepare for the next cycle
                             mService.relMoveTo(0, 0, (float) Math.toRadians(180), 0, 0);
                             Thread.sleep(500);
+                            mService.relMoveTo(0.04f, 0, 0, 0, 0);
+                            Thread.sleep(100);
                             mService.relMoveTo(0.10f, 0, 0, 0, 0);
-                            Thread.sleep(500);
+                            Thread.sleep(400);
                             iCycle++;
                         } catch (RemoteException e) {
                             e.printStackTrace();

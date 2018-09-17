@@ -56,6 +56,7 @@ public class Calibration_Frag extends Fragment{
     private int color_count = 0;
     private long lCalOnClickTime = System.currentTimeMillis();
     private int cal_count = 0;
+    private int start_count = 0;
 
     LineFollower.RGBSensor mRGBCenter;
     LineFollower.RGBSensor mRGBLeft;
@@ -151,11 +152,14 @@ public class Calibration_Frag extends Fragment{
     private View.OnClickListener BtnInitLFOnClick = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
+            Log.i(TAG, String.format("BtnInitLFOnClick()"));
+            msgs = "Get the parameter of color sensors calibration ";
+            commands = "InitLFOnClick";
+            mHandlerSensor.postDelayed(updateMSG, 100);
+            mHandlerSensor.postDelayed(updateCommand, 100);
             new Thread(new Runnable() {
                 @Override
                 public void run() {
-                    commands = "InitLFOnClick";
-                    mHandlerSensor.postDelayed(updateCommand, 100);
                     mHandlerCheck.postDelayed(initRunnable, 1000);
                 }
             }).start();
@@ -203,11 +207,35 @@ public class Calibration_Frag extends Fragment{
         }
     };
 
+    private View.OnClickListener BtnTestStartOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View view) {
+            Log.i(TAG, String.format("StartLineFollowTestOnClick()"));
+            start_count = 0;
+            msgs = "Press bt Start to Start the test : " + String.format("%d",start_count);
+            commands = "StartLineFollowTestOnClick";
+            mHandlerSensor.postDelayed(updateMSG, 100);
+            mHandlerSensor.postDelayed(updateCommand, 100);
+        }
+    };
+
+    private View.OnClickListener BtnTestStopOnClick = new View.OnClickListener() {
+        @Override
+        public void onClick(View view) {
+            Log.i(TAG, String.format("FinishLineFollowTestOnClick()"));
+            msgs = "Please collect logs";
+            commands = "FinishLineFollowTestOnClick";
+            mHandlerSensor.postDelayed(updateMSG, 100);
+            mHandlerSensor.postDelayed(updateCommand, 100);
+        }
+    };
+
     private View.OnClickListener BtnStartFLOnClick = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
             Log.i(TAG, String.format("StartFLOnClick"));
-            commands = "mService.startLineFollower";
+            start_count++;
+            commands = "mService.startLineFollower : "+ String.format("%d",start_count);
             msgs = "waiting result";
             mHandlerSensor.postDelayed(updateMSG, 100);
             mHandlerSensor.postDelayed(updateCommand, 100);
@@ -412,7 +440,7 @@ public class Calibration_Frag extends Fragment{
     };
 
 
-    private Button mBtnStartFL, mBtnStopFL, mBtInitLF, mBtCalibration;
+    private Button mBtnStartFL, mBtnStopFL, mBtInitLF, mBtCalibration, mBtTestStart, mBtTestStop ;
 
     private TextView mTxtCenterRGBInfo, mTxtLeftRGBInfo,mTxtRightRGBInfo ,mTxtRInfo ,mTxtGInfo ,mTxtBInfo ,mTxtBehaviorInfo, mTxtInitInfo, mTxCalInfo, mTxtStatusUpdate, mTxtCommandInfo;
 
@@ -420,7 +448,9 @@ public class Calibration_Frag extends Fragment{
         mBtnStartFL = (Button) mCalibrationView.findViewById(R.id.startLineFollowing);
         mBtnStopFL = (Button) mCalibrationView.findViewById(R.id.stopLineFollowing);
         mBtInitLF = (Button) mCalibrationView.findViewById(R.id.initLineFollowing);
-        mBtCalibration =(Button) mCalibrationView.findViewById(R.id.calibrationLineFollowing);
+        mBtCalibration = (Button) mCalibrationView.findViewById(R.id.calibrationLineFollowing);
+        mBtTestStart = (Button) mCalibrationView.findViewById(R.id.btTestStart);
+        mBtTestStop = (Button) mCalibrationView.findViewById(R.id.btTestStop);
         mTxtStatusUpdate = (TextView) mCalibrationView.findViewById(R.id.txtStatusUpdate);
         mTxtCommandInfo = (TextView) mCalibrationView.findViewById(R.id.txtCommandInfo);
         mTxtCenterRGBInfo = (TextView) mCalibrationView.findViewById(R.id.Center_RGBinfo);
@@ -438,6 +468,8 @@ public class Calibration_Frag extends Fragment{
         mBtnStartFL.setOnClickListener(BtnStartFLOnClick);
         mBtnStopFL.setOnClickListener(BtnStopFLOnClick);
         mBtInitLF.setOnClickListener(BtnInitLFOnClick);
+        mBtTestStart.setOnClickListener(BtnTestStartOnClick);
+        mBtTestStop.setOnClickListener(BtnTestStopOnClick);
         mBtCalibration.setOnClickListener(BtnCalOnClick);
     }
 }
