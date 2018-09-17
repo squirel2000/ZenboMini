@@ -15,7 +15,8 @@ public class e_Status {
     public final static int DropIRFlag = 7;
     public final static int DockingStatus = 8;
     public final static int PathPlanningStatus = 9;     // Smooth path buffer flag
-    public final static int ExceedVelBound = 10;    // Base position control flag
+    public final static int ExceedVelBound = 10;        // Base position control flag
+    public final static int PeripheralErrorFlag = 11;   // devices error flag
 
     // dropIR flag
 //    public final static int DropIR_Flag_L45 = 0x01;

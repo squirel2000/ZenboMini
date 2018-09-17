@@ -20,7 +20,7 @@ public class StatusParser {
     /**
      * size of each status ID
      */
-    private final static int BASIC_SENSOR_SIZE = 14;
+    private final static int BASIC_SENSOR_SIZE = 15;
 
     private final static int FIRMWARE_VERSION_SIZE = 4;
 
