@@ -365,7 +365,6 @@ public class MotionAPI implements SensorListener {
         float AccTime = 0.5f;     // Add the argument of acceleration interval, if want to use default, fill 0.2 sec.
 
         clearProtection(true, false);
-        int result = sendCommand(ctrlNeckVel(yawVel, AccTime, pitchVel, AccTime));
 //        if (result >= e_rtn.Pass) {
 //            result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CONTRL_NECK);
 //
@@ -374,24 +373,27 @@ public class MotionAPI implements SensorListener {
 //            }
 //            Log.i(TAG, String.format("ctrlNeckVelBridge:  result = %d", result));
 //        }
-        return result;
+        return ctrlNeckVel(yawVel, AccTime, pitchVel, AccTime);
     }
 
-    private String ctrlNeckVel(float mYawVel, float mYawTime, float mPitchVel, float mPitchTime) {
+    private int ctrlNeckVel(float mYawVel, float mYawTime, float mPitchVel, float mPitchTime) {
 
         // Stop if the angle in yaw or pitch is out of the mechanical limitation. Note that due to control accuracy, 0.5 degree is added
         if ((SensorData[e_Sensor.NeckYawEnc] >= (RobotSpec.maxYawAngle - Math.toRadians(0.5f)) && mYawVel > 0) || (SensorData[e_Sensor.NeckYawEnc] <= (RobotSpec.minYawAngle + Math.toRadians(0.5f)) && mYawVel < 0)) {
             VelYaw = 0;     // if ( YawAngle>= RobotSpec.maxYawAngle ) but mYawVel <0, the neck should be rotated
             Log.i(TAG, String.format("ctrlNeckVel unreasonable: mYawVel(%.3f), VelYaw(%.3f), NeckYawEnc(%.3f), maxYawAngle(%.3f)", mYawVel, VelYaw, SensorData[e_Sensor.NeckYawEnc], RobotSpec.maxYawAngle));
+
+            return e_rtn.FailOutOfBounds;
         } else
             VelYaw = MotionUtil.Bound(mYawVel, -RobotSpec.maxYawVel, RobotSpec.maxYawVel);
 
         if ((SensorData[e_Sensor.NeckPitchEnc] >= (RobotSpec.maxPitchAngle - Math.toRadians(0.5f)) && mPitchVel > 0) || (SensorData[e_Sensor.NeckPitchEnc] <= (RobotSpec.minPitchAngle + Math.toRadians(0.5f)) && mPitchVel < 0)) {
             VelPitch = 0;
             Log.i(TAG, String.format("ctrlNeckVel unreasonable: mPitchVel(%.3f), VelPitch(%.3f), NeckPitchEnc(%.3f), maxPitchAngle(%.3f)", mPitchVel, VelPitch, SensorData[e_Sensor.NeckPitchEnc], RobotSpec.maxPitchAngle));
+
+            return e_rtn.FailOutOfBounds;
         } else
             VelPitch = MotionUtil.Bound(mPitchVel, -RobotSpec.maxPitchVel, RobotSpec.maxPitchVel);
-
 
         Log.i(TAG, String.format("ctrlNeckVel (mYawVel, mPitchVel) = (%.3f, %.3f) ; (VelYaw, VelPitch) = (%.3f, %.3f); Enc = (%.3f, %.3f), Time = (%.3f, %.3f)", mYawVel, mPitchVel, VelYaw, VelPitch, SensorData[e_Sensor.NeckYawEnc], SensorData[e_Sensor.NeckPitchEnc], mYawTime, mPitchTime));
 
@@ -399,7 +401,7 @@ public class MotionAPI implements SensorListener {
         short[] CmdData = {(short) (Math.toDegrees(VelYaw) * MCU_UNIT_DEG), (short) (Math.toDegrees(VelPitch) * MCU_UNIT_DEG), (short) (mYawTime * MCU_UNIT_MSEC), (short) (mPitchTime * MCU_UNIT_MSEC)};
         Log.i(TAG, String.format("ctrlNeckVel (VelYaw, VelPitch, YawTime, PitchTime) = %d, %d, %d, %d (0.1deg/sec, msec)", CmdData[0], CmdData[1], CmdData[2], CmdData[3]));
 
-        return MotionUtil.cmdBytesToHex(e_CmdID.NeckVelCtrl, CmdData);
+        return sendCommand(MotionUtil.cmdBytesToHex(e_CmdID.NeckVelCtrl, CmdData));
     }
 
     /**
@@ -991,7 +993,7 @@ public class MotionAPI implements SensorListener {
                             result = relMoveToBridge(0.06f, 0.0f, 0.0f, avoidanceMode); // go straight
                         } else if (behavior == mLineFollower.mParam.e_behavior_go_straight)
                             result = relMoveToBridge(0.1f, 0.0f, 0.0f, avoidanceMode);
-                        } else if (behavior == mLineFollower.mParam.e_behavior_stop) {
+                    } else if (behavior == mLineFollower.mParam.e_behavior_stop) {
                     } else {
                         // behavior lineTracking
                         // lineTrackingVelocity
@@ -1004,7 +1006,7 @@ public class MotionAPI implements SensorListener {
                     }
                 }
                 // check safety
-                if(result >= e_rtn.Initial) {
+                if (result >= e_rtn.Initial) {
                     result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.CTRL_BASE_VEL, 0.0f);
                     Log.i(TAG, String.format("mSafetyManager.checkSafety result: %d, avoid = %d", result, avoidanceMode));
                 }
