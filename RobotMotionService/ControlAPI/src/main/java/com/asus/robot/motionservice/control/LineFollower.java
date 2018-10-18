@@ -3,9 +3,9 @@ package com.asus.robot.motionservice.control;
 import android.util.Log;
 
 import com.asus.robot.motionservice.control.Class.RobotSpec;
-import com.asus.robot.motionservice.control.constant.e_MCUIndex;
 import com.asus.robot.motionservice.control.constant.e_Sensor;
 import com.asus.robot.motionservice.control.constant.e_rtn;
+import com.asus.robot.motionservice.control.constant.e_Status;
 
 import java.util.ArrayList;
 
@@ -18,6 +18,7 @@ public class LineFollower {
     private final String TAG = this.getClass().getSimpleName();
 
     private float[] SensorData;
+    private int[] StatusData;
 
     public ParamLineTracking mParam = new ParamLineTracking();
 
@@ -94,7 +95,8 @@ public class LineFollower {
         bColorChangeFlag = true;
     }
 
-    public int lineFollowingStatus() {
+    public int lineFollowingStatus(int[] StatusData) {
+        this.StatusData = StatusData;
         //check on line is or not
         if ((mRGBCenter.color != mParam.e_color_other) || (mRGBLeft.color != mParam.e_color_other) || (mRGBRight.color != mParam.e_color_other))
             lLastOnLineTime = System.currentTimeMillis();
@@ -104,6 +106,11 @@ public class LineFollower {
             Log.i(TAG, String.format("lineFollowingStatus: timeout, cannot find tracking line over 4 secs = (%d)", diff_time));
             // return error
             return e_rtn.FailTrackLineTimeOut;
+        }
+        // check device error flag(rgb sensors error flag)
+        if(( StatusData[e_Status.PeripheralErrorFlag] & (e_Status.Color_Sensor_FC | e_Status.Color_Sensor_FL |e_Status.Color_Sensor_FR)) != 0 ){
+            Log.i(TAG, String.format("lineFollowingStatus: PeripheralErrorFlag = %d", StatusData[e_Status.PeripheralErrorFlag]));
+            return e_rtn.FailSensorNonUpdate;
         }
         //check color sensor changed
         long color_diff_time = System.currentTimeMillis() - lColorChangeTime;
