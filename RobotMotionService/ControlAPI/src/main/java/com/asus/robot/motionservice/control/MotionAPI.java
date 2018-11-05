@@ -1011,7 +1011,7 @@ public class MotionAPI implements SensorListener {
                     Log.i(TAG, String.format("mSafetyManager.checkSafety result: %d, avoid = %d", result, avoidanceMode));
                 }
                 // check line following error
-                if (result >= e_rtn.Initial) result = mLineFollower.lineFollowingStatus();
+                if (result >= e_rtn.Initial) result = mLineFollower.lineFollowingStatus(StatusData);
                 if (result < e_rtn.Initial) {
                     break;
                 }

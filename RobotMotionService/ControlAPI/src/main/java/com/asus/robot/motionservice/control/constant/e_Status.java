@@ -49,6 +49,11 @@ public class e_Status {
     public final static int OT_Wheel_L = 0x04;
     public final static int OT_Wheel_R = 0x08;
 
+    //ColorSensors Error (Peripheral Error)
+    public final static int Color_Sensor_FC= 0x80;
+    public final static int Color_Sensor_FL = 0x40;
+    public final static int Color_Sensor_FR = 0x20;
+
     // PathPlanning Status
     public final static int TimeOut = 0x07; // bit0~bit2 00000111
 }
