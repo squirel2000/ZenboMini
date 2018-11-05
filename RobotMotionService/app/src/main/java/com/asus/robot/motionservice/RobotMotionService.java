@@ -14,8 +14,6 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
-import android.net.Uri;
-import android.os.BatteryManager;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.RemoteException;
@@ -35,6 +33,10 @@ import com.asus.robot.motionservice.control.constant.e_Sensor;
 import com.asus.robot.motionservice.control.constant.e_rtn;
 
 import java.lang.ref.WeakReference;
+
+import android.os.BatteryManager;
+import android.content.BroadcastReceiver;
+import android.net.Uri;
 
 /**
  * Created by Justin_Liang on 2018/5/8.
@@ -64,12 +66,12 @@ public class RobotMotionService extends Service implements SensorEventListener {
     public MotionAPI getMotionAPI() {
         return mMotionAPI;
     }
-
+	
     /**
-     * Motion Interface Binder for Robot Framework
+     *  Motion Interface Binder for Robot Framework 
      */
     private MotionInterfaceBinder motionInterfaceBinder = new MotionInterfaceBinder(this);
-
+	
     /**
      * Mobile neck remote control
      */
@@ -408,12 +410,18 @@ public class RobotMotionService extends Service implements SensorEventListener {
             mRobotControlManager.registerFeedbackPacketCallback(robotControlCallback);
             mSensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
             this.registerReceiver(this.batteryInfoReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+			
+		IntentFilter intentFilterKIDNAP = new IntentFilter();
+            intentFilterKIDNAP.addAction("android.asus.action.KIDNAP_LIFT_DETECTION");
+            intentFilterKIDNAP.addAction("android.asus.action.KIDNAP_DETECTION");
+            this.registerReceiver(this.kidnappingInfoReceiver, intentFilterKIDNAP);
+			
             initSensorManager();
             registerSensorManager();
             mMotionAPI = new MotionAPI(this.getApplicationContext(), mRobotControlManager);
             bindDataScienceService();
             checkSelfPermission();
-
+			
             motionInterfaceBinder.motionUri = Uri.parse(motionInterfaceBinder.MOTION_CONTENT_URI);
             getContentResolver().registerContentObserver(motionInterfaceBinder.motionUri, true, motionInterfaceBinder.motionContentObserver);
         } catch (Exception e) {
@@ -447,13 +455,70 @@ public class RobotMotionService extends Service implements SensorEventListener {
 
             Log.i(TAG, String.format("Battery status: %s %b, voltage: %d", acOrUSB, motionInterfaceBinder.ACFlag, voltage));
         }
+    };	
+
+    private BroadcastReceiver kidnappingInfoReceiver = new BroadcastReceiver(){
+        @Override
+        public void onReceive(Context ctxt, Intent intent) {
+
+            String kidnappingDetectionServiceAction = intent.getAction();
+            Log.i(TAG, String.format("kidnappingInfoReceiver: %s,", kidnappingDetectionServiceAction));
+
+            if (kidnappingDetectionServiceAction.compareTo("android.asus.action.KIDNAP_LIFT_DETECTION") == 0) {
+                Log.i(TAG, String.format("kidnappingInfoReceiver: Lift up Zenbo from the floor"));
+                motionInterfaceBinder.KidnappingFlag = true;
+                try {
+
+                    if (true == motionInterfaceBinder.PerformPredefinedActionFlag) {
+						
+                        getMotionAPI().controlSpecificActionStopBridge(true);
+						
+                    } else {
+						
+							if (true == motionInterfaceBinder.FollowObjectFlag) {
+
+								Log.i(TAG, String.format("kidnappingInfoReceiver: stopFollowObjectBridge()"));  
+								getMotionAPI().stopFollowObjectBridge();
+								
+							} 
+							else if (true == motionInterfaceBinder.StartLineFollowerFlag) {
+								
+                                Log.i(TAG, String.format("kidnappingInfoReceiver: stopLineFollowerBridge()"));
+								getMotionAPI().stopLineFollowerBridge();
+ 								
+							} 
+							else {
+
+							    Log.i(TAG, String.format("kidnappingInfoReceiver: StopBridge(int motorNo, float stopTime)"));
+								getMotionAPI().StopBridge(e_MotorNo.AllNeck ,(float) 0.2);
+								getMotionAPI().StopBridge(e_MotorNo.AllWheel , (float) 0.2);
+								
+							}					
+					
+                    }
+
+                } catch (RemoteException e) {
+                    Log.i(TAG, "RemoteException");
+                }
+				
+                motionInterfaceBinder.updateBaseWheelStatusInDB(true);
+            }
+
+            if (kidnappingDetectionServiceAction.compareTo("android.asus.action.KIDNAP_DETECTION") == 0) {
+                Log.i(TAG, String.format("kidnappingInfoReceiver: Put down Zenbo on the floor"));
+                motionInterfaceBinder.KidnappingFlag = false;
+            }
+
+        }
     };
 
+	
     @Override
     public void onDestroy() {
         super.onDestroy();
         mRobotControlManager.unregisterFeedbackPacketCallback(robotControlCallback);
         this.unregisterReceiver(this.batteryInfoReceiver);
+		this.unregisterReceiver(this.kidnappingInfoReceiver);
         mSensorManager.unregisterListener(this);
         unbindDataScienceService();
         getContentResolver().unregisterContentObserver(motionInterfaceBinder.motionContentObserver);
