@@ -165,7 +165,7 @@ public class MotionAPI implements SensorListener {
 
     public int ctrlNeckJointBridge(float yawAngle, float yawTime, float pitchAngle, float pitchTime) {
         Log.i(TAG, String.format("Neck before action(%.3f, %.3f)", Math.toDegrees(SensorData[e_Sensor.NeckYawEnc]), Math.toDegrees(SensorData[e_Sensor.NeckPitchEnc])));
-        Log.i(TAG, String.format("ctrlNeckJoint(yaw, pitch, yawTime, pitchTime) = (%3.3f, %3.3f, %3.3f, %3.3f)", Math.toDegrees(yawAngle), yawTime, Math.toDegrees(pitchAngle), pitchTime));
+        Log.i(TAG, String.format("ctrlNeckJoint(yaw, pitch, yawTime, pitchTime) = (%3.3f, %3.3f, %3.3f, %3.3f)", Math.toDegrees(yawAngle), Math.toDegrees(pitchAngle), yawTime, pitchTime));
         long startTimeStamp1 = System.currentTimeMillis();
         // clear over current, temperature, and load flag
         clearProtection(true, false);

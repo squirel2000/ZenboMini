@@ -276,6 +276,7 @@ public class Moderate_Frag extends Fragment {
                     msgs = "ctrlBaseVel is executed now";
                     getActivity().runOnUiThread(updateMSG);
                     int result = 0;
+                    isCycleStop = false;
                     while (!isCycleStop && curCycle < cycle) {
                         try {
                             Thread.sleep(100);
