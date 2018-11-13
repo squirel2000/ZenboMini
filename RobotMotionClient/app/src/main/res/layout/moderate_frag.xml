@@ -235,7 +235,7 @@
                 android:layout_height="wrap_content"
                 android:id="@+id/edt_ctrlBaseVelCycle"
                 android:inputType="numberDecimal"
-                android:text="100"
+                android:text="1"
                 android:layout_weight="1"/>
 
             <TextView
@@ -259,7 +259,7 @@
                 android:layout_height="wrap_content"
                 android:id="@+id/edtWz"
                 android:inputType="numberDecimal|numberSigned"
-                android:text="0.1"
+                android:text="0"
                 android:singleLine="true"
                 android:layout_weight="1"
                 android:textAlignment="center"/>
