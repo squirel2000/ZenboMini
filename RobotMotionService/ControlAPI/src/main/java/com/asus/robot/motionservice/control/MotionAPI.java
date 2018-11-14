@@ -243,9 +243,15 @@ public class MotionAPI implements SensorListener {
     private int ctrlBaseVel(float vx, float wz, float accTime, int AvoidMode) {      // { m/sec, rad/s }
         Log.i(TAG, String.format("ctrlBaseVelBridge = (%.3f, %.3f), AvoidMode = %d", vx, wz, AvoidMode));
 
-        if (Math.abs(vx) > RobotSpec.Vmax) vx = Math.signum(vx) * RobotSpec.Vmax;
-        if (Math.abs(wz) > RobotSpec.Vmax / RobotSpec.WHEELBASEBy2_m)
-            wz = Math.signum(wz) * RobotSpec.Vmax / RobotSpec.WHEELBASEBy2_m;
+        if (Math.abs(vx) > RobotSpec.Vmax) {
+//            vx = Math.signum(vx) * RobotSpec.Vmax;
+            Log.i(TAG, String.format("Warning! vx(%3.3f) is out of limitation(0.3 m/s)", vx));
+        }
+        if (Math.abs(wz) > RobotSpec.Vmax / RobotSpec.WHEELBASEBy2_m) {
+//            wz = Math.signum(wz) * RobotSpec.Vmax / RobotSpec.WHEELBASEBy2_m;
+            Log.i(TAG, String.format("Warning! wz(%3.3f) is out of limitation(5.4545 rad/s)", wz));
+        }
+
 
         return checkCtrlBaseVelSafety(vx, wz, accTime, AvoidMode);
     }
@@ -1421,15 +1427,10 @@ public class MotionAPI implements SensorListener {
                         sendRawDataBridge(CmdID, CmdData);
                     }
                 }
+                // Sleep 20 ms for making sure that the status is updated and clear after the command is sent.
+                Thread.sleep(20);
             }
-        } catch (RemoteException e) {
-            e.printStackTrace();
-        }
-
-        // Sleep 20 ms for making sure that the status is updated and clear after the command is sent.
-        try {
-            Thread.sleep(20);
-        } catch (InterruptedException e) {
+        } catch (RemoteException | InterruptedException e) {
             e.printStackTrace();
         }
     }
