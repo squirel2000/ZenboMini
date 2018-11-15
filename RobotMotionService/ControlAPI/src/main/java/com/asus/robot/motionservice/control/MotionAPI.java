@@ -632,7 +632,7 @@ public class MotionAPI implements SensorListener {
                 }
                 if (System.currentTimeMillis() - timeStamp1 > delay_B) {
                     if (StatusData[e_Status.ExceedVelBound] > 0 && Log_EVB) {
-                        Log.i(TAG, String.format("Specific Action is over Spec. !"));
+                        Log.i(TAG, "Specific Action is over Spec. !");
                     }
                     if (index_B > ActionArray_B.length - 1) {
                         stop_B = 1;
@@ -683,12 +683,12 @@ public class MotionAPI implements SensorListener {
                 }
             }
             // reset acceleration to default
-            Log.i(TAG, String.format("Reset default acceleration of neck"));
+            Log.i(TAG, "Reset default acceleration of neck");
             CmdData = new float[]{(float) Math.toRadians(250), (float) -Math.toRadians(250)};
             result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, (short) e_MotorNo.NeckYaw, e_MCUPara.Acceleration, CmdData));
-            CmdData = new float[]{RobotSpec.pitchAccMax, -RobotSpec.pitchAccMax};
+            CmdData = new float[]{(float) Math.toRadians(RobotSpec.pitchAccMax), -(float) Math.toRadians(RobotSpec.pitchAccMax)};
             result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, (short) e_MotorNo.NeckPitch, e_MCUPara.Acceleration, CmdData));
-            Log.i(TAG, String.format("Reset default acceleration of Base"));
+            Log.i(TAG, "Reset default acceleration of Base");
             CmdData = new float[]{RobotSpec.motorAccMax, -RobotSpec.motorAccMax};
             result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, e_MotorNo.Wheel_L, e_MCUPara.Acceleration, CmdData));
             result = sendCommand(setMCUPara(e_CmdID.ControllerLimit, e_MotorNo.Wheel_R, e_MCUPara.Acceleration, CmdData));

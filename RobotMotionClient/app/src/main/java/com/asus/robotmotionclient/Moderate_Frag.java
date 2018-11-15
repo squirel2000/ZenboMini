@@ -20,11 +20,11 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import com.asus.robot.motionservice.aidl.IMotionControl;
 import com.asus.robotmotionclient.constant.e_MotorNo;
 import com.asus.robotmotionclient.constant.e_Sensor;
 import com.asus.robotmotionclient.constant.e_Status;
 import com.asus.robotmotionclient.listener.ServiceConnectListener;
-import com.asus.robot.motionservice.aidl.IMotionControl;
 
 
 /**
@@ -259,7 +259,7 @@ public class Moderate_Frag extends Fragment {
                 AvoidModeCtrlBaseVel = 0;
         }
     };
-    private int curCycle = 0;
+
     private View.OnClickListener mBtnCtrlBaseVelocityOnClick = new View.OnClickListener() {
 
         @Override
@@ -276,6 +276,7 @@ public class Moderate_Frag extends Fragment {
                     msgs = "ctrlBaseVel is executed now";
                     getActivity().runOnUiThread(updateMSG);
                     int result = 0;
+                    int curCycle = 0;
                     isCycleStop = false;
                     while (!isCycleStop && curCycle < cycle) {
                         try {
@@ -302,7 +303,6 @@ public class Moderate_Frag extends Fragment {
                 @Override
                 public void run() {
                     isCycleStop = true;
-                    curCycle = 0;
                     try {
                         mService.Stop(e_MotorNo.AllWheel, 0.5f);
                     } catch (RemoteException e) {
