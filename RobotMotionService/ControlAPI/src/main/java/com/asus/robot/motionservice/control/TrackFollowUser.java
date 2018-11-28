@@ -59,8 +59,8 @@ public class TrackFollowUser {
     public void setVmaxAmax(float Vmax, float Amax) {
         this.Vmax = Vmax;
         this.Amax = Amax;
-        this.maxTaskSPD = new float[]{0.9f * Vmax, Vmax / RobotSpec.WHEELBASEBy2_m * 0.15f};  // Fix the max. rotational speed based on "RobotSpec.Vmax" instead of Vmax; 0.5f / RobotSpec.WHEELBASEBy2_m * 0.20f = 0.9315
-        this.maxTaskAcc = new float[]{1.0f * Amax, Amax / RobotSpec.WHEELBASEBy2_m * 1.00f};
+        this.maxTaskSPD = new float[]{0.95f * Vmax, Vmax / RobotSpec.WHEELBASEBy2_m * 0.20f};  // Fix the max. rotational speed based on "RobotSpec.Vmax" instead of Vmax; 0.5f / RobotSpec.WHEELBASEBy2_m * 0.20f = 0.9315
+        this.maxTaskAcc = new float[]{1.00f * Amax, Amax / RobotSpec.WHEELBASEBy2_m * 1.00f};
     }
 
 
@@ -334,7 +334,7 @@ public class TrackFollowUser {
 
     }
 
-    private final static float PERSON_DIST_TO_SLOW = 2.2f;
+    private final static float PERSON_DIST_TO_SLOW = 1.8f;
 
     private float maxLinearVelBound(float[] U_res, float relCVRadius, float[] oldBaseTaskSPD) {
         float localMaxVel, localMaxAcc, localMaxDec;
