@@ -23,7 +23,7 @@ public class TrackFollowUser {
     MotionUtil mMotionUtil = new MotionUtil();
     private float[] SensorData;
 
-    public final static float[] SonarUpperBound = {0.25f, 0.25f, 0.25f};
+    public final static float[] SonarUpperBound = {0.10f, 0.20f, 0.10f};  // Modified by TY
     private final static float DIST_DRIVE = 1.0f, DIST_STOP = 0.85f;    // = Dist_Threshold
     private final static int e_Yaw = 0, e_Pitch = 1, e_Wheel_L = 0, e_Wheel_R = 1, e_Task_Vel = 0, e_Task_Omega = 1;
 
@@ -117,7 +117,8 @@ public class TrackFollowUser {
         LastPitchVel = LastLinearVel = 0;
         this.SensorData = SensorData;
         setVmaxAmax(RobotSpec.Vmax, RobotSpec.Amax);
-        Log.i(TAG, String.format("initFollowUser(x, y, z) = (%.3f, %.3f, %.3f)", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]));
+        Log.i(TAG, String.format("initFollowUser(x, y, z) = (%.3f, %.3f, %.3f) w/ SonarBound: ",
+                SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]) + Arrays.toString(SonarUpperBound));
         absUserPose3D.setUserPose3D(SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], 0.0f, SensorData[e_Sensor.Odometry_Theta]);
     }
 
