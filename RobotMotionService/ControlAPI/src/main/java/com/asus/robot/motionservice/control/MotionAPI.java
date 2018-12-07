@@ -813,7 +813,8 @@ public class MotionAPI implements SensorListener {
         // Only execute while the SafetyFlag is true. If not, the coordinator should do something and execute initFollowUserBridge() first!
         if (followUserSafetyFlag) {
             result = mSafetyManager.checkSafety(SensorData, StatusData, BumpingStatus, e_SafetyManager.FOLLOW_USER, 0.0f);
-            if ((result <= e_rtn.OC_Neck_Yaw && result >= e_rtn.OL_All) || result == e_rtn.Trapping || result == e_rtn.Bumping) {      // If OCP, OLP, OTP or bumping is triggered, the process should be terminated and stopped
+            if ((result <= e_rtn.OC_Neck_Yaw && result >= e_rtn.OL_All) || result == e_rtn.Trapping || result == e_rtn.Bumping ||   // If OCP, OLP, OTP or bumping is triggered, the process should be terminated and stopped
+                    ( result <= e_rtn.FailDropIR_B60 && result >= e_rtn.FailDropIR_FRLC) ) {                                        // Cliff detection added on 2018/12/07
                 followUserSafetyFlag = false;
                 setTaskSpaceVel(0, 0, 0.1f, e_AvoidMode.Normal);
             } else {    // In following case, the robot can move or/and rotate
