@@ -2628,16 +2628,28 @@ public class MotionInterfaceBinder extends MotionInterface.Stub {
 		
 		Log.i(TAG, String.format("Start -- setAntiDroppingStatus(boolean enabled) enabled: %b ACFlag: %b", enabled, ACFlag));
 
-		int returnValue; 
+		int returnValue;
+                float [] CmdData = new float [2];
+		
 		if (enabled == true) {
 			
 			returnValue =  this.robotMotionService.getMotionAPI().enableAntiDroppingBridge((byte) 3, true);
 			updateAntiDroppingStatusInDB(true);
 			
+		    CmdData[0] = 0.3f;
+	    	    CmdData[1] = -0.3f;
+		    this.robotMotionService.getMotionAPI().setMotorVelocityBridge(e_MotorNo.Wheel_L, CmdData);
+		    this.robotMotionService.getMotionAPI().setMotorVelocityBridge(e_MotorNo.Wheel_R, CmdData);
+			
 		} else {
 			
 		    returnValue =  this.robotMotionService.getMotionAPI().enableAntiDroppingBridge((byte) 3, false);
 			updateAntiDroppingStatusInDB(false);
+			
+		    CmdData[0] = 0.6f;
+	            CmdData[1] = -0.6f;
+		    this.robotMotionService.getMotionAPI().setMotorVelocityBridge(e_MotorNo.Wheel_L, CmdData);
+		    this.robotMotionService.getMotionAPI().setMotorVelocityBridge(e_MotorNo.Wheel_R, CmdData);
 			
 		}
 		
