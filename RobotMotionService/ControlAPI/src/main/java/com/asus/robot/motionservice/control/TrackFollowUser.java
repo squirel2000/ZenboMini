@@ -32,15 +32,15 @@ public class TrackFollowUser {
 
     // Variables
     private float maxPitchVel = RobotSpec.maxPitchVel; // minPitchVel = (float) Math.toRadians(5),
-    private float Vmax, Amax; // Note that the Vmax / Amax may be changed during the following process, and the parameters are independent of RobotSpec.Vmax/Amax
+    private float Vmax = 0.3f, Amax; // Note that the Amax may be changed during the following process. The Vmax instead of RobotSpec.Vmax is fixed as 0.3 m/sec by Ting-Ying on 2018/12/10.
     private float[] maxTaskSPD, maxTaskAcc;
     private NeckVelCalculator neckVelMeter;
 
 
     public TrackFollowUser() {
-        this.Vmax = RobotSpec.Vmax; // Default max. velocity
+        // this.Vmax = RobotSpec.Vmax; // Unchange the Vmax  by Ting-Ying on 2018/12/10
         this.Amax = RobotSpec.Amax;
-        this.maxTaskSPD = new float[]{0.95f * Vmax, Vmax / RobotSpec.WHEELBASEBy2_m * 0.20f};    // Fix the max. rotational speed as 0.5f // To avoid saturation, the linear speed is product with 0.9.   // this.maxTaskSPD = new float[]{0.9f * Vmax, Vmax / RobotSpec.WHEELBASEBy2_m * 0.20f};    // To avoid saturation, the linear speed is product with 0.9.
+        this.maxTaskSPD = new float[]{0.95f * this.Vmax, this.Vmax / RobotSpec.WHEELBASEBy2_m * 0.20f};    // Fix the max. rotational speed as 0.5f // To avoid saturation, the linear speed is product with 0.9.   // this.maxTaskSPD = new float[]{0.9f * Vmax, Vmax / RobotSpec.WHEELBASEBy2_m * 0.20f};    // To avoid saturation, the linear speed is product with 0.9.
         this.maxTaskAcc = new float[]{1.00f * Amax, Amax / RobotSpec.WHEELBASEBy2_m * 1.00f};
         neckVelMeter = new NeckVelCalculator();
     }
@@ -56,10 +56,9 @@ public class TrackFollowUser {
     }
 
 
-    public void setVmaxAmax(float Vmax, float Amax) {
-        this.Vmax = Vmax;
+    public void setVmaxAmax(float Amax) {
         this.Amax = Amax;
-        this.maxTaskSPD = new float[]{0.95f * Vmax, Vmax / RobotSpec.WHEELBASEBy2_m * 0.20f};  // Fix the max. rotational speed based on "RobotSpec.Vmax" instead of Vmax; 0.5f / RobotSpec.WHEELBASEBy2_m * 0.20f = 0.9315
+        this.maxTaskSPD = new float[]{0.95f * this.Vmax, this.Vmax / RobotSpec.WHEELBASEBy2_m * 0.20f};  // Fix the max. rotational speed based on "RobotSpec.Vmax" instead of Vmax; 0.5f / RobotSpec.WHEELBASEBy2_m * 0.20f = 0.9315
         this.maxTaskAcc = new float[]{1.00f * Amax, Amax / RobotSpec.WHEELBASEBy2_m * 1.00f};
     }
 
@@ -116,7 +115,7 @@ public class TrackFollowUser {
         stateFollow = gSafetyCount = 0;
         LastPitchVel = LastLinearVel = 0;
         this.SensorData = SensorData;
-        setVmaxAmax(RobotSpec.Vmax, RobotSpec.Amax);
+        setVmaxAmax(RobotSpec.Amax);
         Log.i(TAG, String.format("initFollowUser(x, y, z) = (%.3f, %.3f, %.3f) w/ SonarBound: ",
                 SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]) + Arrays.toString(SonarUpperBound));
         absUserPose3D.setUserPose3D(SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], 0.0f, SensorData[e_Sensor.Odometry_Theta]);
