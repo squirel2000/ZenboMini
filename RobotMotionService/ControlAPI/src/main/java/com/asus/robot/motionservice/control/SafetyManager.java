@@ -157,9 +157,11 @@ public class SafetyManager {
      *
      * @param
      */
-    public int checkProtection(int CurrentStatus, int[] StatusData) { // TempStatus = mSensorInfo.SensorStatus[e_Status.TempFlag];
+    public int checkProtection(int TempStatus, int CurrentStatus, int[] StatusData) { // TempStatus = mSensorInfo.SensorStatus[e_Status.TempFlag];
         // Delete neck yaw motor error code
-        if (CurrentStatus > 0) {
+        if (TempStatus > 0)                // OverTemp is the most important
+            return e_rtn.OT_Neck_Yaw - (TempStatus - 1);      // e_rtn.OT_Neck_Yaw is negative
+        else if (CurrentStatus > 0) {
             if (CurrentStatus > 0x0F)           // OverLoad
                 return e_rtn.OL_Neck_Yaw - ((CurrentStatus >>> 4) - 1);    // The higher four bits (0xF0) are indicated as over load.
             else // ( CurrentStatus>0 )         // OverCurrent
@@ -302,7 +304,7 @@ public class SafetyManager {
 
     public int checkSafety(float[] SensorData, int[] StatusData, int BumpingStatus, int MotionType, float dist) {
         // First, check OLP/OCP/OTP no matter which MotionType
-        int result = checkProtection(StatusData[e_Status.CurrentFlag], StatusData);
+        int result = checkProtection(StatusData[e_Status.TempFlag], StatusData[e_Status.CurrentFlag], StatusData);
         if (result > e_rtn.Initial && MotionType != e_SafetyManager.CONTRL_NECK) {
             result = checkBumping(BumpingStatus);
         }
