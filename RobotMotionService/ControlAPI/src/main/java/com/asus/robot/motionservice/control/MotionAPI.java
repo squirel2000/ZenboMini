@@ -976,6 +976,8 @@ public class MotionAPI implements SensorListener {
         mLineFollower.initLineFollower();
         Log.i(TAG, String.format("Start startLineFollower, log odometry odom_x, odom_y, odom_theta = %.3f, %.3f, %.3f", SensorData[e_Sensor.Odometry_X], SensorData[e_Sensor.Odometry_Y], SensorData[e_Sensor.Odometry_Theta]));
         try {
+            StopBridge(e_MotorNo.AllWheel, 0.1f); // release Error Flag
+            Thread.sleep(100);
             while (bLineFollowingFlag) {
                 // check color sensor on changed
                 if (mLineFollower.bColorChangeFlag) {
@@ -984,6 +986,7 @@ public class MotionAPI implements SensorListener {
                     mLineFollower.updateAllSensors(SensorData);
                     // check behavior
                     int behavior = mLineFollower.lineFollowingBehavior();
+                    Log.i(TAG, String.format("startLineFollower, behavior = %d", behavior));
                     if (behavior > 0) {
                         //special behavior
                         // change speed

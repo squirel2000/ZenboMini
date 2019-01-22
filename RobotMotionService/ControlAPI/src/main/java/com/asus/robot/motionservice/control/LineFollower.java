@@ -73,7 +73,7 @@ public class LineFollower {
         mRGBCenter.label = mParam.e_center;
         mRGBLeft.label = mParam.e_left;
         mRGBRight.label = mParam.e_right;
-        bColorChangeFlag = false;
+        bColorChangeFlag = true;
         lColorChangeTime = System.currentTimeMillis();
         lLastOnLineTime = System.currentTimeMillis();
         lLastColorTime = System.currentTimeMillis();
