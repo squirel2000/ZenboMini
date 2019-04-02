@@ -152,7 +152,7 @@ public class RobotMotionService extends Service implements SensorEventListener {
         @Override
         public int relMoveTo(float relX, float relY, float relTheta, float time, int AvoidMode) throws RemoteException {
             // block the command that under the tolerance of MCU
-            int returnValue = mMotionAPI.blockNonsenseCommand(relX, relY, relTheta);
+            int returnValue = mMotionAPI.blockNonsenseCommand(relX, relY, relTheta, time);
             if (returnValue == e_rtn.BlockCommand)
                 return e_rtn.Pass;
             if (time == 0) {

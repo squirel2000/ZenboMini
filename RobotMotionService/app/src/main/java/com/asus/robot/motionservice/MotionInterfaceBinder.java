@@ -431,7 +431,7 @@ public class MotionInterfaceBinder extends MotionInterface.Stub {
 		Log.i(TAG, String.format("Check -- relMoveTo(float relX, float relY, float relTheta) zmc_obstacle_avoidance: %d", zmc_obstacle_avoidance));
 
 		// block the command that under the tolerance of MCU
-		int returnValue = this.robotMotionService.getMotionAPI().blockNonsenseCommand(relX, relY, relTheta);
+		int returnValue = this.robotMotionService.getMotionAPI().blockNonsenseCommand(relX, relY, relTheta, 0);
 		if(returnValue == e_rtn.Pass){
 		   if (zmc_obstacle_avoidance == 1) {
 			   
@@ -1493,7 +1493,7 @@ public class MotionInterfaceBinder extends MotionInterface.Stub {
 		Log.i(TAG, String.format("Check -- relMoveToObstacleReturn(float relX, float relY, float relTheta, float[] doneOdometryData) zmc_obstacle_avoidance: %d", zmc_obstacle_avoidance));
 
 		// block the command that under the tolerance of MCU
-		int returnValue = this.robotMotionService.getMotionAPI().blockNonsenseCommand(relX, relY, relTheta);
+		int returnValue = this.robotMotionService.getMotionAPI().blockNonsenseCommand(relX, relY, relTheta, 0);
 		
 		if(returnValue == e_rtn.Pass){   
 			if (zmc_obstacle_avoidance == 1) {
@@ -1738,7 +1738,7 @@ public class MotionInterfaceBinder extends MotionInterface.Stub {
 		}
 
 		// block the command that under the tolerance of MCU
-		int returnValue = this.robotMotionService.getMotionAPI().blockNonsenseCommand(relX, relY, relTheta);
+		int returnValue = this.robotMotionService.getMotionAPI().blockNonsenseCommand(relX, relY, relTheta, 0);
 		if(returnValue == e_rtn.Pass){
 			returnValue = this.robotMotionService.getMotionAPI().relMoveToBridge(relX, relY, relTheta, e_AvoidMode.ByPass);
 		}else if(returnValue == e_rtn.BlockCommand){
@@ -2527,7 +2527,7 @@ public class MotionInterfaceBinder extends MotionInterface.Stub {
 		Log.i(TAG, String.format("Check -- relMoveToSpeedLevel(float relX, float relY, float relTheta, int speedLevel) zmc_obstacle_avoidance: %d", zmc_obstacle_avoidance));
 
 		// block the command that under the tolerance of MCU
-		int returnValue = this.robotMotionService.getMotionAPI().blockNonsenseCommand(relX, relY, relTheta);
+		int returnValue = this.robotMotionService.getMotionAPI().blockNonsenseCommand(relX, relY, relTheta, 0);
 		if(returnValue == e_rtn.Pass){
 		   if (zmc_obstacle_avoidance == 1) {
 			   
