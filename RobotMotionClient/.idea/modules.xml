@@ -2,8 +2,8 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/RobotMotionClient.iml" filepath="$PROJECT_DIR$/RobotMotionClient.iml" />
-      <module fileurl="file://$PROJECT_DIR$/app/app.iml" filepath="$PROJECT_DIR$/app/app.iml" />
+      <module fileurl="file://$PROJECT_DIR$/RobotMotionClient.iml" filepath="$PROJECT_DIR$/RobotMotionClient.iml" group="RobotMotionClient" />
+      <module fileurl="file://$PROJECT_DIR$/app/app.iml" filepath="$PROJECT_DIR$/app/app.iml" group="RobotMotionClient/app" />
     </modules>
   </component>
 </project>
