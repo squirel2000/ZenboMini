@@ -1,13 +1,13 @@
 apply plugin: 'com.android.library'
 
 android {
-    compileSdkVersion 24
+    compileSdkVersion 29
     buildToolsVersion '26.0.2'
 
 
     defaultConfig {
-        minSdkVersion 23
-        targetSdkVersion 23
+        minSdkVersion 29
+        targetSdkVersion defaultTargetSdkVersion
         versionCode 1
         versionName "1.0"
 
